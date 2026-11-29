@@ -1,10 +1,10 @@
 import Head from 'next/head'
 import Link from 'next/link'
 
-// Family guide content review, 28 November 2026: age eligibility, privacy, school assessment and chatbot safety.
+// Family guide content review, 30 November 2026: age eligibility, privacy, school assessment and chatbot safety.
 export const originalGuide = {
   dos: [
-    "Try AI tools yourself — your personal experience makes every conversation better",
+    "Try age-appropriate AI tools yourself so you can discuss their limits",
     "Have regular, casual conversations about AI — not one big \"talk\"",
     "Ask curious questions: \"What did you use AI for this week?\"",
     "Co-create household AI norms with your children's input",
@@ -16,19 +16,19 @@ export const originalGuide = {
     "Respond to AI-related boundary crossings with curiosity before judgment",
   ],
   donts: [
-    "Don't lead with fear — it closes the conversation",
-    "Don't ban AI without explanation — it creates workarounds and secrecy",
+    "Don't lead with fear; invite questions and explain risks",
+    "Don't set restrictions without explaining the reasons",
     "Don't assume your child's AI use is purely for avoiding work",
     "Don't use \"have you been using AI?\" as your opening question",
     "Don't accept AI as the only authority — teach verification as a family habit",
-    "Combine age-appropriate controls, supervision and open conversations.",
-    "If a chatbot causes distress or encourages secrecy, stop the chat and seek trusted adult support.",
+    "Don't rely on parental controls alone; combine them with supervision and conversations.",
+    "Don't continue a distressing chat or one encouraging secrecy; stop and seek trusted adult support.",
     "Don't let AI-related discipline destroy the trust needed for future conversations",
     "Don't pretend to understand AI if you don't — curiosity is better than false expertise",
     "Don't treat this as a one-time conversation — it needs to evolve as the technology does",
   ],
   ages: [
-    ['Ages 8–11', '"Shall I demonstrate AI using fictional details? ChatGPT is 13+; teens need parental consent."'],
+    ['Ages 8–11', '"Shall I show you AI using fictional details? Adults operate ChatGPT for under-13s; teens need parental consent."'],
     ['Ages 8–11', '"Did you know YouTube uses AI to choose what shows you next videos?"'],
     ['Ages 12–15', '"What does your school allow? Ask your teacher how to disclose and cite AI use."'],
     ['Ages 12–15', '"Have you ever caught AI being wrong about something?"'],
@@ -40,9 +40,9 @@ export const originalGuide = {
   warnings: [
     "Can't explain submitted work in their own words",
     "Strong reluctance to attempt any task without AI assistance",
-    "Significant private time with AI chatbots — especially around emotional topics",
+    "Relying on chatbots instead of trusted people for emotional support",
     "Accepting AI responses as facts without checking",
-    "Social withdrawal or anxiety that may be related to social media algorithm effects",
+    "Changes in mood, sleep or social activity alongside heavy AI use",
     "Distress after AI content interactions",
     "Presenting AI-generated creative work as entirely their own without acknowledgment",
     "Using AI to avoid rather than enhance — a consistent pattern, not a single instance",
@@ -106,7 +106,7 @@ export default function ParentGuide() {
           <ol className="numbered">{originalGuide.weekly.map((item,i)=><li key={i}>{item}</li>)}</ol>
           <ul className="tickList">{originalGuide.weeklyChecklist.map((item,i)=><li key={i}><span className="emptyBox" aria-hidden="true"/>{item}</li>)}</ul>
         </section>
-        <p className="description">Reviewed 28 November 2026 · Sources: <a href="https://www.esafety.gov.au/research/talking-to-machines-childrens-experiences-with-ai-assistants-and-companions">eSafety</a> · <a href="https://education.nsw.gov.au/schooling/parents-and-carers/artificial-intelligence/student-use-of-nsweduchat">NSW Education</a> · <a href="https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages">OpenAI age guidance</a>.</p>
+        <p className="description">Reviewed 30 November 2026 · Sources: <a href="https://www.esafety.gov.au/research/talking-to-machines-childrens-experiences-with-ai-assistants-and-companions">eSafety</a> · <a href="https://education.nsw.gov.au/schooling/parents-and-carers/artificial-intelligence/student-use-of-nsweduchat">NSW Education</a> · <a href="https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages">OpenAI age guidance</a>.</p>
         <footer className="folio"><span>AI AT HOME · PARENT GUIDE</span><span>02 / 02</span></footer>
       </article>
     </main>
