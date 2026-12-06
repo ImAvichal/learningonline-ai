@@ -1,16 +1,17 @@
 import Head from 'next/head'
 import Link from 'next/link'
 
-// Family guide content review, 2 December 2026: age eligibility, privacy, school assessment and chatbot safety.
+// Family guide targeted content review, 7 December 2026: age eligibility, privacy, school assessment and chatbot safety.
 // Changelog 2026-12-02: clarified under-13 educational demos, sensitive records, independent maths practice and recommendation literacy; added UNESCO human-agency guidance.
+// Changelog 2026-12-07: clarified age eligibility versus safety and school-approved tool use; rechecked eSafety, NSW Education and OpenAI links. UNESCO document retrieval pending.
 export const originalGuide = {
   dos: [
-    "Try age-appropriate AI tools yourself so you can discuss their limits",
+    "Try age-appropriate AI tools yourself; age eligibility does not guarantee suitable responses",
     "Have regular, casual conversations about AI — not one big \"talk\"",
     "Ask curious questions: \"What did you use AI for this week?\"",
     "Co-create household AI norms with your children's input",
     "Model verification habits: \"Let's check that\"",
-    "Use fictional names and details in unapproved tools; never enter sensitive records, even in NSWEduChat.",
+    "Use fictional details in public AI tools. For schoolwork use approved tools; never enter sensitive records, even in NSWEduChat.",
     "Try a maths problem yourself, then ask for a hint if school rules allow. Explain your answer without AI.",
     "Invest in human activities, relationships, and social development",
     "Keep learning as tools and school rules change; use trusted sources.",
@@ -107,7 +108,7 @@ export default function ParentGuide() {
           <ol className="numbered">{originalGuide.weekly.map((item,i)=><li key={i}>{item}</li>)}</ol>
           <ul className="tickList">{originalGuide.weeklyChecklist.map((item,i)=><li key={i}><span className="emptyBox" aria-hidden="true"/>{item}</li>)}</ul>
         </section>
-        <p className="description">Reviewed 2 December 2026 · Sources: <a href="https://www.esafety.gov.au/research/talking-to-machines-childrens-experiences-with-ai-assistants-and-companions">eSafety</a> · <a href="https://education.nsw.gov.au/schooling/parents-and-carers/artificial-intelligence/student-use-of-nsweduchat">NSW Education</a> · <a href="https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages">OpenAI age guidance</a> · <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693">UNESCO</a>.</p>
+        <p className="description">Targeted review 7 December 2026 · Sources: <a href="https://www.esafety.gov.au/research/talking-to-machines-childrens-experiences-with-ai-assistants-and-companions">eSafety</a> · <a href="https://education.nsw.gov.au/schooling/parents-and-carers/artificial-intelligence/student-use-of-nsweduchat">NSW Education</a> · <a href="https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages">OpenAI age guidance</a> · <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693">UNESCO</a>.</p>
         <footer className="folio"><span>AI AT HOME · PARENT GUIDE</span><span>02 / 02</span></footer>
       </article>
     </main>
