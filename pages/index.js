@@ -307,7 +307,7 @@ export default function Home() {
     <>
       <Head>
         <title>LeO AI — AI Anxiety → AI Awareness</title>
-        <meta name="description" content="Practical AI training that takes professionals, business owners, and leaders from AI anxiety to real AI capability — 16 modules, each producing a deliverable you can use at work." />
+        <meta name="description" content="Practical AI readiness for families, professionals and businesses. Learn safely, build career skills and apply AI responsibly." />
         <link rel="canonical" href="https://www.learningonline.ai/" />
         {/* Social cards */}
         <meta property="og:type" content="website" />
@@ -350,7 +350,7 @@ export default function Home() {
               {t("hero.tagline")}
             </h1>
             <p className="text-base text-muted leading-relaxed max-w-lg mx-auto mb-1">
-              {t("hero.subtitle")}
+              Practical AI readiness for families, professionals and businesses. Build confidence, adapt your skills and turn AI into meaningful outcomes.
             </p>
 
             <p className="text-xs text-white/30 mb-4 font-display tracking-widest uppercase">
@@ -364,6 +364,22 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="audiences" className="max-w-6xl mx-auto px-6 py-10">
+        <h2 id="audiences" className="font-display font-bold text-3xl text-center mb-6">Be ready for an AI-enabled world.</h2>
+        <div className="grid md:grid-cols-3 gap-5">
+          {[
+            ['Families','Help children navigate AI safely and confidently.','Explore the free parents course',user ? '/parents' : '/login?redirect=/parents'],
+            ['Professionals','Understand how AI changes your work, build practical skills and demonstrate your value.','Assess your AI readiness','/career-readiness'],
+            ['Businesses','Identify valuable use cases, design workflows and build responsible AI capability.','Explore business learning','/pricing']
+          ].map(([title,description,cta,href]) => (
+            <Card key={title} className="p-6 flex flex-col gap-4">
+              <h3 className="font-display font-bold text-xl">{title}</h3>
+              <p className="text-muted text-sm flex-1">{description}</p>
+              <Link href={href} className="text-blue-bright font-bold text-sm">{cta} →</Link>
+            </Card>
+          ))}
+        </div>
+      </section>
       {/* ── Learning Tracks (3 cards: Parents free + 2 paid tiers) ── */}
       <section id="learning-tracks" className="py-4">
         <div className="max-w-6xl mx-auto px-6">
