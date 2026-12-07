@@ -1,7 +1,8 @@
 import Head from 'next/head'
 import Link from 'next/link'
 
-// Family guide targeted content review, 7 December 2026: age eligibility, privacy, school assessment and chatbot safety.
+// Family guide targeted content review, 8 December 2026: reporting unsafe chats and distinguishing accessibility supports from warning signs.
+// Changelog 2026-12-08: refined warning signs and added service reporting, informed by https://www.esafety.gov.au/key-topics/online-tools-and-features/ai.
 // Changelog 2026-12-02: clarified under-13 educational demos, sensitive records, independent maths practice and recommendation literacy; added UNESCO human-agency guidance.
 // Changelog 2026-12-07: clarified age eligibility versus safety and school-approved tool use; rechecked eSafety, NSW Education and OpenAI links. UNESCO document retrieval pending.
 export const originalGuide = {
@@ -24,7 +25,7 @@ export const originalGuide = {
     "Don't use \"have you been using AI?\" as your opening question",
     "Don't accept AI as the only authority — teach verification as a family habit",
     "Don't rely on parental controls alone; combine them with supervision and conversations.",
-    "Don't continue a distressing chat or one encouraging secrecy; stop and seek trusted adult support.",
+    "Don't continue unsafe or secretive chats; stop, tell a trusted adult and report via the service.",
     "Don't let AI-related discipline destroy the trust needed for future conversations",
     "Don't pretend to understand AI if you don't — curiosity is better than false expertise",
     "Don't treat this as a one-time conversation — it needs to evolve as the technology does",
@@ -40,8 +41,8 @@ export const originalGuide = {
     ['All ages', '"Is there anything about AI you\'ve been wondering about?"'],
   ],
   warnings: [
-    "Can't explain submitted work in their own words",
-    "Strong reluctance to attempt any task without AI assistance",
+    "Difficulty explaining submitted work, using agreed learning supports",
+    "Distress when unable to use AI, beyond agreed accessibility or learning supports",
     "Relying on chatbots instead of trusted people for emotional support",
     "Accepting AI responses as facts without checking",
     "Changes in mood, sleep or social activity alongside heavy AI use",
@@ -108,7 +109,7 @@ export default function ParentGuide() {
           <ol className="numbered">{originalGuide.weekly.map((item,i)=><li key={i}>{item}</li>)}</ol>
           <ul className="tickList">{originalGuide.weeklyChecklist.map((item,i)=><li key={i}><span className="emptyBox" aria-hidden="true"/>{item}</li>)}</ul>
         </section>
-        <p className="description">Targeted review 7 December 2026 · Sources: <a href="https://www.esafety.gov.au/research/talking-to-machines-childrens-experiences-with-ai-assistants-and-companions">eSafety</a> · <a href="https://education.nsw.gov.au/schooling/parents-and-carers/artificial-intelligence/student-use-of-nsweduchat">NSW Education</a> · <a href="https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages">OpenAI age guidance</a> · <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693">UNESCO</a>.</p>
+        <p className="description">Targeted review 8 December 2026 · Sources: <a href="https://www.esafety.gov.au/research/talking-to-machines-childrens-experiences-with-ai-assistants-and-companions">eSafety</a> · <a href="https://education.nsw.gov.au/schooling/parents-and-carers/artificial-intelligence/student-use-of-nsweduchat">NSW Education</a> · <a href="https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages">OpenAI age guidance</a> · <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693">UNESCO</a>.</p>
         <footer className="folio"><span>AI AT HOME · PARENT GUIDE</span><span>02 / 02</span></footer>
       </article>
     </main>
