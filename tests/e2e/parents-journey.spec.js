@@ -12,9 +12,11 @@ test('signed-in parent completes all nine lessons and sees the next step', async
   for (let i = 1; i <= 9; i++) {
     await expect(page.locator(".prose-lesson").getByText(`Lesson ${i}`, { exact: true })).toBeVisible()
     const complete = page.getByRole('button', { name: i < 9 ? /Mark Complete & Next/ : /Complete Module/ })
-    // Center the control without an animated scroll fighting the fixed mobile header.
-    await complete.evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await complete.click()
+    // Use the button's keyboard activation so this workflow test does not
+    // depend on the animation and viewport hit-testing during lesson changes.
+    await expect(complete).toBeVisible()
+    await expect(complete).toBeEnabled()
+    await complete.press('Enter')
     await expect.poll(() => progress.size).toBe(i)
   }
   await expect(page).toHaveURL(/\/course-complete\?track=parents/)
