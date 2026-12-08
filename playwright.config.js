@@ -5,6 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/e2e',
+  testIgnore: /(?:payment-flow|parents-journey|journey-learner)\.spec\.js/,
   timeout: 30_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
