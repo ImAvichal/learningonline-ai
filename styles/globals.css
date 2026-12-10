@@ -969,3 +969,7 @@ html.light-mode .triad-def             { color: #6b7280; }
 .leo-intelligence button.bg-indigo-600 { color:#fff!important; }
 .leo-intelligence h1,.leo-intelligence h2,.leo-intelligence h3 { color:#111827!important; }
 .leo-intelligence input,.leo-intelligence textarea { color:#111827!important; background:#fff!important; }
+
+.leo-public-proof h1,.leo-public-proof h2,.leo-public-proof h3 {color:#111827!important;}
+.leo-public-proof a.bg-indigo-600 {color:#fff!important;}
+.leo-public-proof a:focus-visible,.leo-public-proof summary:focus-visible {outline:2px solid #3458e8;outline-offset:4px;}
