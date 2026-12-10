@@ -12,6 +12,7 @@ import { Nav, Card, SectionLabel, Reveal, Button, Spinner, LessonFeedback } from
 import Icon from '../components/Icon'
 import { useAuth } from '../lib/auth'
 import { PARENT_REFRESH_BY_ID } from '../data/parent-lesson-refresh'
+import { LessonFamilyActivity } from '../components/FamilyActivities'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MODULE CONTENT
@@ -882,6 +883,9 @@ export default function ParentsModule() {
                 <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: lesson.content + (PARENT_REFRESH_BY_ID[lesson.id] || '') }} />
                   <LessonFeedback user={user} moduleId="parents" lessonId={lesson.id} />
               </div>
+
+              <LessonFamilyActivity key={lesson.id} lessonId={lesson.id} />
+              {lesson.number === 9 && <div className="mb-5 text-sm"><Link href="/playground#family-agreement" className="font-semibold text-blue-bright">Build your Family AI Agreement →</Link></div>}
 
               {/* Navigation */}
               <div className="flex items-center justify-between gap-3 flex-wrap">
