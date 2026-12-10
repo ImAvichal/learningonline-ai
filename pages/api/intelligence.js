@@ -9,6 +9,7 @@ export default async function handler(req,res){
  const fields=kind==='career'?['role','industry','experience','responsibilities']:['business','industry','size','priorities']
  const clean={}
  for(const key of fields){const v=context[key];if(typeof v!=='string'||v.trim().length<2||v.length>(key==='responsibilities'||key==='priorities'?1500:160))return res.status(400).json({error:'Complete each field within its length limit.'});clean[key]=v.trim()}
+ if(stage==='full'&&!/^Bearer .+$/i.test(String(req.headers.authorization||'')))return res.status(401).json({error:'Sign in to unlock your full report.'})
  const secret=process.env.SUPABASE_SERVICE_ROLE_KEY
  const gateway=process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN
  if(!secret||!gateway||!process.env.NEXT_PUBLIC_SUPABASE_URL)return res.status(503).json({error:'Report generation is temporarily unavailable. Please try again later.'})
