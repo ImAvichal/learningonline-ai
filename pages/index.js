@@ -346,7 +346,7 @@ export default function Home() {
 
       <div style={{background:'#f8fafc',color:'#111827'}} className="pt-20 sm:pt-[88px] pb-8">
       <section id="homepage-hero" className="max-w-6xl mx-auto px-6 pt-3 pb-6">
-        <div>
+        <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600"><span className="w-2 h-2 rounded-full bg-emerald-500"/> Practical AI education</div>
           <h1 className="font-display font-bold tracking-[-0.055em] leading-[1.1] mt-3" style={{fontSize:'clamp(32px,4.8vw,64px)',color:'#111827'}}><span data-hero-part="anxiety" className="inline-block">AI Anxiety <span style={{color:'#64748b'}}>→</span></span>{' '}<span data-hero-part="awareness" className="inline-block" style={{color:'#3458e8'}}>AI Awareness.</span></h1>
           <p className="mt-3 text-base sm:text-lg leading-relaxed text-slate-600">Prepare your family, your career and your business for an AI-enabled world.</p>
