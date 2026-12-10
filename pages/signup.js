@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '../lib/auth'
 import { useTranslation } from '../lib/i18n'
-import { Input, Spinner, TierBadge } from '../components/ui'
+import { Input, Spinner, TierBadge, Logo } from '../components/ui'
 import { TIERS } from '../data/tiers'
 import { trackSignUp } from '../lib/gtm'
 
@@ -15,6 +15,8 @@ export default function Signup() {
   const { signup, loginWithGoogle, loginWithLinkedIn } = useAuth()
   const router     = useRouter()
   const { tier: tierId = 'journey', interval = 'annual' } = router.query
+  const rawRedirect=router.query.redirect
+  const redirect=typeof rawRedirect==='string' && /^\/(?![\/\\])/.test(rawRedirect) && !rawRedirect.includes('\\') ? rawRedirect : null
   const tier = TIERS[tierId] || TIERS.journey
 
   const [form,    setForm]    = useState({ name: '', email: '', password: '', confirm: '' })
@@ -47,7 +49,7 @@ export default function Signup() {
       // 2. If they specified a ?redirect= param (e.g. "Start Free Module" wants /parents),
       //    honour it.
       // 3. Otherwise, send them home as a signed-in free user — DO NOT auto-push to paid checkout.
-      const redirectParam = router.query.redirect
+      const redirectParam = redirect
       const explicitTier = router.query.tier  // only set if they came from a paid CTA
       if (explicitTier && explicitTier !== 'parents') {
         router.push(`/checkout?tier=${explicitTier}&interval=${interval}`)
@@ -72,9 +74,7 @@ export default function Signup() {
       <div className="min-h-screen flex">
         {/* Left */}
         <div className="hidden lg:flex flex-col justify-between w-1/2 bg-navy-mid border-r border-white/5 p-12">
-          <Link href="/" className="font-display font-black text-xl">
-            LeO <span className="text-blue">AI</span>
-          </Link>
+          <Logo />
           <div className="max-w-md">
             <div className="text-xs font-display font-bold text-gray-400 dark:text-white/30 uppercase tracking-wider mb-4">Choose your learning path</div>
             <div className="space-y-5">
@@ -88,14 +88,14 @@ export default function Signup() {
               <div>
                 <div className="flex items-baseline gap-2 mb-1">
                   <span className="text-sm font-display font-bold text-gray-800 dark:text-white">Starting the Journey</span>
-                  <span className="text-[10px] font-display text-blue-bright font-bold">$19/mo or $179/yr</span>
+                  <span className="text-[10px] font-display text-blue-bright font-bold">30 days complimentary for new accounts</span>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-white/35 leading-relaxed">Practical AI awareness, foundational learning, and operational implementation guidance for professionals and operational leaders.</p>
               </div>
               <div>
                 <div className="flex items-baseline gap-2 mb-1">
                   <span className="text-sm font-display font-bold text-gray-800 dark:text-white">The Pro</span>
-                  <span className="text-[10px] font-display text-purple-400 font-bold">$39/mo or $349/yr</span>
+                  <span className="text-[10px] font-display text-purple-400 font-bold">One-time purchase</span>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-white/35 leading-relaxed">Everything in Starting the Journey plus enterprise orchestration, governance, operating models, and the full transformation roadmap.</p>
               </div>
@@ -109,15 +109,13 @@ export default function Signup() {
         <div className="flex-1 flex items-center justify-center px-6 py-12">
           <div className="w-full max-w-sm">
             <div className="lg:hidden mb-8">
-              <Link href="/" className="font-display font-black text-xl">
-                LeO <span className="text-blue">AI</span>
-              </Link>
+              <Logo />
             </div>
 
             <h1 className="font-display font-bold text-2xl mb-2">{t("auth.signupTitle")}</h1>
             <p className="text-muted text-sm mb-8">
               Already have one?{' '}
-              <Link href="/login" className="text-blue-bright hover:underline">Sign in</Link>
+              <Link href={redirect?"/login?redirect="+encodeURIComponent(redirect):"/login"} className="text-blue-bright hover:underline">Sign in</Link>
             </p>
 
             {errors.server && (
