@@ -221,3 +221,28 @@ test('shared branding and public family guide return navigation',async ({page})=
  await page.goto('/parent-guide?from=https://example.com')
  await expect(page.getByRole('link',{name:/Back to learning paths/})).toHaveAttribute('href','/#learning-tracks')
 })
+
+test('homepage uses a single-line desktop hero and compact enrolment cards', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const parts = await page.locator('#homepage-hero h1').evaluate(el => {
+    const a = el.querySelector('[data-hero-part="anxiety"]').getBoundingClientRect()
+    const b = el.querySelector('[data-hero-part="awareness"]').getBoundingClientRect()
+    return { sameLine: Math.abs(a.top-b.top) < 2, headingFits: b.right <= el.getBoundingClientRect().right + 1 }
+  })
+  expect(parts.sameLine).toBe(true)
+  expect(parts.headingFits).toBe(true)
+  const cards = page.locator('#learning-tracks article')
+  await expect(cards).toHaveCount(3)
+  for (const card of await cards.all()) {
+    const button = card.getByRole('link').last()
+    await expect(button).toBeVisible()
+    const box = await button.boundingBox()
+    expect(box.y + box.height).toBeLessThan(900)
+  }
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(page.locator('#homepage-hero h1')).toBeVisible()
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+  expect(fits).toBe(true)
+})
