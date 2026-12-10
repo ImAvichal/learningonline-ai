@@ -338,7 +338,7 @@ export default function Home() {
           }}
         />
       </Head>
-      <Nav transparent />
+      <Nav />
 
       <div style={{background:'#f8fafc',color:'#111827'}} className="pt-24 pb-12">
       <section className="max-w-6xl mx-auto px-6 pt-8 pb-10">
@@ -352,8 +352,8 @@ export default function Home() {
         <div className="flex items-baseline justify-between mb-4"><h2 id="audiences" className="font-semibold text-lg" style={{color:'#111827'}}>Choose your learning path</h2><span className="hidden sm:inline text-xs text-slate-500">Learn at your own pace</span></div>
         <div className="grid md:grid-cols-3 gap-4">
           {[
-            {id:'parents',title:'Families',accent:'#087f72',wash:'#e7f5f1',mark:'M12 29 L32 12 L52 29 M17 27 V51 H47 V27 M26 51 V38 H38 V51',desc:'Build confidence in how your family uses AI.',cta:'Enrol free',href:user ? '/parents' : '/login?redirect=/parents'},
-            {id:'journey',title:'Professionals',accent:'#3458e8',wash:'#edf0ff',mark:'M12 48 L27 33 L37 40 L52 17 M39 17 H52 V30',desc:'Develop practical skills for an AI-enabled career.',cta:'Start your free month',href:'/checkout?tier=journey&interval=monthly'},
+            {id:'parents',title:'Families',accent:'#087f72',wash:'#e7f5f1',mark:'M12 29 L32 12 L52 29 M17 27 V51 H47 V27 M26 51 V38 H38 V51',desc:'Build confidence in how your family uses AI.',cta:'Enrol free',href:user ? '/parents' : '/signup?redirect=/parents'},
+            {id:'journey',title:'Professionals',accent:'#3458e8',wash:'#edf0ff',mark:'M12 48 L27 33 L37 40 L52 17 M39 17 H52 V30',desc:'Develop practical skills for an AI-enabled career.',cta:user?'Enrol now':'Start your free month',href:user?'/checkout?tier=journey&interval=monthly':'/signup?redirect=/dashboard'},
             {id:'pro',title:'Businesses',accent:'#6944bd',wash:'#f1edfc',mark:'M32 8 L54 20 V44 L32 56 L10 44 V20 Z M10 20 L32 32 L54 20 M32 32 V56',desc:'Turn AI opportunities into measurable business value.',cta:'Enrol now',href:'/checkout?tier=pro&interval=monthly'}
           ].map(item => {
             const rank={parents:0,journey:1,pro:2};
@@ -371,8 +371,8 @@ export default function Home() {
           })}
         </div>
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
-          <div><h2 className="font-semibold" style={{color:'#111827'}}>Not sure where to start?</h2><p className="text-slate-600 text-sm mt-1">Explore your career readiness before enrolling.</p></div>
-          <Link href="/career-readiness" className="text-sm font-semibold" style={{color:'#3458e8'}}>Explore career readiness →</Link>
+          <div><h2 className="font-semibold" style={{color:'#111827'}}>Not sure where to start?</h2><p className="text-slate-600 text-sm mt-1">Get tailored insights before enrolling, if you wish.</p></div>
+          <div className="flex flex-wrap gap-4"><Link href="/career-readiness" className="text-sm font-semibold" style={{color:'#3458e8'}}>Career Intelligence →</Link><Link href="/business-intelligence" className="text-sm font-semibold" style={{color:'#3458e8'}}>Business AI Intelligence →</Link></div>
         </div>
       </section></div>
 
