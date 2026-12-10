@@ -72,8 +72,9 @@ export default function AuthCallback() {
           id:            authUser.id,
           email:         authUser.email,
           full_name:     fullName,
-          user_type:     'prospect',
-          selected_tier: null,
+          user_type:     'journey',
+          selected_tier: 'journey',
+          journey_expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         }, { onConflict: 'id', ignoreDuplicates: true })
         if (insertErr) console.warn('Profile creation skipped (already exists):', insertErr.message)
       }
@@ -81,7 +82,7 @@ export default function AuthCallback() {
       // ── Entitlement check ────────────────────────────────────────────────
       setStatus('Checking your access...')
 
-      const profile = existing || { selected_tier: null }
+      const profile = existing || { selected_tier: 'journey' }
 
       // Check for valid purchase
       const { data: purchaseArr } = await supabase
@@ -108,6 +109,7 @@ export default function AuthCallback() {
         try { localStorage.removeItem('postAuthRedirect') } catch {}
       }
 
+      if (typeof intendedRedirect !== 'string' || !/^\/(?![\/\\])/.test(intendedRedirect) || intendedRedirect.includes('\\')) intendedRedirect = null
       if (activeTier) {
         // User is already paid — go to dashboard (skip checkout even if intended)
         if (!existing?.selected_tier) {
@@ -119,8 +121,7 @@ export default function AuthCallback() {
         setStatus('Access confirmed. Loading dashboard...')
         // If intendedRedirect was a checkout URL, skip it (they're already paid).
         // If it was /parents or /dashboard, honour it.
-        const isCheckoutUrl = intendedRedirect && intendedRedirect.startsWith('/checkout')
-        router.push(isCheckoutUrl ? '/dashboard' : (intendedRedirect || '/dashboard'))
+        router.push(intendedRedirect || '/dashboard')
       } else {
         // User is not paid — honour intended destination (checkout or parents)
         if (intendedRedirect) {
