@@ -35,7 +35,7 @@ const FAQS = [
   },
   {
     q: 'AI changes incredibly fast. How often is the curriculum updated?',
-    a: 'On a regular review cycle, not a fixed release schedule. As the AI landscape shifts, we refresh model references, pricing examples, and framework guidance so your skills stay current — rather than leaving you with a static, dated video library.',
+    a: 'On a regular review cycle, not a fixed release schedule. As the AI landscape shifts, we refresh model references, pricing examples, and framework guidance during your included 12-month update period. Continuing access does not guarantee future updates after that period.',
   },
   {
     q: 'Is LeO AI a subscription?',
@@ -43,7 +43,11 @@ const FAQS = [
   },
   {
     q: 'Can I expense my LeO AI purchase to my company?',
-    a: 'Yes. Upon purchase, you will receive an itemised tax invoice via email that can be submitted to your employer. Most organisations cover LeO AI under their professional development, learning & development (L&D), or innovation budgets.',
+    a: 'You will receive an itemised tax invoice via email that can be submitted to your employer. Whether your employer reimburses it depends on their professional development policy.',
+  },
+  {
+    q: 'Why pay for LeO AI when AI tutorials are free?',
+    a: 'Free vendor guides are a good choice for learning specific tools. LeO AI is for people who want a structured path from workflow design to measurement and governance, with practical deliverables. Inspect the complete syllabus and worked examples before buying. It is independent professional learning, not an accredited qualification.',
   },
   {
     q: 'Do you offer corporate licensing or team packages?',
@@ -364,8 +368,8 @@ export default function Home() {
               <p className="text-sm font-medium mt-1" style={{color:item.accent}}>{TIERS[item.id].name}</p>
               <p className="text-sm leading-relaxed text-slate-600 mt-3 mb-5">{item.desc}</p>
               <ul className="text-sm space-y-2 flex-1 text-slate-700 mb-6">{TIERS[item.id].features.slice(0,3).map(f=><li key={f} className="flex gap-2"><span style={{color:item.accent}}>✓</span>{f}</li>)}</ul>
-              <div className="border-t border-slate-100 pt-4"><div className="font-semibold tracking-tight text-2xl">{item.id==='parents'?'Free':priceFor(item.id)}</div>
-              <p className="text-xs text-slate-500 mt-1 mb-4">{TIERS[item.id].billing}</p></div>
+              <div className="border-t border-slate-100 pt-4"><div className="font-semibold tracking-tight text-2xl">{item.id==='parents'?'Free':<>{priceFor(item.id)} <span className="text-xs font-medium text-slate-500">{regionalConfig.currency}</span></>}</div>
+              <p className="text-xs text-slate-500 mt-1 mb-4">{TIERS[item.id].billing}</p>{item.id==='parents'?<Link href="/parent-guide" className="block text-sm font-medium text-teal-700 mb-4">Read the free family guide ↗</Link>:<Link href="/curriculum#full-syllabus" className="block text-sm font-medium text-indigo-700 mb-4">{TIERS[item.id].modules.length} modules · see what’s included ↗</Link>}</div>
               <Link href={owned && item.id!=='parents'?'/dashboard':item.href} className="rounded-full text-center px-4 py-3 font-semibold text-sm transition-opacity hover:opacity-85" style={{background:item.id==='journey'?'#3458e8':'#111827',color:'#fff'}}>{owned?'Start learning':item.cta} <span aria-hidden="true">↗</span></Link>
             </article>
           })}
@@ -376,145 +380,17 @@ export default function Home() {
         </div>
       </section></div>
 
-      {/* ── Curriculum — Learning Journey ── */}
-      <section id="curriculum" className="py-24 relative overflow-hidden">
-        <div className="journey-ambient" aria-hidden="true" />
-        <div className="max-w-6xl mx-auto px-6 relative">
-          <Reveal>
-            <div className="text-center mb-12">
-              <SectionLabel>{t("learningPaths.label")}</SectionLabel>
-              <h2 className="font-display font-bold text-4xl mb-4">Build real AI capability.</h2>
-              <p className="text-muted max-w-xl mx-auto">A guided journey from awareness to leadership. Every module produces a real deliverable — and builds on the last.</p>
-            </div>
-          </Reveal>
-
-          {/* Stage rail — the three evolution stages, connected */}
-          <div className="flex items-stretch justify-center gap-0 mb-10 max-w-3xl mx-auto">
-            {PHASES.map((phase, pi) => (
-              <div key={pi} className="flex items-center flex-1 last:flex-none">
-                <button
-                  onClick={() => selectPhase(pi)}
-                  className={`group relative flex flex-col items-center text-center transition-all duration-300 ${activePhase === pi ? '' : 'opacity-60 hover:opacity-100'}`}
-                >
-                  <span className={`relative w-11 h-11 rounded-full flex items-center justify-center font-display font-black text-sm border-2 transition-all duration-300 ${activePhase === pi ? 'bg-blue border-blue text-white shadow-[0_0_20px_rgba(26,110,255,0.5)]' : 'bg-navy-mid border-white/20 text-white/70'}`}>
-                    {pi + 1}
-                  </span>
-                  <span className={`mt-2 text-[11px] sm:text-xs font-display font-bold uppercase tracking-wider whitespace-nowrap ${activePhase === pi ? 'text-blue-bright' : 'text-muted'}`}>{phase.stage}</span>
-                </button>
-                {pi < PHASES.length - 1 && (
-                  <div className="flex-1 h-[2px] mx-2 sm:mx-3 mb-5 rounded-full bg-gradient-to-r from-blue/40 to-white/10" />
-                )}
-              </div>
-            ))}
+      <section id="curriculum" className="leo-public-proof py-12 px-6" style={{background:'#fff',color:'#111827'}}>
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6"><div><p className="text-xs uppercase tracking-widest font-semibold text-indigo-600">See the evidence</p><h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight mt-2">Learn by building, not just watching.</h2><p className="text-slate-600 mt-3 max-w-2xl">Free tutorials teach tools. Our structured curriculum connects the task, workflow, controls and measures of success. Inspect it before spending a cent.</p></div><Link href="/curriculum" className="text-sm font-semibold text-indigo-700">Explore full syllabus and examples →</Link></div>
+          <div className="grid md:grid-cols-3 gap-4 mb-6">
+            {[['05','AI Workflow Blueprint','Design a reporting workflow with a human approval gate.'],['09','ROI & Measurement','Calculate potential capacity value and set a baseline.'],['13','AI Orchestration Blueprint','Design invoice processing with exception handling and audit controls.']].map(([n,title,desc])=><Link key={n} href="/curriculum#samples" className="block rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 transition-colors"><p className="text-xs font-semibold text-indigo-600">MODULE {n} · WORKED EXAMPLE</p><h3 className="font-bold text-lg mt-2">{title}</h3><p className="text-sm text-slate-600 mt-2">{desc}</p><span className="inline-block mt-3 text-sm font-semibold text-indigo-700">Inspect example ↗</span></Link>)}
           </div>
-
-          {/* Active phase title */}
-          <div className="text-center mb-8">
-            <h3 className="font-display font-bold text-xl sm:text-2xl">{PHASES[activePhase].title}</h3>
-            <p className="text-xs text-muted mt-1">Modules {PHASES[activePhase].moduleIndices[0] + 1}–{PHASES[activePhase].moduleIndices[PHASES[activePhase].moduleIndices.length - 1] + 1}</p>
-          </div>
-
-          {/* ── Stable two-column layout: module list (left) + fixed preview (right) ── */}
-          <div className="grid lg:grid-cols-[1fr_1.3fr] gap-6 items-start">
-            {/* Module nodes — selecting one updates the panel in place (no scroll) */}
-            <div className="space-y-2.5">
-              {PHASES[activePhase].moduleIndices.map((i) => {
-                const mod = MODULES[i]
-                const isActive = activeModule === i
-                return (
-                  <button
-                    key={mod.id}
-                    onClick={() => { setActiveModule(i); setMobileSheetOpen(true) }}
-                    className={`w-full text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all duration-200 ${isActive ? 'border-blue/50 bg-blue/[0.10] shadow-[0_0_18px_rgba(26,110,255,0.15)]' : 'border-white/8 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]'}`}
-                  >
-                    <span className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border transition-colors ${isActive ? 'bg-blue/20 border-blue/40 text-blue-bright' : 'bg-blue/10 border-blue/15 text-blue-bright'}`}>
-                      <Icon name={mod.icon} size={19} />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[10px] font-display font-bold text-muted">Module {mod.number}</div>
-                      <div className={`text-sm font-display font-bold leading-snug truncate ${isActive ? 'text-white' : 'text-white/85'}`}>{mod.title}</div>
-                    </div>
-                    {i !== 0 && <span className="flex-shrink-0 text-muted" title="Included with enrolment"><Lock size={13} /></span>}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Preview panel — DESKTOP: sticky, fixed-height, updates in place.
-                The key={activeModule} triggers a gentle cross-fade on change but
-                the panel container never moves — no page reflow, no scroll jump. */}
-            <div className="hidden lg:block sticky top-24">
-              <ModulePreview mod={MODULES[activeModule]} key={activeModule} />
-            </div>
-          </div>
-        </div>
-
-        {/* Preview panel — MOBILE: slides up as a bottom sheet over the journey,
-            so selecting a module never pushes the page layout. */}
-        {mobileSheetOpen && (
-          <div className="lg:hidden fixed inset-0 z-[90] flex items-end">
-            <div className="absolute inset-0 bg-navy/70 backdrop-blur-sm journey-backdrop" onClick={() => setMobileSheetOpen(false)} aria-hidden="true" />
-            <div className="journey-sheet relative w-full max-h-[85vh] overflow-y-auto bg-navy-mid border-t border-white/12 rounded-t-3xl">
-              <div className="sticky top-0 flex justify-center pt-3 pb-2 bg-navy-mid">
-                <span className="w-10 h-1 rounded-full bg-white/20" />
-              </div>
-              <div className="px-5 pb-8">
-                <ModulePreview mod={MODULES[activeModule]} onClose={() => setMobileSheetOpen(false)} />
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-
-
-      {/* Preview section removed — free-preview affordance now lives inside
-          Module 1 in the curriculum, and module access is indicated by the
-          lock icons on each module node. This eliminates the duplicate content. */}
-
-      {/* ── Learning Evolution ── */}
-      <section className="py-16 border-t border-white/5">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <SectionLabel>{t("evolution.label")}</SectionLabel>
-            <h2 className="font-display font-bold text-3xl mb-3">{t("evolution.heading")}</h2>
-            <p className="text-muted max-w-lg mx-auto text-sm">{t("evolution.subtitle")}</p>
-          </div>
-
-          {/* Horizontal metro line — scrollable */}
-          <div className="overflow-x-auto pb-6 -mx-6 px-6">
-            <div className="flex min-w-[900px]">
-              {[
-                { title: t('evolution.stages.beta.title'), desc: t('evolution.stages.beta.desc'), dot: 'bg-gray-300 dark:bg-white/25', active: false },
-                { title: t('evolution.stages.v1.title'), desc: t('evolution.stages.v1.desc'), dot: 'bg-success', active: true },
-                { title: t('evolution.stages.industry.title'), desc: t('evolution.stages.industry.desc'), dot: 'bg-blue', active: false },
-                { title: t('evolution.stages.agents.title'), desc: t('evolution.stages.agents.desc'), dot: 'bg-amber-400', active: false },
-                { title: 'Agentic Organisations', desc: 'Connected AI ecosystems and orchestrated operations.', dot: 'bg-purple-400', active: false },
-                { title: 'Human + AI', desc: 'Long-term collaboration between humans and intelligent systems.', dot: 'bg-gray-300 dark:bg-white/15', active: false },
-              ].map((s, i, arr) => (
-                <div key={i} className="flex-1 relative" style={{ minWidth: '140px' }}>
-                  {/* Node row: dot + line */}
-                  <div className="flex items-center">
-                    <div className={`w-3 h-3 rounded-full flex-shrink-0 ${s.dot} ${s.active ? 'ring-4 ring-success/20' : ''}`} />
-                    {i < arr.length - 1 && <div className={`h-px flex-1 ${s.active ? 'bg-success/30' : 'bg-gray-200 dark:bg-white/8'}`} />}
-                  </div>
-                  {/* Label below */}
-                  <div className="pr-6 mt-3">
-                    <div className={`text-xs font-display font-bold leading-tight ${s.active ? 'text-success' : 'text-gray-700 dark:text-white/50'}`}>{s.title}</div>
-                    <p className="text-[10px] text-gray-400 dark:text-white/25 mt-1 leading-relaxed">{s.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="text-center mt-8">
-            <Link href="/roadmap" className="text-xs text-blue hover:text-blue-bright font-display font-bold transition-colors">
-              Explore the full evolution roadmap →
-            </Link>
-          </div>
+          <details className="rounded-2xl border border-slate-200 p-5"><summary className="cursor-pointer font-semibold">All 16 modules · 10 in Journey, all 16 in Pro</summary><div className="grid md:grid-cols-2 gap-3 mt-5">{MODULES.map(m=><div key={m.id} className="border-t border-slate-100 pt-3"><p className="text-xs text-indigo-600 font-semibold">MODULE {m.number} · {TIERS.journey.modules.includes(m.number)?'Journey + Pro':'Pro only'}</p><h3 className="font-semibold">{m.title}</h3><p className="text-xs text-slate-600">Output: {m.deliverable}</p></div>)}</div><Link href="/curriculum#full-syllabus" className="block text-indigo-700 font-semibold text-sm mt-5">See lesson-by-lesson syllabus →</Link></details>
+          <div className="mt-6 flex flex-wrap gap-5 text-sm"><Link href="/preview" className="font-semibold text-indigo-700">Try a lesson without signing up →</Link><Link href="/about" className="font-semibold text-indigo-700">Our approach to learning →</Link><Link href="/parent-guide" className="font-semibold text-indigo-700">Free family guide →</Link></div>
+          <p className="text-xs text-slate-500 mt-4">Illustrative examples, not client results. Independent education, not an accredited qualification. Paid plans include 12 months of content updates.</p>
         </div>
       </section>
-
 
       {/* ── FAQ — Q&A formatting for SEO + AI search (with JSON-LD schema) ── */}
       <section id="faq" className="py-24 border-t border-white/5">
