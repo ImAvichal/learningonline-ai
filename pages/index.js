@@ -376,6 +376,7 @@ export default function Home() {
           <div><h2 className="font-semibold" style={{color:'#111827'}}>Not sure where to start?</h2><p className="text-slate-600 text-sm mt-1">Get tailored insights before enrolling, if you wish.</p></div>
           <div className="flex flex-wrap gap-4"><Link href="/career-readiness" className="text-sm font-semibold" style={{color:'#3458e8'}}>Career Intelligence →</Link><Link href="/business-intelligence" className="text-sm font-semibold" style={{color:'#3458e8'}}>Business AI Intelligence →</Link></div>
         </div>
+        <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Family AI Playground</h2><p className="text-sm text-slate-600">Try responsible AI challenges together. Free, no account needed.</p></div><Link href="/playground" className="text-sm font-semibold text-teal-700">Try the playground →</Link></div>
       </section></div>
 
       <section id="curriculum" className="leo-public-proof py-12 px-6" style={{background:'#fff',color:'#111827'}}>
