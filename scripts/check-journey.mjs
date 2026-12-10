@@ -16,6 +16,7 @@ const pro = getLessonsForTier('pro')
 const parents = getLessonsForTier('parents')
 const workbookSource = readFileSync('pages/journey-guide.js', 'utf8')
 const checks = [
+  ['Workbook is a dashboard resource, not repeated inside lessons', !readFileSync('pages/dashboard/course.js','utf8').includes('href="/journey-guide"') && readFileSync('pages/dashboard/index.js','utf8').includes('href="/journey-guide"')],
   ['Twenty modules with stable unique identifiers', MODULES.length===20 && new Set(MODULES.map(m=>m.id)).size===20 && new Set(pro.map(l=>l.id)).size===pro.length],
   ['New module access is scoped by lesson', journey.filter(l=>l.moduleNumber===17||l.moduleNumber===19).length===4 && !journey.some(l=>[18,20].includes(l.moduleNumber)) && pro.filter(l=>l.moduleNumber>=17).length===12],
   ['Journey workbook retains full-curriculum module numbering', workbookSource.includes("String(module?.number || idx+1).padStart") && !workbookSource.includes('JOURNEY MODULE')],

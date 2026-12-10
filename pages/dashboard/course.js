@@ -498,9 +498,6 @@ export default function CoursePage() {
                 <section className="my-6 rounded-2xl border border-blue/20 bg-white shadow-sm p-5 sm:p-7" aria-label="Put this module into practice" data-testid="journey-practice">
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div className="text-xs font-display font-extrabold uppercase tracking-wider text-blue-bright">Put it into practice · {JOURNEY_PRACTICE[activeMod.id].time}</div>
-                    <Link href="/journey-guide" className="text-xs font-display font-bold text-blue-bright underline underline-offset-4 hover:text-blue">
-                      Printable Journey Workbook →
-                    </Link>
                   </div>
                   <h2 className="font-display text-xl font-bold text-gray-900 mb-2">{JOURNEY_PRACTICE[activeMod.id].title}</h2>
                   <p className="text-sm text-gray-600 leading-relaxed mb-4">{JOURNEY_PRACTICE[activeMod.id].objective}</p>
