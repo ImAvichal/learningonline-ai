@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import Link from 'next/link'
 import { Nav, Reveal, SectionLabel } from '../components/ui'
 import Footer from '../components/Footer'
 import { useAuth } from '../lib/auth'
@@ -64,6 +65,7 @@ export default function About() {
           </div>
         </section>
 
+        <section className="py-14 border-t border-white/5"><div className="max-w-3xl mx-auto px-6"><h2 className="font-display font-bold text-2xl mb-5">How the curriculum is designed</h2><p className="text-muted leading-relaxed mb-4">Each professional module has a stated learning outcome and practical deliverable. The curriculum focuses on choosing appropriate tools, mapping real tasks, verifying outputs, designing human oversight and measuring outcomes. It is independent, self-paced professional education, not an accredited qualification or a guarantee of employment or implementation success.</p><p className="text-muted leading-relaxed mb-4">We encourage you to compare the material with free vendor resources before purchasing. Model references and pricing examples are reviewed as the landscape changes; paid plans include 12 months of content updates.</p><Link href="/curriculum" className="text-blue-bright font-semibold">Inspect the complete syllabus and worked examples →</Link></div></section>
         {/* ── Closing ── */}
         <section className="py-14 border-t border-white/5">
           <div className="max-w-3xl mx-auto px-6">
