@@ -10,10 +10,15 @@ import RegionBadge from './RegionBadge'
 //   <Footer variant="light" />  → light variant (everywhere else)
 
 import Link from 'next/link'
+import { Logo } from './ui'
+import { useRouter } from 'next/router'
 import { useTranslation } from '../lib/i18n'
 
 export default function Footer({ variant = 'light' }) {
   const { t } = useTranslation()
+  const { pathname } = useRouter()
+  const guideSources={'/curriculum':'curriculum','/parents':'parents','/pricing':'pricing','/about':'about','/preview':'preview','/career-readiness':'career','/business-intelligence':'business'}
+  const guideHref=guideSources[pathname]?'/parent-guide?from='+guideSources[pathname]:'/parent-guide'
   const isLight = variant === 'light'
 
   // ── Theme tokens — change in one place to retheme entire footer ─────────
@@ -54,9 +59,7 @@ export default function Footer({ variant = 'light' }) {
 
           {/* Brand block */}
           <div>
-            <div className={`font-display font-black text-xl mb-0.5 ${tokens.brand}`}>
-              LeO <span className={tokens.brandAccent}>AI</span>
-            </div>
+            <div className="mb-1"><Logo tone={isLight?"light":"auto"} /></div>
             <div className={`text-xs mb-3 ${tokens.subtle}`}>Learning Online · Artificial Intelligence</div>
             <p className={`text-sm max-w-xs leading-relaxed ${tokens.subtle}`}>
               The execution-focused AI program for professionals, families, businesses, and enterprise leaders.
@@ -77,7 +80,7 @@ export default function Footer({ variant = 'light' }) {
                 <Link href="/glossary"        className={`block text-sm ${tokens.link}`}>Jargon Buster</Link>
                 <Link href="/roadmap"         className={`block text-sm ${tokens.link}`}>Future direction (roadmap)</Link>
                 <Link href="/curriculum" className={`block text-sm ${tokens.link}`}>Full syllabus &amp; examples</Link>
-                <Link href="/parent-guide" className={`block text-sm ${tokens.link}`}>Free family guide</Link>
+                <Link href={guideHref} className={`block text-sm ${tokens.link}`}>Free family guide</Link>
                 <Link href="/pricing"         className={`block text-sm ${tokens.link}`}>Pricing</Link>
               </div>
             </div>

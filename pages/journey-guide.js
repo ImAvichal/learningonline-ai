@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import { Logo } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import NoEnrolmentMessage from '../components/NoEnrolmentMessage'
 import { JOURNEY_PRACTICE, JOURNEY_MODULE_IDS } from '../data/journey-practice'
@@ -21,12 +22,13 @@ export default function JourneyGuide() {
         <meta name="description" content="Printable practice activities for the ten Starting the Journey modules." />
       </Head>
       <div className="screenTools">
+        <Logo size="sm" tone="light" />
         <Link href="/dashboard#course">← Back to course</Link>
         <button type="button" onClick={() => window.print()}>Print or save as PDF</button>
       </div>
       <main className="workbook">
         <header className="cover">
-          <div className="eyebrow">LeO AI / Practical learning series</div>
+          <div className="eyebrow" style={{display:"flex",alignItems:"center",gap:6}}><Logo size="xs" linked={false} tone="light" /> / Practical learning series</div>
           <h1>Starting the Journey</h1>
           <p className="subtitle">Your practical AI workbook</p>
           <p className="intro">Ten applied exercises that turn the course concepts into decisions, test cases and work products. Use fictional or authorised data only.</p>
@@ -57,7 +59,7 @@ export default function JourneyGuide() {
         <footer className="guideFooter">LeO AI · Starting the Journey · Practical Workbook · learningonline.ai</footer>
       </main>
       <style jsx>{`
-        .screenTools { max-width:1000px; margin:28px auto 14px; padding:0 22px; display:flex; align-items:center; justify-content:space-between; gap:16px; font:600 14px Arial,sans-serif; }
+        .screenTools { flex-wrap:wrap; max-width:1000px; margin:28px auto 14px; padding:0 22px; display:flex; align-items:center; justify-content:space-between; gap:16px; font:600 14px Arial,sans-serif; }
         .screenTools :global(a) { color:#1267b6; text-decoration:none; }
         .screenTools button { color:white; background:#1a6eff; border:0; border-radius:10px; padding:12px 18px; font-weight:700; cursor:pointer; }
         .workbook { box-sizing:border-box; max-width:1000px; margin:0 auto 50px; padding:32px; color:#142440; background:white; border:1px solid #e1e6ef; box-shadow:0 8px 35px #122b4b12; }

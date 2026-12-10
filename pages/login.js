@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '../lib/auth'
 import { useTranslation } from '../lib/i18n'
-import { Input, Spinner } from '../components/ui'
+import { Input, Spinner, Logo } from '../components/ui'
 
 
 const MESSAGES = [
@@ -39,9 +39,7 @@ function LoginHero() {
 
   return (
     <div className="hidden lg:flex flex-col justify-between w-1/2 bg-navy-mid border-r border-white/5 p-12">
-      <Link href="/" className="font-display font-black text-xl">
-        LeO <span className="text-blue">AI</span>
-      </Link>
+      <Logo />
       <div className="max-w-md">
         <div className={`transition-opacity duration-500 ${fade ? 'opacity-100' : 'opacity-0'}`}>
           <p className="font-display font-bold text-2xl leading-snug text-gray-900 dark:text-white/90 mb-2">{msg.line1}</p>
@@ -96,9 +94,7 @@ export default function Login() {
         <div className="flex-1 flex items-center justify-center px-6 py-12">
           <div className="w-full max-w-sm">
             <div className="lg:hidden mb-8">
-              <Link href="/" className="font-display font-black text-xl">
-                LeO <span className="text-blue">AI</span>
-              </Link>
+              <Logo />
             </div>
 
             <h1 className="font-display font-bold text-2xl mb-2">Sign in</h1>

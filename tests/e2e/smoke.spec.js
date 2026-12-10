@@ -198,3 +198,26 @@ test('public syllabus exposes all sixteen modules and four worked examples',asyn
  await expect(page.locator('#learning-tracks').getByText(/^(AUD|USD|INR|PHP)$/)).toHaveCount(2)
  await expect(page.locator('#learning-tracks').getByRole('link',{name:/Read the free family guide/})).toHaveAttribute('href','/parent-guide')
 })
+
+test('shared branding and public family guide return navigation',async ({page})=>{
+ for(const path of ['/','/pricing','/about','/curriculum','/login','/signup','/checkout?tier=pro']){
+  await page.goto(path)
+  const logos=page.locator('[data-leo-logo="true"] img:visible')
+  await expect(logos.first()).toBeVisible()
+  await expect(logos.first()).toHaveAttribute('src','/favicon.svg?v=5')
+ }
+ await page.goto('/')
+ await page.locator('#learning-tracks').getByRole('link',{name:/Read the free family guide/}).click()
+ await expect(page).toHaveURL(/\/parent-guide$/)
+ await page.getByRole('link',{name:/Back to learning paths/}).click()
+ await expect(page).toHaveURL(/\/#learning-tracks$/)
+ await page.goto('/curriculum')
+ await page.locator('#family-guide').getByRole('link',{name:/Read the free family guide/}).click()
+ await expect(page).toHaveURL(/\/parent-guide\?from=curriculum$/)
+ await page.getByRole('link',{name:/Back to curriculum/}).click()
+ await expect(page).toHaveURL(/\/curriculum#family-guide$/)
+ await page.goto('/parent-guide?from=parents')
+ await expect(page.getByRole('link',{name:/Back to parent lessons/})).toHaveAttribute('href','/parents')
+ await page.goto('/parent-guide?from=https://example.com')
+ await expect(page.getByRole('link',{name:/Back to learning paths/})).toHaveAttribute('href','/#learning-tracks')
+})

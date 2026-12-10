@@ -20,7 +20,7 @@ import { useRouter } from 'next/router'
 import { useAuth, supabase } from '../lib/auth'
 import { useRegion } from '../lib/region'
 import { REGIONAL_PRICING } from '../data/tiers'
-import { Card, Spinner, TierBadge, Input } from '../components/ui'
+import { Card, Spinner, TierBadge, Input, Logo } from '../components/ui'
 import { TIERS, getPriceLabel } from '../data/tiers'
 import { trackBeginCheckout } from '../lib/gtm'
 
@@ -302,9 +302,7 @@ export default function Checkout() {
     <div className="min-h-screen pt-8 pb-20">
       <div className="max-w-2xl mx-auto px-6">
         <div className="flex items-center justify-between mb-12 pb-6 border-b border-white/5">
-          <Link href="/" className="font-display font-black text-xl" style={{letterSpacing: "-0.02em"}}>
-            <span style={{letterSpacing: "-0.04em"}}>LeO</span>{" "}<span className="text-blue">AI</span>
-          </Link>
+          <Logo />
         </div>
         <Card className="p-8 text-center">
           <div className="w-12 h-12 rounded-full bg-success/15 border border-success/30 flex items-center justify-center text-success text-2xl mx-auto mb-5">✓</div>
@@ -345,9 +343,7 @@ export default function Checkout() {
       <div className="min-h-screen pt-8 pb-20">
         <div className="max-w-5xl mx-auto px-6">
           <div className="flex items-center justify-between mb-12 pb-6 border-b border-white/5">
-            <Link href="/" className="font-display font-black text-xl" style={{letterSpacing: "-0.02em"}}>
-              <span style={{letterSpacing: "-0.04em"}}>LeO</span>{" "}<span className="text-blue">AI</span>
-            </Link>
+            <Logo />
             {!isFreeTier && (
               <div className="text-xs text-muted flex items-center gap-1.5">🔒 Secure checkout via Stripe</div>
             )}
@@ -457,7 +453,7 @@ export default function Checkout() {
               <Card glow className="p-6 sticky top-8">
                 <div className="text-xs font-display font-bold text-muted uppercase tracking-wider mb-5">Order Summary</div>
                 <div className="flex gap-3 mb-6 pb-6 border-b border-white/5">
-                  <div className="w-12 h-12 rounded-xl bg-blue/20 border border-blue/30 flex items-center justify-center text-2xl flex-shrink-0">🎓</div>
+                  <img src="/favicon.svg?v=5" alt="" width="48" height="48" className="flex-shrink-0 rounded-xl"/>
                   <div>
                     <div className="font-display font-bold text-sm">LeO AI</div>
                     <div className="text-xs text-muted mt-0.5">
