@@ -132,14 +132,15 @@ export function ThemeToggle({ compact = false }) {
 }
 
 // ── Logo ─────────────────────────────────────────────────────────────────────
-export function Logo({ size = 'md', linked = true }) {
-  const sizes = { sm: 'text-base', md: 'text-xl', lg: 'text-2xl' }
+export function Logo({ size = 'md', linked = true, className = '', tone = 'auto' }) {
+  const sizes = { xs: ['text-xs', 14], sm: ['text-base', 24], md: ['text-xl', 30], lg: ['text-2xl', 36] }
+  const [font, dimension] = sizes[size] || sizes.md
   const el = (
-    <span className={`inline-flex items-center gap-2 font-display font-black ${sizes[size]}`} style={{letterSpacing: '-0.02em'}}>
-      <img src="/favicon.svg?v=5" alt="" width="30" height="30" /><span><span style={{letterSpacing: '-0.04em'}}>LeO</span>{' '}<span className="text-blue">AI</span></span>
+    <span data-leo-logo="true" className={`inline-flex items-center gap-2 font-display font-black whitespace-nowrap ${font} ${className}`} style={{letterSpacing:'-0.02em',lineHeight:1.15,...(tone==='light'?{color:'#101D33'}:tone==='dark'?{color:'#fff'}:{})}}>
+      <img src="/favicon.svg?v=5" alt="" width={dimension} height={dimension} style={{width:dimension,height:dimension,flexShrink:0}}/><span><span style={{letterSpacing:'-0.04em'}}>LeO</span>{' '}<span className="text-blue" style={{color:'#3458e8'}}>AI</span></span>
     </span>
   )
-  return linked ? <Link href="/">{el}</Link> : el
+  return linked ? <Link href="/" aria-label="LeO AI home">{el}</Link> : el
 }
 
 // ── Nav ───────────────────────────────────────────────────────────────────────
