@@ -185,7 +185,7 @@ export default function Pricing() {
           </div>
 
 
-          <div className="text-center mb-8"><Link href="/curriculum" className="text-blue font-semibold text-sm">Inspect all 16 modules and worked examples before buying →</Link></div>
+          <div className="text-center mb-8"><Link href="/curriculum" className="text-blue font-semibold text-sm">Inspect all 20 modules and worked examples before buying →</Link></div>
           {/* Comparison table */}
           <Reveal>
             <h3 className="font-display font-bold text-2xl text-center mb-6">{tr("pricing.comparisonTitle")}</h3>
@@ -201,7 +201,7 @@ export default function Pricing() {
                   </thead>
                   <tbody>
                     {[
-                      // Journey modules (1-9, 12) — all 16 modules mapped 1:1 to
+                      // Journey modules (1-9, 12, 17, 19) — all 20 modules mapped 1:1 to
                       // data/modules.js so this table can never silently drift
                       // from what's actually in the curriculum.
                       ['1. AI Foundations',                          '✓','✓'],
@@ -214,6 +214,8 @@ export default function Pricing() {
                       ['8. Building Your Use Cases',                 '✓','✓'],
                       ['9. ROI & Measurement',                       '✓','✓'],
                       ['12. People, Change & Adoption',              '✓','✓'],
+                      ['17. AI-Driven Cyber Threats & Defence', 'Foundations','✓'],
+                      ['19. AI Business Strategy & Competitive Advantage', 'Foundations','✓'],
                       // Pro-exclusive modules (10, 11, 13-16)
                       ['10. Responsible AI',                         '—','✓'],
                       ['11. Sustainability & AI',                    '—','✓'],
@@ -221,6 +223,8 @@ export default function Pricing() {
                       ['14. 90-Day Execution Plan',                  '—','✓'],
                       ['15. AI Security & Data Protection',          '—','✓'],
                       ['16. AI Policy for Government & Providers',   '—','✓'],
+                      ['18. AI Business Continuity & Operational Resilience', '—','✓'],
+                      ['20. AI Workforce & Future Operating Models', '—','✓'],
                       // Non-module inclusions
                       ['Module Q&A scoring',                         '✓','✓'],
                       ['Cheat sheets & prompt guides',                '✓','✓'],
@@ -229,7 +233,7 @@ export default function Pricing() {
                       <tr key={feature} className="border-b border-white/[0.04] hover:bg-white/[0.02]">
                         <td className="p-4 text-muted text-sm">{feature}</td>
                         {[a,b].map((v, i) => (
-                          <td key={i} className={`p-4 text-center font-bold text-sm ${v==='✓'?'text-success':'text-gray-300'}`}>{v}</td>
+                          <td key={i} className={`p-4 text-center font-bold text-sm ${v==='✓'?'text-success':v==='Foundations'?'text-blue-bright':'text-gray-300'}`}>{v}</td>
                         ))}
                       </tr>
                     ))}

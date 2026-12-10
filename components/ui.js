@@ -234,6 +234,22 @@ const MobileLink = ({ href, children, onClick, bold }) => (
 )
 
 // ── Dashboard Sidebar ─────────────────────────────────────────────────────────
+// Mobile learners must always be able to leave the course or sign out.
+export function MobileLearnerNav({ onTab, onNavigate, activeTab, className = '' }) {
+  const { logout } = useAuth()
+  const [signingOut, setSigningOut] = useState(false)
+  const item = 'min-w-0 min-h-[44px] flex items-center justify-center gap-1 rounded-md px-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600'
+  const navigate = tab => { onNavigate?.(); onTab?.(tab) }
+  return (
+    <nav aria-label="Learner navigation" className={'grid grid-cols-4 gap-1 border-b border-gray-200 bg-white p-1.5 '+className}>
+      {onTab ? <button type="button" className={item} aria-current={activeTab==='home'?'page':undefined} onClick={()=>navigate('home')}>Dashboard</button> : <Link className={item} href="/dashboard#home" onClick={onNavigate}>Dashboard</Link>}
+      <Link className={item} href="/" onClick={onNavigate}>Home</Link>
+      {onTab ? <button type="button" className={item} aria-current={activeTab==='account'?'page':undefined} onClick={()=>navigate('account')}>Account</button> : <Link className={item} href="/dashboard#account" onClick={onNavigate}>Account</Link>}
+      <button type="button" className={item+' text-rose-700 disabled:opacity-60'} disabled={signingOut} onClick={async()=>{setSigningOut(true);try{await logout()}finally{setSigningOut(false)}}}>{signingOut?'Signing out…':'Sign out'}</button>
+    </nav>
+  )
+}
+
 export function Sidebar({ activeTab, onTab, user }) {
   const { logout } = useAuth()
   const initial = user?.name?.[0]?.toUpperCase() || 'S'

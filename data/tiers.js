@@ -17,16 +17,16 @@ export const TIERS = {
     description: 'Everything you need to actually use AI at work. Foundational concepts, hands-on prompting, identifying use cases, and building real workflows.',
     idealFor: 'Professionals, team leads, and business owners who want practical AI skills — not theory.',
     notFor: 'Enterprise leaders requiring orchestration, governance, and full operating-model design.',
-    features: ['Foundational AI learning and model awareness','Prompts, context, tools, and practical use','Use case identification and prioritisation','Workflow design and ROI frameworks','Data readiness and people/change adoption','Downloadable guides and templates','Ongoing AI landscape updates'],
-    modules: [1,2,3,4,5,6,7,8,9,12], cta: 'Start Your Free Month', trialLabel: 'Free for your first month', highlighted: true,
+    features: ['Foundational AI learning and model awareness','Prompts, context, tools, and practical use','Use case identification and prioritisation','Workflow design and ROI frameworks','Data readiness and people/change adoption','Downloadable guides and templates','Cyber defence and AI strategy foundations','Ongoing AI landscape updates'],
+    modules: [1,2,3,4,5,6,7,8,9,12,17,19], cta: 'Start Your Free Month', trialLabel: 'Free for your first month', highlighted: true,
   },
   pro: {
     id: 'pro', name: 'The Pro', label: 'The Pro', price: 299, priceDisplay: '$299 one-time', billing: 'One-time purchase', colorClass: 'tier-pro',
     description: 'For leaders rolling AI out across a business. Adds governance, security, AI economics, multimodal orchestration, policy, and a 90-day execution roadmap.',
     idealFor: 'CIOs, transformation directors, and senior leaders running AI programs across multiple teams.',
     notFor: 'Professionals just beginning their AI journey — Starting the Journey is the right place to start.',
-    features: ['Everything in Starting the Journey','Enterprise AI operating model','Responsible AI and governance','AI security and data protection','AI policy framework','Sustainability and AI impact planning','Multimodal AI orchestration','AI economics and cost management','90-day execution roadmap','All 16 modules and frameworks'],
-    modules: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], cta: 'Get Pro — One Payment', highlighted: false,
+    features: ['Everything in Starting the Journey','Enterprise AI operating model','Responsible AI and governance','AI security and data protection','AI policy framework','Sustainability and AI impact planning','Multimodal AI orchestration','AI economics and cost management','90-day execution roadmap','Business continuity and hybrid AI workforce design','All 20 modules and frameworks'],
+    modules: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], cta: 'Get Pro — One Payment', highlighted: false,
   },
 }
 

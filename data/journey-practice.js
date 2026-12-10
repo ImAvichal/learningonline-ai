@@ -132,6 +132,8 @@ export const JOURNEY_PRACTICE = {
     evidence: 'A stakeholder and adoption plan with training, communication, escalation and a 30-day review.',
     reflection: 'How will users report that the new workflow is making their job harder or less safe?',
   },
+  "module-17": {"title":"Defend a fictional payment workflow","time":"20 minutes","objective":"Practise independent verification and proportionate incident response.","steps":["Map a fictional supplier payment change from request to independent verification and approval.","Identify a suspicious request and document observations, uncertainties and the authorised reporting channel.","Play Digital Impostor and compare a verified payment decision with a poor decision; record the consequences.","Export the decision log and name the incident lead, follow-up control owner and review date."],"evidence":"A payment verification and incident response checklist with accountable roles.","reflection":"Which control prevents a convincing impersonation from becoming a real payment?"},
+  "module-19": {"title":"Allocate an evidence-based AI investment","time":"25 minutes","objective":"Translate strategy into a bounded pilot with a measurable outcome.","steps":["Choose a fictional business objective and describe the current performance baseline and constraints.","Compare two AI opportunities and a non-AI alternative using value, feasibility, readiness and risk.","Play the AI Investment Board and record your investment allocation and cost assumptions.","Define acceptance and stop criteria, identify a sponsor and calculate a lower-benefit scenario."],"evidence":"A one-page AI strategy and investment plan with measurable stage gates.","reflection":"What evidence would cause you to stop or change the investment?"},
 }
 // One small reflection/action for every existing Journey lesson (IDs are unchanged).
 export const JOURNEY_LESSON_PROMPTS = {
@@ -148,5 +150,9 @@ export const JOURNEY_LESSON_PROMPTS = {
   'm8-l1': 'Test one prompt on five different fictional inputs and log both successes and failures.',
   'm9-l1': 'Define baseline, benefits, costs and stop conditions for a small measurable pilot.',
   'm12-l1': 'Draft a user-training message and a 30-day review plan with feedback channels.',
+  "m17-l1": "Map a fictional payment request and identify the independent verification and approval steps.",
+  "m17-l2": "Record verified facts, uncertainties, containment owner and recovery criteria for a fictional incident.",
+  "m19-l1": "Write one measurable business problem and compare an AI approach with a non-AI alternative.",
+  "m19-l2": "Calculate pilot net benefit using fictional costs and benefits, then halve the benefit assumption.",
 }
 export const JOURNEY_MODULE_IDS = Object.keys(JOURNEY_PRACTICE)

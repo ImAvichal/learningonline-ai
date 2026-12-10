@@ -40,7 +40,7 @@ export default function CourseComplete() {
     : isPro
     ? {
         title: "Congratulations — you've completed The Pro",
-        body: "You've worked through the full leadership transformation pathway — strategy, governance, operating models and adoption. You now have the language and frameworks to lead AI at enterprise scale with confidence.",
+        body: "You've worked through the full leadership transformation pathway — strategy, governance, cyber defence, continuity, operating models and adoption. You now have the language and frameworks to lead AI at enterprise scale with confidence.",
         nextHeading: 'Keep the momentum',
         nextBody: 'Revisit any module to deepen specific areas, or share the frameworks with your team to drive aligned execution.',
         primaryCta: 'Continue Learning',
@@ -52,7 +52,7 @@ export default function CourseComplete() {
     : isJourney
     ? {
         title: "Congratulations — you've completed Starting the Journey",
-        body: "You've moved from AI awareness to practical capability — covering foundations, prompts, use cases, workflow design, ROI thinking and adoption. You now have the tools to apply AI confidently in your work.",
+        body: "You've moved from AI awareness to practical capability — covering foundations, prompts, use cases, workflow design, ROI thinking, adoption, cyber defence and AI strategy foundations. You now have the tools to apply AI confidently in your work.",
         nextHeading: 'Ready for the next step?',
         nextBody: 'The Pro extends what you\'ve learned into strategy, governance and enterprise-scale transformation.',
         primaryCta: 'Explore The Pro',

@@ -184,10 +184,11 @@ test('intelligence API rejects invalid inputs and anonymous full reports', async
  expect(denied.status()).toBe(401)
 })
 
-test('public syllabus exposes all sixteen modules and four worked examples',async ({page})=>{
+test('public syllabus exposes all twenty modules and four worked examples',async ({page})=>{
  await page.goto('/curriculum')
- await expect(page.locator('#full-syllabus article')).toHaveCount(16)
- await expect(page.locator('#full-syllabus').getByText('Pro only',{exact:true})).toHaveCount(6)
+ await expect(page.locator('#full-syllabus article')).toHaveCount(20)
+ await expect(page.locator('#full-syllabus').getByText('Pro only',{exact:true})).toHaveCount(8)
+ await expect(page.locator('#full-syllabus').getByText('Journey foundations + Pro advanced',{exact:true})).toHaveCount(2)
  await expect(page.locator('#samples article')).toHaveCount(4)
  await expect(page.locator('#transformation-example').getByRole('heading',{name:'Business Analyst (BA)',exact:true})).toBeVisible()
  await expect(page.locator('#transformation-example').getByRole('heading',{name:'Developer',exact:true})).toBeVisible()
@@ -245,4 +246,12 @@ test('homepage uses a single-line desktop hero and compact enrolment cards', asy
   await expect(page.locator('#homepage-hero h1')).toBeVisible()
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
   expect(fits).toBe(true)
+})
+
+
+test('legacy progress API denies anonymous access and writes', async ({ request }) => {
+  const get = await request.get('/api/progress?userId=00000000-0000-0000-0000-000000000000')
+  expect(get.status()).toBe(401)
+  const post = await request.post('/api/progress', {data:{userId:'00000000-0000-0000-0000-000000000000',lessonId:'m17-l1',moduleId:'module-17',completed:true}})
+  expect(post.status()).toBe(401)
 })

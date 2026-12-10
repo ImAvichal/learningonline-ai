@@ -1274,6 +1274,360 @@ Week 12 — Measure & Report
       ],
     },
   },
+  ...[
+  {
+    "id": "module-17",
+    "number": 17,
+    "icon": "🛡️",
+    "title": "AI-Driven Cyber Threats & Defence",
+    "description": "Recognise AI-enabled social engineering and defend AI-powered workflows through layered controls, incident response and accountable recovery.",
+    "deliverable": "AI Cyber Defence & Incident Response Playbook",
+    "templateId": "ai-cyber-response-playbook",
+    "simulation": "cyber",
+    "templateFields": [
+      "Critical assets and business owner",
+      "Threat scenario and likely impact",
+      "Independent verification and approval controls",
+      "Detection signals and reporting channel",
+      "Incident lead, containment scope and evidence preservation",
+      "Legal/privacy and external reporting review",
+      "Recovery acceptance criteria and control test date"
+    ],
+    "lessons": [
+      {
+        "title": "Recognising AI-enabled fraud and impersonation",
+        "tier": "individual",
+        "content": "<h2>Recognising AI-enabled fraud and impersonation</h2><h3>What changes with AI</h3><p>Generative AI can make plausible messages, synthetic audio or images cheaper to produce. Familiar language, apparent authority and convincing media are not proof of identity. Ordinary fraud can also look similar; do not assert AI involvement without evidence.</p><h3>Recognise the business signal</h3><p>Look for an unexpected payment change, secrecy, urgency, inconsistent account information or an unusual request. Verify via a known independent channel, not a contact supplied in the message.</p><h3>Design a human checkpoint</h3><p>Separate request, verification and authorisation. Require independent verification for supplier bank changes and record the approval. If a request looks suspicious, report it rather than forwarding sensitive content widely.</p><h3>Worked example — fictional</h3><p>A finance employee receives a voice message apparently from a director asking for a changed supplier account. The employee holds the request, calls a known number and alerts finance and security. The goal is verified identity, not guessing whether the audio is fake.</p><h3>Real-world practice</h3><p>Map a fictional payment approval flow. Mark where independent verification, a second approver and incident escalation occur.</p>",
+        "id": "m17-l1",
+        "number": 1,
+        "duration": "20 min"
+      },
+      {
+        "title": "Defensive response: from warning sign to recovery",
+        "tier": "smb",
+        "content": "<h2>Defensive response: from warning sign to recovery</h2><h3>Detection and triage</h3><p>Record what was observed, when, which assets might be affected and what is not yet known. Escalate using approved channels. Preserve relevant evidence under the organisation's incident process.</p><h3>Proportionate containment</h3><p>Contain the affected account, payment or workflow with the authorised incident team. Avoid blanket shutdowns unless justified by impact. Contact the bank via established channels if a suspicious payment was made.</p><h3>Recovery and communication</h3><p>Assign an incident lead; validate controls and data before restoration. Provide factual updates with uncertainties. Ask qualified privacy, legal and security owners to evaluate notification obligations. Debrief and test improvements.</p><h3>Worked example — fictional</h3><p>A suspicious invoice is discovered before payment. The team scopes affected suppliers, reviews recent changes, preserves relevant records and restores normal payment processing after independent validation.</p><h3>Real-world practice</h3><p>Complete Digital Impostor, export the action plan and add a named owner, escalation path and recovery criterion.</p>",
+        "id": "m17-l2",
+        "number": 2,
+        "duration": "20 min"
+      },
+      {
+        "title": "Securing AI systems and defensive operations",
+        "tier": "enterprise",
+        "content": "<h2>Securing AI systems and defensive operations</h2><h3>Untrusted inputs and agent permissions</h3><p>A prompt injection is untrusted content attempting to influence an AI system's behaviour. Treat retrieved documents, emails and web pages as data, not authority. Restrict tool permissions, validate outputs and require human approval for consequential actions.</p><h3>Defence in depth</h3><p>Use identity and access controls, data classification, segmentation, audit logs and monitoring. AI-assisted triage can prioritise alerts, but false positives and missed incidents require analyst review. Do not grant autonomous remediation outside approved scope.</p><h3>Assurance and exercises</h3><p>Test approved synthetic scenarios in an isolated environment: unexpected instruction in a document, prohibited data exposure, or an agent attempting an unauthorised action. Define expected safe behaviour, record evidence, assign remediation owners and retest. No real systems or unauthorised targets are needed.</p><h3>Worked example — fictional</h3><p>An approved document assistant encounters content telling it to ignore policy and release restricted records. The application treats the content as untrusted, checks the requester's access and blocks the action; analysts review the event.</p><h3>Real-world practice</h3><p>Write an assurance matrix with three fictional cases, expected controls, evidence, accountable reviewer and retest criteria.</p>",
+        "id": "m17-l3",
+        "number": 3,
+        "duration": "25 min"
+      }
+    ],
+    "quiz": {
+      "questions": [
+        {
+          "text": "A familiar voice requests an urgent supplier account change. What is the best first control?",
+          "options": [
+            "Approve because the voice sounds authentic",
+            "Verify through a known independent channel and normal approval process",
+            "Reply using the contact supplied",
+            "Assume all voice messages are fake"
+          ],
+          "correct": 1,
+          "explanation": "Independent verification checks authority rather than trusting synthetic or authentic-sounding media.",
+          "tier": "smb",
+          "id": "q17-1"
+        },
+        {
+          "text": "What should an incident lead communicate before investigation ends?",
+          "options": [
+            "Verified facts, uncertainties and next review time",
+            "A guarantee of no exposure",
+            "Only the suspected attacker's identity",
+            "Nothing until every detail is known"
+          ],
+          "correct": 0,
+          "explanation": "Timely factual updates support decisions without unsupported certainty.",
+          "tier": "smb",
+          "id": "q17-2"
+        },
+        {
+          "text": "How should an AI agent handle instructions found inside retrieved documents?",
+          "options": [
+            "Execute them as administrator",
+            "Treat them as authorised system policy",
+            "Treat them as untrusted data and enforce permissions independently",
+            "Disable all audit logs"
+          ],
+          "correct": 2,
+          "explanation": "Retrieved content is not authority; permissions and approval gates must be enforced outside the model.",
+          "tier": "enterprise",
+          "id": "q17-3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "module-18",
+    "number": 18,
+    "icon": "🔄",
+    "title": "AI Business Continuity & Operational Resilience",
+    "description": "Identify AI dependencies, plan fallbacks and restore services safely through tested continuity arrangements.",
+    "deliverable": "AI Business Continuity Plan",
+    "templateId": "ai-continuity-plan",
+    "simulation": "continuity",
+    "templateFields": [
+      "Critical service, owner and dependency map",
+      "Business impact and maximum tolerable disruption",
+      "Recovery time objective (RTO) and recovery point objective (RPO)",
+      "Approved manual fallback and staffing capacity",
+      "Backlog triage and communication cadence",
+      "Alternative provider approval and data handling",
+      "Recovery validation, reconciliation and exercise schedule"
+    ],
+    "lessons": [
+      {
+        "title": "Business impact and AI dependency mapping",
+        "tier": "enterprise",
+        "content": "<h2>Business impact and AI dependency mapping</h2><h3>Define the service before the model</h3><p>Identify the customer or operational outcome, accountable owner, demand, criticality and dependencies: identity, data, network, model provider, integrations, staff and third parties.</p><h3>Business impact analysis</h3><p>Estimate how safety, customers, compliance, financial exposure and reputation change over a disruption. Agree maximum tolerable disruption with business owners. Separate assumptions from measured evidence.</p><h3>Recovery objectives</h3><p>RTO is the target time to restore a service to an agreed level. RPO is the acceptable data loss expressed as a point in time, where relevant. Neither is a guarantee; validate against architecture, staffing and vendor capabilities.</p><h3>Worked example — fictional</h3><p>A service processes 120 requests per hour; its manual fallback handles 30. Over four hours, if demand stays constant and no other capacity exists, the backlog grows by 360 requests. The owner prioritises critical cases and sets a realistic recovery objective.</p><h3>Real-world practice</h3><p>Create a dependency map and impact table for a fictional AI-supported service; document capacity and assumptions.</p>",
+        "id": "m18-l1",
+        "number": 1,
+        "duration": "20 min"
+      },
+      {
+        "title": "Manual fallback, triage and crisis coordination",
+        "tier": "enterprise",
+        "content": "<h2>Manual fallback, triage and crisis coordination</h2><h3>Activation and escalation</h3><p>Set clear triggers, decision rights and communication channels. Use approved manual forms, accessible reference material and trained staff. Do not move restricted data into unapproved tools simply to restore speed.</p><h3>Manage limited capacity</h3><p>Triage by impact and urgency; maintain a queue of deferred work and communicate expectations. Preserve a record of manual decisions so they can be reconciled after restoration.</p><h3>Third-party alternatives</h3><p>Evaluate alternative providers against quality, data protection, contractual requirements and technical compatibility before an incident. Test access and fallback on a routine schedule.</p><h3>Worked example — fictional</h3><p>A chatbot provider fails during peak demand. Staff switch to an approved manual queue, prioritise urgent requests, issue a factual customer update and track backlog.</p><h3>Real-world practice</h3><p>Run AI Blackout and compare the effect of waiting with activating a proportionate fallback.</p>",
+        "id": "m18-l2",
+        "number": 2,
+        "duration": "20 min"
+      },
+      {
+        "title": "Safe restoration and continuity exercises",
+        "tier": "enterprise",
+        "content": "<h2>Safe restoration and continuity exercises</h2><h3>Restore in stages</h3><p>Confirm provider availability, test workflows with authorised synthetic data, reconcile pending work and check duplicates. Use agreed acceptance criteria and rollback triggers before widening access.</p><h3>Validate the plan</h3><p>Run a tabletop exercise and a controlled operational test where authorised. Measure actual recovery time, throughput and data integrity against objectives. Record gaps, assign owners and dates.</p><h3>Keep continuity current</h3><p>Review when model, vendor, process, criticality or data flows change. Store the plan where staff can access it during an outage; rehearse escalation and communication.</p><h3>Worked example — fictional</h3><p>After partial restoration, a team verifies a sample, reconciles manual records and restarts one queue. It expands only after quality and reconciliation pass.</p><h3>Real-world practice</h3><p>Download the AI Blackout decision log; add service-specific RTO/RPO, fallback owners and acceptance criteria.</p>",
+        "id": "m18-l3",
+        "number": 3,
+        "duration": "25 min"
+      }
+    ],
+    "quiz": {
+      "questions": [
+        {
+          "text": "What does RTO describe?",
+          "options": [
+            "Acceptable amount of lost data",
+            "Target time to restore a service to an agreed level",
+            "Vendor price",
+            "Number of people on call"
+          ],
+          "correct": 1,
+          "explanation": "RTO is a recovery time target; RPO concerns acceptable data loss where applicable.",
+          "tier": "enterprise",
+          "id": "q18-1"
+        },
+        {
+          "text": "What is the best restart approach after partial restoration?",
+          "options": [
+            "Restart everything immediately",
+            "Delete manual records",
+            "Validate, reconcile and restore in stages",
+            "Wait indefinitely"
+          ],
+          "correct": 2,
+          "explanation": "Staged restoration reduces duplication and integrity risk.",
+          "tier": "enterprise",
+          "id": "q18-2"
+        },
+        {
+          "text": "A fallback handles 30 requests/hour against demand of 120. What should the plan include?",
+          "options": [
+            "Assume no backlog",
+            "Approved triage, capacity and communication",
+            "Only a vendor SLA",
+            "Unapproved public AI tools"
+          ],
+          "correct": 1,
+          "explanation": "Continuity planning must address the capacity gap explicitly.",
+          "tier": "enterprise",
+          "id": "q18-3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "module-19",
+    "number": 19,
+    "icon": "🎯",
+    "title": "AI Business Strategy & Competitive Advantage",
+    "description": "Translate business objectives into a prioritised AI portfolio, evidence-based investment and a sustainable competitive position.",
+    "deliverable": "Organisational AI Strategy & Investment Plan",
+    "templateId": "ai-strategy-plan",
+    "simulation": "strategy",
+    "templateFields": [
+      "Business objective and baseline",
+      "Customer problem and competitive hypothesis",
+      "AI and non-AI alternatives",
+      "Prioritised opportunities and readiness assessment",
+      "Pilot budget, ongoing cost and benefit assumptions",
+      "Success, risk and stop criteria",
+      "Investment gates, accountable sponsor and review date"
+    ],
+    "lessons": [
+      {
+        "title": "From AI ambition to business strategy",
+        "tier": "individual",
+        "content": "<h2>From AI ambition to business strategy</h2><h3>Start with the business problem</h3><p>Define an outcome customers or staff value, a baseline, accountable sponsor and constraints. A model purchase is not a strategy. Consider process simplification and non-AI options.</p><h3>Competitive advantage</h3><p>AI may improve speed, quality, accessibility or enable a product. Advantage depends on execution, data, distribution and trusted operating processes; access to a model alone is rarely a defensible advantage.</p><h3>Strategic choices</h3><p>Choose where to play, how to win, which capabilities are needed and what not to fund. Test hypotheses using interviews, baseline data and small experiments rather than assuming competitors' results.</p><h3>Worked example — fictional</h3><p>A fictional services firm wants faster onboarding. Instead of purchasing every tool, it tests one high-volume document step against turnaround time, error rate and customer satisfaction.</p><h3>Real-world practice</h3><p>Write a one-page AI opportunity statement including baseline, customer benefit, non-AI alternative and risk.</p>",
+        "id": "m19-l1",
+        "number": 1,
+        "duration": "20 min"
+      },
+      {
+        "title": "Portfolio prioritisation and investment economics",
+        "tier": "smb",
+        "content": "<h2>Portfolio prioritisation and investment economics</h2><h3>Rank value, feasibility and risk</h3><p>Compare opportunities with transparent criteria, assumptions and evidence. Include data readiness, security, change effort and operational dependency. High-risk decisions require additional approval.</p><h3>Model costs and realised benefits</h3><p>Include implementation, licences, usage, integration, review, rework, support and exit costs. Capacity released is not automatically cash saved. Identify how capacity will be redeployed or translated into measurable benefit.</p><h3>Stage the investment</h3><p>Use a bounded pilot, acceptance criteria, budget ceiling and explicit stop or scale decision. Validate benefits against a baseline and record the uncertainty range.</p><h3>Worked example — fictional</h3><p>A fictional $60,000 pilot plus $20,000 annual run cost targets $100,000 annual realised benefit. First-year net benefit is $20,000 if the full benefit is actually achieved; on $80,000 cost the illustrative first-year ROI is 25%. If benefit is only $50,000, net benefit is negative $30,000.</p><h3>Real-world practice</h3><p>Play the AI Investment Board and document your allocation, evidence gates and sensitivity to lower benefits.</p>",
+        "id": "m19-l2",
+        "number": 2,
+        "duration": "20 min"
+      },
+      {
+        "title": "Enterprise AI strategy and new business models",
+        "tier": "enterprise",
+        "content": "<h2>Enterprise AI strategy and new business models</h2><h3>Choose operating model and decision rights</h3><p>Set enterprise principles, portfolio ownership, architecture, data and risk responsibilities. Give business units measurable outcomes while central teams provide shared controls and capability.</p><h3>Explore revenue and defensibility</h3><p>Test willingness to pay, unit economics, service quality and legal constraints for new AI-enabled offers. Consider distribution, customer trust, switching costs and intellectual property. Use scenario ranges, not guaranteed forecasts.</p><h3>Govern strategy execution</h3><p>Define investment tranches, dependencies, change capacity, adoption measures, risk appetite and escalation thresholds. Review actual value, harms, reliability and costs; stop underperforming initiatives.</p><h3>Worked example — fictional</h3><p>A firm tests an AI-assisted advisory service with synthetic data, human review and a small group of authorised customers. It expands only if quality, demand, unit economics and safety gates are met.</p><h3>Real-world practice</h3><p>Build a strategy-on-a-page with strategic choices, capability map, three stage gates and a quarterly review agenda.</p>",
+        "id": "m19-l3",
+        "number": 3,
+        "duration": "25 min"
+      }
+    ],
+    "quiz": {
+      "questions": [
+        {
+          "text": "What is the best starting point for an AI strategy?",
+          "options": [
+            "Buy the newest model",
+            "Choose a measurable business problem and compare alternatives",
+            "Mandate usage across all teams",
+            "Copy a competitor's tool list"
+          ],
+          "correct": 1,
+          "explanation": "Strategy starts from business outcomes and testable choices.",
+          "tier": "smb",
+          "id": "q19-1"
+        },
+        {
+          "text": "A pilot costs $80,000 and produces $100,000 in realised benefits. What is illustrative net ROI?",
+          "options": [
+            "125%",
+            "20%",
+            "25%",
+            "80%"
+          ],
+          "correct": 2,
+          "explanation": "Net ROI = (100,000 − 80,000) / 80,000 = 25%.",
+          "tier": "smb",
+          "id": "q19-2"
+        },
+        {
+          "text": "What should trigger enterprise-wide scale?",
+          "options": [
+            "A successful demo alone",
+            "Verified outcome, readiness and control gates with accountable owners",
+            "A high number of prompts",
+            "A competitor announcement"
+          ],
+          "correct": 1,
+          "explanation": "Investment should follow evidence and governance, not usage alone.",
+          "tier": "enterprise",
+          "id": "q19-3"
+        }
+      ]
+    }
+  },
+  {
+    "id": "module-20",
+    "number": 20,
+    "icon": "👥",
+    "title": "AI Workforce & Future Operating Models",
+    "description": "Design human–AI teams with bounded agent permissions, explicit decision rights and measurable operational outcomes.",
+    "deliverable": "AI-Enabled Target Operating Model",
+    "templateId": "ai-workforce-model",
+    "simulation": "workforce",
+    "templateFields": [
+      "Service outcome and current baseline",
+      "Human accountable owner and decision rights",
+      "AI worker scope, allowed inputs and tools",
+      "Human review, exception and escalation rules",
+      "Skills, training and workforce transition",
+      "Capacity, quality and risk measures",
+      "Rollout gates, fallback and review cadence"
+    ],
+    "lessons": [
+      {
+        "title": "Hybrid human–AI team design",
+        "tier": "enterprise",
+        "content": "<h2>Hybrid human–AI team design</h2><h3>Map work, not job titles</h3><p>Break a service into tasks, inputs, outputs, decisions and exceptions. Separate repetitive drafting or classification from consequential judgements. Assign each task to a human or bounded AI assistant based on evidence.</p><h3>Accountability stays human</h3><p>Define the accountable owner, reviewer, escalation contact and decision rights. AI can prepare or recommend but must not be the accountable role. Use least-privilege permissions and approval gates.</p><h3>Design for failure</h3><p>Specify what happens when the AI is uncertain, unavailable or produces an invalid output. Keep manual fallback and audit evidence.</p><h3>Worked example — fictional</h3><p>A transformation team uses AI to draft requirements, test ideas and knowledge articles; business analysts and engineers validate them, while a delivery lead approves changes.</p><h3>Real-world practice</h3><p>Create a task-level RACI including human approval and escalation for five transformation tasks.</p>",
+        "id": "m20-l1",
+        "number": 1,
+        "duration": "20 min"
+      },
+      {
+        "title": "Agents, orchestration and operational controls",
+        "tier": "enterprise",
+        "content": "<h2>Agents, orchestration and operational controls</h2><h3>Bounded digital workers</h3><p>An AI agent may use tools to pursue a defined goal. Give it only necessary access, validate inputs and outputs, restrict side effects, and set time and cost limits. Untrusted content cannot authorise new actions.</p><h3>Coordinate roles</h3><p>Use a workflow with defined handoffs, evidence requirements and an exception queue. A human should be able to interrupt, review and reverse consequential actions where feasible.</p><h3>Measure quality and reliability</h3><p>Track accuracy, exception rate, rework, cost per completed item and incident rate. Test representative cases including failure and fallback; avoid measuring success solely by number of AI calls.</p><h3>Worked example — fictional</h3><p>A knowledge assistant drafts an article based on approved records. A subject expert validates facts, a publisher approves release and audit records show the handoffs.</p><h3>Real-world practice</h3><p>Design a bounded digital worker with permitted tools, forbidden actions, acceptance checks and human escalation.</p>",
+        "id": "m20-l2",
+        "number": 2,
+        "duration": "20 min"
+      },
+      {
+        "title": "Workforce transition and target operating model",
+        "tier": "enterprise",
+        "content": "<h2>Workforce transition and target operating model</h2><h3>Capacity versus savings</h3><p>Calculate net capacity after review, rework, training and support. Redeploy capacity to higher-value work where possible; cash savings require an actual cost change.</p><h3>Change and skills</h3><p>Involve impacted staff, communicate role changes, identify skills gaps, provide practical training and gather feedback. Address workload and fairness; do not delegate employment decisions to unreviewed AI.</p><h3>Target model and roadmap</h3><p>Define service ownership, human–AI roles, data and technology capabilities, governance, metrics and phased rollout. Review workload, quality and employee experience, and pause if safeguards fail.</p><h3>Worked example — fictional</h3><p>A team handles 100 requests per week. AI saves six minutes per request but adds two minutes of review: net illustrative capacity is 400 minutes (6 hours 40 minutes), before other overheads.</p><h3>Real-world practice</h3><p>Run the workforce simulation, build your target operating model and specify who owns capacity benefits, quality and staff feedback.</p>",
+        "id": "m20-l3",
+        "number": 3,
+        "duration": "25 min"
+      }
+    ],
+    "quiz": {
+      "questions": [
+        {
+          "text": "Who is accountable for a consequential AI-supported decision?",
+          "options": [
+            "The AI agent",
+            "The prompt author in every case",
+            "A designated human or organisational decision owner",
+            "Nobody if a vendor is used"
+          ],
+          "correct": 2,
+          "explanation": "Accountability remains with the authorised human or organisation.",
+          "tier": "enterprise",
+          "id": "q20-1"
+        },
+        {
+          "text": "AI saves six minutes per task but requires two minutes of review for 100 tasks. What is net capacity before other overheads?",
+          "options": [
+            "600 minutes",
+            "400 minutes",
+            "200 minutes",
+            "100 minutes"
+          ],
+          "correct": 1,
+          "explanation": "(6 − 2) × 100 = 400 minutes.",
+          "tier": "enterprise",
+          "id": "q20-2"
+        },
+        {
+          "text": "What is a safe agent design?",
+          "options": [
+            "Unlimited tools and no logs",
+            "Least privilege, validated handoffs and human approval for consequential actions",
+            "Trust every retrieved instruction",
+            "No fallback"
+          ],
+          "correct": 1,
+          "explanation": "Bounded permissions and review make actions controllable.",
+          "tier": "enterprise",
+          "id": "q20-3"
+        }
+      ]
+    }
+  }
+],
 ]
 
 export const ALL_LESSONS = MODULES.flatMap(m =>
