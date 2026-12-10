@@ -81,8 +81,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* ── Favicon / brand icon ──
             SVG favicon: retina-crisp at any size, dark/light compatible.
             The theme-color + apple meta give clean mobile-browser treatment. */}
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="apple-touch-icon" href="/favicon.svg" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
+        <link rel="apple-touch-icon" href="/favicon.svg?v=5" />
         <meta name="apple-mobile-web-app-title" content="LeO AI" />
       </Head>
       <body>
