@@ -135,8 +135,8 @@ export function ThemeToggle({ compact = false }) {
 export function Logo({ size = 'md', linked = true }) {
   const sizes = { sm: 'text-base', md: 'text-xl', lg: 'text-2xl' }
   const el = (
-    <span className={`font-display font-black ${sizes[size]}`} style={{letterSpacing: '-0.02em'}}>
-      <span style={{letterSpacing: '-0.04em'}}>LeO</span>{' '}<span className="text-blue">AI</span>
+    <span className={`inline-flex items-center gap-2 font-display font-black ${sizes[size]}`} style={{letterSpacing: '-0.02em'}}>
+      <img src="/favicon.svg?v=5" alt="" width="30" height="30" /><span><span style={{letterSpacing: '-0.04em'}}>LeO</span>{' '}<span className="text-blue">AI</span></span>
     </span>
   )
   return linked ? <Link href="/">{el}</Link> : el
