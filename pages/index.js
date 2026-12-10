@@ -364,177 +364,26 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="audiences" className="max-w-6xl mx-auto px-6 py-10">
-        <h2 id="audiences" className="font-display font-bold text-3xl text-center mb-6">Be ready for an AI-enabled world.</h2>
+      <section id="learning-tracks" aria-labelledby="audiences" className="max-w-6xl mx-auto px-6 py-8">
+        <h2 id="audiences" className="font-display font-bold text-3xl text-center mb-6">Choose your learning path</h2>
         <div className="grid md:grid-cols-3 gap-5">
           {[
-            ['Families','Help children navigate AI safely and confidently.','Explore the free parents course',user ? '/parents' : '/login?redirect=/parents'],
-            ['Professionals','Understand how AI changes your work, build practical skills and demonstrate your value.','Assess your AI readiness','/career-readiness'],
-            ['Businesses','Identify valuable use cases, design workflows and build responsible AI capability.','Explore business learning','/pricing']
-          ].map(([title,description,cta,href]) => (
-            <Card key={title} className="p-6 flex flex-col gap-4">
-              <h3 className="font-display font-bold text-xl">{title}</h3>
-              <p className="text-muted text-sm flex-1">{description}</p>
-              <Link href={href} className="text-blue-bright font-bold text-sm">{cta} →</Link>
+            {title:'Families',label:'Parents & Caregivers',desc:'Help children navigate AI safely and confidently.',outcome:'Practical household AI boundaries, conversation starters and a family guide.',cta:'Start free',href:user ? '/parents' : '/login?redirect=/parents',learn:'/parents'},
+            {title:'Professionals',label:'Starting the Journey',desc:'Prepare your career for an AI-enabled workplace.',outcome:'Build practical AI skills, identify opportunities and apply them to your work.',cta:'Explore career readiness',href:'/career-readiness',learn:'/pricing'},
+            {title:'Businesses',label:'Journey & The Pro',desc:'Turn AI opportunities into measurable business value.',outcome:'Use case prioritisation, workflow design, AI economics and responsible implementation.',cta:'Explore business learning',href:'/pricing',learn:'/pricing'}
+          ].map(item => (
+            <Card key={item.title} className="p-6 flex flex-col gap-4">
+              <div className="text-xs font-bold text-blue-bright uppercase tracking-wider">{item.label}</div>
+              <h3 className="font-display font-bold text-2xl">{item.title}</h3>
+              <p className="text-sm">{item.desc}</p>
+              <p className="text-muted text-sm flex-1">{item.outcome}</p>
+              <Link href={item.href} className="bg-blue text-white text-center rounded-lg px-4 py-3 font-bold text-sm">{item.cta} →</Link>
+              {item.learn!==item.href && <Link href={item.learn} className="text-blue-bright text-sm text-center">View learning programme</Link>}
             </Card>
           ))}
         </div>
+        <p className="text-center text-muted text-sm mt-6">Discover · Learn · Apply · Evolve</p>
       </section>
-      {/* ── Learning Tracks (3 cards: Parents free + 2 paid tiers) ── */}
-      <section id="learning-tracks" className="py-4">
-        <div className="max-w-6xl mx-auto px-6">
-          <Reveal>
-            <div className="text-center mb-12">
-              <SectionLabel>{t("learningPaths.label")}</SectionLabel>
-              <h2 className="font-display font-bold text-3xl mb-3">{t("learningPaths.title")}</h2>
-              <p className="text-muted max-w-xl mx-auto text-sm">{t("learningPaths.subtitle")}</p>
-            </div>
-          </Reveal>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {[
-              {
-                pill: t('plans.parents.badge'), pillClass: 'bg-success/15 border-success/30 text-success',
-                title: t('plans.parents.name'), price: t('common.free'), billing: t('common.freeSignInRequired'),
-                hook: t('plans.parents.hook'),
-                desc: t('plans.parents.description'),
-                idealFor: t('plans.parents.idealFor'),
-                bullets: t('plans.parents.bullets') instanceof Array ? t('plans.parents.bullets') : ['How kids are using AI today','Benefits vs risks explained simply','Warning signs to watch for','Conversation starters for families','Practical household AI boundaries','Parents & Caregivers downloadable guide'],
-                cta: t('plans.parents.cta'), ctaClass: 'bg-success/10 border border-success/30 text-success hover:bg-success/20',
-                href: user ? '/parents' : '/login?redirect=/parents',
-                cardClass: 'border-success/25 bg-success/[0.02]',
-              },
-              {
-                pill: t('plans.journey.badge'), pillClass: 'bg-success/15 border-success/30 text-success', mostPopular: true,
-                title: t('plans.journey.name'), tierKey: 'journey', popular: true,
-                hook: t('plans.journey.hook'),
-                desc: t('plans.journey.description'),
-                idealFor: t('plans.journey.idealFor'),
-                bullets: Array.isArray(t('plans.journey.features')) ? t('plans.journey.features') : ['Foundational AI learning and model awareness','Prompts, context, tools, and practical use','Use case identification and prioritisation','Workflow design and ROI frameworks','Data readiness and people/change adoption','Practical exercises and frameworks'],
-                cta: t('plans.journey.cta'), ctaClass: 'bg-blue hover:bg-blue-bright text-white',
-                tier: 'journey',
-                cardClass: 'border-blue/30 bg-blue/[0.02]',
-              },
-              {
-                pill: t('plans.pro.name'), pillClass: 'bg-purple-400/15 border-purple-400/30 text-purple-400',
-                title: t('plans.pro.name'), tierKey: 'pro',
-                hook: t('plans.pro.hook'),
-                desc: t('plans.pro.description'),
-                idealFor: t('plans.pro.idealFor'),
-                bullets: Array.isArray(t('plans.pro.features')) ? t('plans.pro.features') : ['Everything in Starting the Journey','Enterprise AI operating model','Responsible AI and governance','Sustainability and AI impact planning','Multimodal AI orchestration','AI economics and 90-day execution roadmap'],
-                cta: t('plans.pro.cta'), ctaClass: 'border border-purple-400/40 text-purple-400 hover:bg-purple-400/10',
-                tier: 'pro',
-                cardClass: '',
-              },
-            ].map((card, i) => (
-              <Reveal key={i} delay={i * 80}>
-                <Card hover className={`p-6 h-full flex flex-col ${card.cardClass}`}>
-                  <div className="flex items-center gap-2 mb-3 flex-wrap">
-                    <span className={`px-2.5 py-1 border rounded-full text-[10px] font-display font-bold ${card.pillClass}`}>{card.pill}</span>
-                    {card.popular && <span className="px-2.5 py-1 bg-amber-400 text-navy rounded-full text-[10px] font-display font-bold">{t("common.mostPopular")}</span>}
-                  </div>
-                  <h3 className="font-display font-bold text-lg mb-1 text-white">{card.title}</h3>
-                  <p className="text-xs text-white/40 italic mb-3">{card.hook}</p>
-                  <div className="flex items-baseline gap-2 mb-1">
-                    <span className="font-display font-black text-white leading-none whitespace-nowrap" style={{fontSize: 'clamp(18px, 2.2vw, 24px)'}}>
-                      {card.tierKey ? priceFor(card.tierKey) : card.price}
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-muted mb-4">{card.tierKey ? 'One payment · yours for good' : card.billing}</div>
-                  {card.tierKey === 'pro' && (
-                    <div className="text-[11px] text-success font-display font-bold mb-4 -mt-3">Includes 12 months of content updates</div>
-                  )}
-                  <p className="text-xs text-muted leading-relaxed mb-4">{card.desc}</p>
-                  <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 mb-4">
-                    <div className="text-[10px] font-display font-bold text-muted uppercase tracking-wider mb-1">{t("common.idealFor") || "Ideal for"}</div>
-                    <p className="text-[11px] text-white/70 leading-relaxed">{card.idealFor}</p>
-                  </div>
-                  <ul className="space-y-2 mb-5 flex-1">
-                    {card.bullets.map((b, bi) => (
-                      <li key={bi} className="flex items-start justify-between gap-2 text-xs text-white/70 pb-1.5 border-b border-white/5 last:border-0">
-                        <span className="leading-relaxed flex-1">{b}</span>
-                        <span className="text-success font-bold flex-shrink-0 mt-0.5">✓</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Subtle Terms link above CTA — only on paid tier cards */}
-                  {card.tierKey && (
-                    <div className="text-center mb-3 sm:mb-2">
-                      <Link href="/terms" className="text-[11px] text-gray-500 hover:text-blue underline underline-offset-2 decoration-gray-300 hover:decoration-blue transition-colors">
-                        View Terms &amp; Refund Policy
-                      </Link>
-                    </div>
-                  )}
-
-                  {(() => {
-                    // Determine CTA based on user state and tier comparison
-                    // Tier hierarchy: pro > journey > parents (free)
-                    const tierRank = { parents: 0, journey: 1, pro: 2 }
-                    const userRank = user?.tier ? (tierRank[user.tier] ?? 0) : -1
-                    const cardRank = card.tierKey ? tierRank[card.tierKey] : 0
-
-                    // Paid card (journey or pro)
-                    if (card.tierKey) {
-                      // User already has this exact tier OR a higher one → "Continue Learning"
-                      if (user?.tier && userRank >= cardRank) {
-                        return (
-                          <Link href="/dashboard"
-                            className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                            Continue Learning →
-                          </Link>
-                        )
-                      }
-                      // User has lower tier → "Upgrade" CTA
-                      if (user?.tier && userRank < cardRank) {
-                        return (
-                          <Link href={`/checkout?tier=${card.tierKey}&interval=${interval}`}
-                            className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                            Upgrade to {card.title} →
-                          </Link>
-                        )
-                      }
-                      // Logged in but no tier — go straight to checkout
-                      if (user) {
-                        return (
-                          <Link href={`/checkout?tier=${card.tierKey}&interval=${interval}`}
-                            className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                            {card.cta}
-                          </Link>
-                        )
-                      }
-                      // Not logged in — checkout now handles auth in-page
-                      return (
-                        <Link href={`/checkout?tier=${card.tierKey}&interval=${interval}`}
-                          className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                          {card.cta}
-                        </Link>
-                      )
-                    }
-
-                    // Parents (free) card
-                    if (user) {
-                      return (
-                        <Link href="/parents"
-                          className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                          {user?.tier ? 'Open Parent Module →' : card.cta}
-                        </Link>
-                      )
-                    }
-                    return (
-                      <Link href={card.href}
-                        className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                        {card.cta}
-                      </Link>
-                    )
-                  })()}
-                </Card>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
 
       {/* ── Curriculum — Learning Journey ── */}
       <section id="curriculum" className="py-24 relative overflow-hidden">
@@ -724,7 +573,7 @@ export default function Home() {
                   }
                 }}
                 className="inline-flex items-center justify-center gap-2 font-display font-bold text-base rounded-lg transition-all duration-200 px-8 py-4 bg-blue hover:bg-blue-bright text-white shadow-[0_0_30px_rgba(26,110,255,0.4)] hover:-translate-y-0.5 cursor-pointer">
-                Find My Program ↑
+                Choose your learning path ↑
               </a>
               <Button variant="ghost" href="/pricing" className="text-base px-8 py-4">View All Pricing</Button>
             </div>
