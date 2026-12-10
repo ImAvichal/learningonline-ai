@@ -938,7 +938,7 @@ export default function ParentsModule() {
               ))}
             </div>
             <div className="px-6 pb-6">
-              <Link href="/parent-guide" className="block text-center w-full py-3 bg-success/10 border border-success/30 text-success font-display font-bold text-sm rounded-lg hover:bg-success/20 transition-all">
+              <Link href="/parent-guide?from=parents" className="block text-center w-full py-3 bg-success/10 border border-success/30 text-success font-display font-bold text-sm rounded-lg hover:bg-success/20 transition-all">
                 Open printable A4 guide · Print / Save PDF
               </Link>
             </div>
