@@ -191,7 +191,7 @@ export function Nav({ transparent = false }) {
             </>
           )}
         </div>
-        <button className="md:hidden text-muted p-1" onClick={() => setOpen(v => !v)}>
+        <button type="button" className="md:hidden text-muted p-2 min-h-[44px] min-w-[44px]" aria-label={open ? "Close website menu" : "Open website menu"} aria-expanded={open} onClick={() => setOpen(v => !v)}>
           <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             {open ? <path d="M6 18L18 6M6 6l12 12"/> : <path d="M3 12h18M3 6h18M3 18h18"/>}
           </svg>
@@ -220,7 +220,10 @@ export function Nav({ transparent = false }) {
             </>
           )}
           {(user?.tier || user?.isDevUser) && (
-            <MobileLink href="/dashboard" onClick={() => setOpen(false)}>Dashboard</MobileLink>
+            <>
+              <MobileLink href="/dashboard" onClick={() => setOpen(false)}>Dashboard</MobileLink>
+              <button type="button" onClick={() => { setOpen(false); logout() }} className="block min-h-[44px] text-sm font-semibold text-rose-700">Sign Out</button>
+            </>
           )}
         </div>
       )}
