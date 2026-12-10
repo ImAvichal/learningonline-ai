@@ -75,7 +75,9 @@ export default function Footer({ variant = 'light' }) {
                 <Link href="/model-selection" className={`block text-sm ${tokens.link}`}>Model Selection Guide</Link>
                 <Link href="/mindset"         className={`block text-sm ${tokens.link}`}>Mindset</Link>
                 <Link href="/glossary"        className={`block text-sm ${tokens.link}`}>Jargon Buster</Link>
-                <Link href="/roadmap"         className={`block text-sm ${tokens.link}`}>Learning Evolution</Link>
+                <Link href="/roadmap"         className={`block text-sm ${tokens.link}`}>Future direction (roadmap)</Link>
+                <Link href="/curriculum" className={`block text-sm ${tokens.link}`}>Full syllabus &amp; examples</Link>
+                <Link href="/parent-guide" className={`block text-sm ${tokens.link}`}>Free family guide</Link>
                 <Link href="/pricing"         className={`block text-sm ${tokens.link}`}>Pricing</Link>
               </div>
             </div>

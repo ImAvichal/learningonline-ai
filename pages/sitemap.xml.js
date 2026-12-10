@@ -14,8 +14,12 @@ const SITE = 'https://www.learningonline.ai'
 const PAGES = [
   ['/',                'weekly',  '1.0'],
   ['/pricing',         'weekly',  '0.9'],
+  ['/curriculum',      'weekly',  '0.9'],
+  ['/parent-guide',    'monthly', '0.8'],
+  ['/about',           'monthly', '0.7'],
+  ['/career-readiness','monthly', '0.7'],
+  ['/business-intelligence','monthly','0.7'],
   ['/choose-ai',       'weekly',  '0.9'],
-  ['/parents',         'monthly', '0.8'],
   ['/mindset',         'monthly', '0.7'],
   ['/model-selection', 'monthly', '0.7'],
   ['/roi-calculator',  'monthly', '0.7'],

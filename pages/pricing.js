@@ -53,7 +53,7 @@ export default function Pricing() {
   const handleEnrol = (tierId) => {
     // Checkout now handles authentication in-page, so route straight there
     // for everyone — no /login bounce. Auth + payment happen on one page.
-    router.push(`/checkout?tier=${tierId}&interval=${interval}`)
+    router.push(tierId==='journey'&&!user?'/signup?redirect=/dashboard':`/checkout?tier=${tierId}&interval=${interval}`)
   }
 
   return (
@@ -121,10 +121,10 @@ export default function Pricing() {
                       {t.name}
                     </h2>
                     <div className="font-display font-black mb-1 leading-none whitespace-nowrap overflow-hidden" style={{fontSize: 'clamp(22px, 2.4vw, 28px)'}}>
-                      {tid === 'parents' ? t.priceDisplay : priceFor(tid)}
+                      {tid === 'parents' ? t.priceDisplay : <>{priceFor(tid)} <span className="text-xs font-medium">{regionalConfig.currency}</span></>}
                     </div>
-                    <div className="text-xs text-muted mb-5">{tid === 'parents' ? tr('common.alwaysFree') : 'One payment · yours for good'}</div>
-                    {tid === 'pro' && (
+                    <div className="text-xs text-muted mb-5">{tid === 'parents' ? tr('common.alwaysFree') : tid==='journey'?'First month complimentary for new accounts · then optional purchase':'One-time payment'}</div>
+                    {!t.free && (
                       <div className="text-xs text-success font-display font-bold mb-5 -mt-3">Includes 12 months of content updates</div>
                     )}
                     <p className="text-sm text-gray-600 leading-relaxed mb-4 flex-1">{t.description}</p>
@@ -153,7 +153,7 @@ export default function Pricing() {
                     )}
 
                     {t.free ? (
-                      <Link href={user ? '/parents' : '/login?redirect=/parents'}
+                      <Link href={user ? '/parents' : '/signup?redirect=/parents'}
                         className="w-full py-3.5 sm:py-3.5 rounded-xl font-display font-bold text-sm transition-all text-center block bg-success/10 border border-success/30 text-success hover:bg-success/20">
                         {user ? tr('plans.parents.cta') + ' →' : tr('plans.parents.ctaLoggedOut') + ' →'}
                       </Link>
@@ -175,7 +175,7 @@ export default function Pricing() {
                             ? 'bg-blue hover:bg-blue-bright text-white shadow-[0_0_20px_rgba(26,110,255,0.3)]'
                             : 'border border-blue/40 text-blue-bright hover:bg-blue/10'
                         }`}>
-                        {t.cta}
+                        {tid==='journey'&&user?'Purchase Journey':t.cta}
                       </button>
                     )}
                   </div>
@@ -185,6 +185,7 @@ export default function Pricing() {
           </div>
 
 
+          <div className="text-center mb-8"><Link href="/curriculum" className="text-blue font-semibold text-sm">Inspect all 16 modules and worked examples before buying →</Link></div>
           {/* Comparison table */}
           <Reveal>
             <h3 className="font-display font-bold text-2xl text-center mb-6">{tr("pricing.comparisonTitle")}</h3>

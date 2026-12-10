@@ -5,11 +5,11 @@ import { I18nProvider } from '../lib/i18n'
 import CookieConsent from '../components/CookieConsent'
 import Head from 'next/head'
 import Script from 'next/script'
-import { DM_Sans, Syne } from 'next/font/google'
+import { DM_Sans, Manrope } from 'next/font/google'
 
 // Next.js self-hosts these font files, removing runtime dependence on Google Fonts.
 const dmSans = DM_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-leo-body' })
-const syne = Syne({ subsets: ['latin'], display: 'swap', variable: '--font-leo-display' })
+const syne = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-leo-display' })
 
 const GA_MEASUREMENT_ID = 'G-B3E8TW3LN2'
 
@@ -21,7 +21,7 @@ export default function App({ Component, pageProps }) {
         <AuthProvider>
           <Head>
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <meta name="theme-color" content="#F0F2F8" />
+            <meta name="theme-color" content="#F8FAFC" />
           </Head>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}

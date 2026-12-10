@@ -135,8 +135,8 @@ export function ThemeToggle({ compact = false }) {
 export function Logo({ size = 'md', linked = true }) {
   const sizes = { sm: 'text-base', md: 'text-xl', lg: 'text-2xl' }
   const el = (
-    <span className={`font-display font-black ${sizes[size]}`} style={{letterSpacing: '-0.02em'}}>
-      <span style={{letterSpacing: '-0.04em'}}>LeO</span>{' '}<span className="text-blue">AI</span>
+    <span className={`inline-flex items-center gap-2 font-display font-black ${sizes[size]}`} style={{letterSpacing: '-0.02em'}}>
+      <img src="/favicon.svg?v=5" alt="" width="30" height="30" /><span><span style={{letterSpacing: '-0.04em'}}>LeO</span>{' '}<span className="text-blue">AI</span></span>
     </span>
   )
   return linked ? <Link href="/">{el}</Link> : el
@@ -156,7 +156,7 @@ export function Nav({ transparent = false }) {
   }, [])
 
   return (
-    <nav className={`fixed top-0 inset-x-0 z-50 h-16 transition-all duration-300 ${
+    <nav className={`leo-modern-nav fixed top-0 inset-x-0 z-50 h-16 transition-all duration-300 ${
       scrolled || !transparent
         ? 'bg-navy/90 backdrop-blur-xl border-b border-white/5'
         : 'bg-transparent'
@@ -164,8 +164,9 @@ export function Nav({ transparent = false }) {
       <div className="max-w-6xl mx-auto px-6 h-full flex items-center justify-between gap-6">
         <Logo />
         <div className="hidden md:flex items-center gap-5 flex-1 justify-end mr-4">
-          <NavLink href="/">Home</NavLink>
-          <NavLink href="/mindset">{t("nav.mindset")}</NavLink>
+          <NavLink href="/#learning-tracks">Learning paths</NavLink>
+          <NavLink href="/career-readiness">Career intelligence</NavLink>
+          <NavLink href="/business-intelligence">Business intelligence</NavLink>
           <NavLink href="/pricing">Pricing</NavLink>
           <NavLink href="/about">{t("nav.about")}</NavLink>
         </div>
@@ -197,8 +198,9 @@ export function Nav({ transparent = false }) {
       </div>
       {open && (
         <div className="md:hidden bg-navy-mid border-t border-white/5 px-6 py-4 space-y-3">
-          <MobileLink href="/" onClick={() => setOpen(false)}>Home</MobileLink>
-          <MobileLink href="/mindset" onClick={() => setOpen(false)}>Mindset</MobileLink>
+          <MobileLink href="/#learning-tracks" onClick={() => setOpen(false)}>Learning paths</MobileLink>
+          <MobileLink href="/career-readiness" onClick={() => setOpen(false)}>Career intelligence</MobileLink>
+          <MobileLink href="/business-intelligence" onClick={() => setOpen(false)}>Business intelligence</MobileLink>
           <MobileLink href="/pricing" onClick={() => setOpen(false)}>Pricing</MobileLink>
           <MobileLink href="/about" onClick={() => setOpen(false)}>About</MobileLink>
           {!user && (

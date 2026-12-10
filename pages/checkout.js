@@ -179,7 +179,7 @@ export default function Checkout() {
   const tier    = TIERS[tierId] || TIERS.journey
   const { region } = useRegion()
   const regionalConfig = REGIONAL_PRICING[region] || REGIONAL_PRICING.AU
-  const priceLabel = getPriceLabel(tierId, region) || tier.priceDisplay
+  const priceLabel = (getPriceLabel(tierId, region) || tier.priceDisplay)+(tierId==='parents'?'':' '+regionalConfig.currency)
 
   // Journey v2.3: straightforward immediate one-time charge (same mechanism
   // as Pro), backed by a 7-day money-back guarantee rather than a delayed

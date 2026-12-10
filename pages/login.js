@@ -62,7 +62,8 @@ export default function Login() {
   const { t } = useTranslation()
   const { login, loginWithGoogle, loginWithLinkedIn } = useAuth()
   const router    = useRouter()
-  const { redirect } = router.query
+  const rawRedirect=router.query.redirect
+  const redirect=typeof rawRedirect==='string' && /^\/(?![\/\\])/.test(rawRedirect) && !rawRedirect.includes('\\') ? rawRedirect : null
 
   const [form,    setForm]    = useState({ email: '', password: '' })
   const [loading, setLoading] = useState(false)
@@ -104,8 +105,8 @@ export default function Login() {
             <p className="text-muted text-sm mb-8">
               No account?{' '}
               <Link 
-                  href={router.query.redirect 
-                    ? `/signup?redirect=${encodeURIComponent(router.query.redirect)}` 
+                  href={redirect 
+                    ? `/signup?redirect=${encodeURIComponent(redirect)}` 
                     : '/signup'} 
                   className="text-blue-bright hover:underline">Create one free</Link>
             </p>

@@ -35,7 +35,7 @@ const FAQS = [
   },
   {
     q: 'AI changes incredibly fast. How often is the curriculum updated?',
-    a: 'On a regular review cycle, not a fixed release schedule. As the AI landscape shifts, we refresh model references, pricing examples, and framework guidance so your skills stay current — rather than leaving you with a static, dated video library.',
+    a: 'On a regular review cycle, not a fixed release schedule. As the AI landscape shifts, we refresh model references, pricing examples, and framework guidance during your included 12-month update period. Continuing access does not guarantee future updates after that period.',
   },
   {
     q: 'Is LeO AI a subscription?',
@@ -43,7 +43,11 @@ const FAQS = [
   },
   {
     q: 'Can I expense my LeO AI purchase to my company?',
-    a: 'Yes. Upon purchase, you will receive an itemised tax invoice via email that can be submitted to your employer. Most organisations cover LeO AI under their professional development, learning & development (L&D), or innovation budgets.',
+    a: 'You will receive an itemised tax invoice via email that can be submitted to your employer. Whether your employer reimburses it depends on their professional development policy.',
+  },
+  {
+    q: 'Why pay for LeO AI when AI tutorials are free?',
+    a: 'Free vendor guides are a good choice for learning specific tools. LeO AI is for people who want a structured path from workflow design to measurement and governance, with practical deliverables. Inspect the complete syllabus and worked examples before buying. It is independent professional learning, not an accredited qualification.',
   },
   {
     q: 'Do you offer corporate licensing or team packages?',
@@ -338,343 +342,55 @@ export default function Home() {
           }}
         />
       </Head>
-      <Nav transparent />
+      <Nav />
 
-      {/* ── Hero ── */}
-      <section className="flex items-center pt-16 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-40" style={{ backgroundImage:'linear-gradient(rgba(26,110,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(26,110,255,0.04) 1px,transparent 1px)', backgroundSize:'60px 60px' }} />
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-blue/10 rounded-full blur-[140px] pointer-events-none" />
-        <div className="max-w-6xl mx-auto px-6 py-8 md:py-10 relative z-10 w-full">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="font-display font-black leading-[1.05] tracking-tight mb-4" style={{ fontSize:'clamp(26px,3.8vw,44px)' }}>
-              {t("hero.tagline")}
-            </h1>
-            <p className="text-base text-muted leading-relaxed max-w-lg mx-auto mb-1">
-              Practical AI readiness for families, professionals and businesses. Build confidence, adapt your skills and turn AI into meaningful outcomes.
-            </p>
-
-            <p className="text-xs text-white/30 mb-4 font-display tracking-widest uppercase">
-            </p>
-            {user?.tier && (
-              <div className="flex flex-wrap gap-3 justify-center">
-                <Button variant="large" href="/dashboard">Go to Dashboard →</Button>
-              </div>
-            )}
-          </div>
+      <div style={{background:'#f8fafc',color:'#111827'}} className="pt-24 pb-12">
+      <section className="max-w-6xl mx-auto px-6 pt-8 pb-10">
+        <div className="max-w-4xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600"><span className="w-2 h-2 rounded-full bg-emerald-500"/> Practical AI education</div>
+          <h1 className="font-display font-bold tracking-[-0.055em] leading-[1.04] mt-6" style={{fontSize:'clamp(38px,6.5vw,82px)',color:'#111827'}}>AI Anxiety <span style={{color:'#64748b'}}>→</span><br/><span style={{color:'#3458e8'}}>AI Awareness.</span></h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Prepare your family, your career and your business for an AI-enabled world.</p>
         </div>
       </section>
-
-      <section aria-labelledby="audiences" className="max-w-6xl mx-auto px-6 py-10">
-        <h2 id="audiences" className="font-display font-bold text-3xl text-center mb-6">Be ready for an AI-enabled world.</h2>
-        <div className="grid md:grid-cols-3 gap-5">
+      <section id="learning-tracks" aria-labelledby="audiences" className="max-w-6xl mx-auto px-6">
+        <div className="flex items-baseline justify-between mb-4"><h2 id="audiences" className="font-semibold text-lg" style={{color:'#111827'}}>Choose your learning path</h2><span className="hidden sm:inline text-xs text-slate-500">Learn at your own pace</span></div>
+        <div className="grid md:grid-cols-3 gap-4">
           {[
-            ['Families','Help children navigate AI safely and confidently.','Explore the free parents course',user ? '/parents' : '/login?redirect=/parents'],
-            ['Professionals','Understand how AI changes your work, build practical skills and demonstrate your value.','Assess your AI readiness','/career-readiness'],
-            ['Businesses','Identify valuable use cases, design workflows and build responsible AI capability.','Explore business learning','/pricing']
-          ].map(([title,description,cta,href]) => (
-            <Card key={title} className="p-6 flex flex-col gap-4">
-              <h3 className="font-display font-bold text-xl">{title}</h3>
-              <p className="text-muted text-sm flex-1">{description}</p>
-              <Link href={href} className="text-blue-bright font-bold text-sm">{cta} →</Link>
-            </Card>
-          ))}
+            {id:'parents',title:'Families',accent:'#087f72',wash:'#e7f5f1',mark:'M12 29 L32 12 L52 29 M17 27 V51 H47 V27 M26 51 V38 H38 V51',desc:'Build confidence in how your family uses AI.',cta:'Enrol free',href:user ? '/parents' : '/signup?redirect=/parents'},
+            {id:'journey',title:'Professionals',accent:'#3458e8',wash:'#edf0ff',mark:'M12 48 L27 33 L37 40 L52 17 M39 17 H52 V30',desc:'Develop practical skills for an AI-enabled career.',cta:user?'Enrol now':'Start your free month',href:user?'/checkout?tier=journey&interval=monthly':'/signup?redirect=/dashboard'},
+            {id:'pro',title:'Businesses',accent:'#6944bd',wash:'#f1edfc',mark:'M32 8 L54 20 V44 L32 56 L10 44 V20 Z M10 20 L32 32 L54 20 M32 32 V56',desc:'Turn AI opportunities into measurable business value.',cta:'Enrol now',href:'/checkout?tier=pro&interval=monthly'}
+          ].map(item => {
+            const rank={parents:0,journey:1,pro:2};
+            const owned=user?.tier && rank[user.tier]>=rank[item.id];
+            return <article key={item.id} className="group rounded-3xl bg-white border border-slate-200 p-6 flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl" style={{color:'#111827'}}>
+              <div className="flex items-center justify-between mb-6"><div className="rounded-2xl w-14 h-14 flex items-center justify-center" style={{background:item.wash}}><svg aria-hidden="true" width="34" height="34" viewBox="0 0 64 64"><path d={item.mark} fill="none" stroke={item.accent} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/></svg></div><span className="text-xs font-medium text-slate-500">{item.id==='parents'?'Complimentary': 'Self-paced'}</span></div>
+              <h3 className="font-display font-bold tracking-tight text-2xl" style={{color:'#111827'}}>{item.title}</h3>
+              <p className="text-sm font-medium mt-1" style={{color:item.accent}}>{TIERS[item.id].name}</p>
+              <p className="text-sm leading-relaxed text-slate-600 mt-3 mb-5">{item.desc}</p>
+              <ul className="text-sm space-y-2 flex-1 text-slate-700 mb-6">{TIERS[item.id].features.slice(0,3).map(f=><li key={f} className="flex gap-2"><span style={{color:item.accent}}>✓</span>{f}</li>)}</ul>
+              <div className="border-t border-slate-100 pt-4"><div className="font-semibold tracking-tight text-2xl">{item.id==='parents'?'Free':<>{priceFor(item.id)} <span className="text-xs font-medium text-slate-500">{regionalConfig.currency}</span></>}</div>
+              <p className="text-xs text-slate-500 mt-1 mb-4">{TIERS[item.id].billing}</p>{item.id==='parents'?<Link href="/parent-guide" className="block text-sm font-medium text-teal-700 mb-4">Read the free family guide ↗</Link>:<Link href="/curriculum#full-syllabus" className="block text-sm font-medium text-indigo-700 mb-4">{TIERS[item.id].modules.length} modules · see what’s included ↗</Link>}</div>
+              <Link href={owned && item.id!=='parents'?'/dashboard':item.href} className="rounded-full text-center px-4 py-3 font-semibold text-sm transition-opacity hover:opacity-85" style={{background:item.id==='journey'?'#3458e8':'#111827',color:'#fff'}}>{owned?'Start learning':item.cta} <span aria-hidden="true">↗</span></Link>
+            </article>
+          })}
+        </div>
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+          <div><h2 className="font-semibold" style={{color:'#111827'}}>Not sure where to start?</h2><p className="text-slate-600 text-sm mt-1">Get tailored insights before enrolling, if you wish.</p></div>
+          <div className="flex flex-wrap gap-4"><Link href="/career-readiness" className="text-sm font-semibold" style={{color:'#3458e8'}}>Career Intelligence →</Link><Link href="/business-intelligence" className="text-sm font-semibold" style={{color:'#3458e8'}}>Business AI Intelligence →</Link></div>
+        </div>
+      </section></div>
+
+      <section id="curriculum" className="leo-public-proof py-12 px-6" style={{background:'#fff',color:'#111827'}}>
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6"><div><p className="text-xs uppercase tracking-widest font-semibold text-indigo-600">See the evidence</p><h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight mt-2">Learn by building, not just watching.</h2><p className="text-slate-600 mt-3 max-w-2xl">Free tutorials teach tools. Our structured curriculum connects the task, workflow, controls and measures of success. Inspect it before spending a cent.</p></div><Link href="/curriculum" className="text-sm font-semibold text-indigo-700">Explore full syllabus and examples →</Link></div>
+          <div className="grid md:grid-cols-3 gap-4 mb-6">
+            {[['05','AI Workflow Blueprint','Design a reporting workflow with a human approval gate.'],['09','ROI & Measurement','Calculate potential capacity value and set a baseline.'],['13','AI Orchestration Blueprint','Design invoice processing with exception handling and audit controls.']].map(([n,title,desc])=><Link key={n} href="/curriculum#samples" className="block rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 transition-colors"><p className="text-xs font-semibold text-indigo-600">MODULE {n} · WORKED EXAMPLE</p><h3 className="font-bold text-lg mt-2">{title}</h3><p className="text-sm text-slate-600 mt-2">{desc}</p><span className="inline-block mt-3 text-sm font-semibold text-indigo-700">Inspect example ↗</span></Link>)}
+          </div>
+          <details className="rounded-2xl border border-slate-200 p-5"><summary className="cursor-pointer font-semibold">All 16 modules · 10 in Journey, all 16 in Pro</summary><div className="grid md:grid-cols-2 gap-3 mt-5">{MODULES.map(m=><div key={m.id} className="border-t border-slate-100 pt-3"><p className="text-xs text-indigo-600 font-semibold">MODULE {m.number} · {TIERS.journey.modules.includes(m.number)?'Journey + Pro':'Pro only'}</p><h3 className="font-semibold">{m.title}</h3><p className="text-xs text-slate-600">Output: {m.deliverable}</p></div>)}</div><Link href="/curriculum#full-syllabus" className="block text-indigo-700 font-semibold text-sm mt-5">See lesson-by-lesson syllabus →</Link></details>
+          <div className="mt-6 flex flex-wrap gap-5 text-sm"><Link href="/preview" className="font-semibold text-indigo-700">Try a lesson without signing up →</Link><Link href="/about" className="font-semibold text-indigo-700">Our approach to learning →</Link><Link href="/parent-guide" className="font-semibold text-indigo-700">Free family guide →</Link></div>
+          <p className="text-xs text-slate-500 mt-4">Illustrative examples, not client results. Independent education, not an accredited qualification. Paid plans include 12 months of content updates.</p>
         </div>
       </section>
-      {/* ── Learning Tracks (3 cards: Parents free + 2 paid tiers) ── */}
-      <section id="learning-tracks" className="py-4">
-        <div className="max-w-6xl mx-auto px-6">
-          <Reveal>
-            <div className="text-center mb-12">
-              <SectionLabel>{t("learningPaths.label")}</SectionLabel>
-              <h2 className="font-display font-bold text-3xl mb-3">{t("learningPaths.title")}</h2>
-              <p className="text-muted max-w-xl mx-auto text-sm">{t("learningPaths.subtitle")}</p>
-            </div>
-          </Reveal>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {[
-              {
-                pill: t('plans.parents.badge'), pillClass: 'bg-success/15 border-success/30 text-success',
-                title: t('plans.parents.name'), price: t('common.free'), billing: t('common.freeSignInRequired'),
-                hook: t('plans.parents.hook'),
-                desc: t('plans.parents.description'),
-                idealFor: t('plans.parents.idealFor'),
-                bullets: t('plans.parents.bullets') instanceof Array ? t('plans.parents.bullets') : ['How kids are using AI today','Benefits vs risks explained simply','Warning signs to watch for','Conversation starters for families','Practical household AI boundaries','Parents & Caregivers downloadable guide'],
-                cta: t('plans.parents.cta'), ctaClass: 'bg-success/10 border border-success/30 text-success hover:bg-success/20',
-                href: user ? '/parents' : '/login?redirect=/parents',
-                cardClass: 'border-success/25 bg-success/[0.02]',
-              },
-              {
-                pill: t('plans.journey.badge'), pillClass: 'bg-success/15 border-success/30 text-success', mostPopular: true,
-                title: t('plans.journey.name'), tierKey: 'journey', popular: true,
-                hook: t('plans.journey.hook'),
-                desc: t('plans.journey.description'),
-                idealFor: t('plans.journey.idealFor'),
-                bullets: Array.isArray(t('plans.journey.features')) ? t('plans.journey.features') : ['Foundational AI learning and model awareness','Prompts, context, tools, and practical use','Use case identification and prioritisation','Workflow design and ROI frameworks','Data readiness and people/change adoption','Practical exercises and frameworks'],
-                cta: t('plans.journey.cta'), ctaClass: 'bg-blue hover:bg-blue-bright text-white',
-                tier: 'journey',
-                cardClass: 'border-blue/30 bg-blue/[0.02]',
-              },
-              {
-                pill: t('plans.pro.name'), pillClass: 'bg-purple-400/15 border-purple-400/30 text-purple-400',
-                title: t('plans.pro.name'), tierKey: 'pro',
-                hook: t('plans.pro.hook'),
-                desc: t('plans.pro.description'),
-                idealFor: t('plans.pro.idealFor'),
-                bullets: Array.isArray(t('plans.pro.features')) ? t('plans.pro.features') : ['Everything in Starting the Journey','Enterprise AI operating model','Responsible AI and governance','Sustainability and AI impact planning','Multimodal AI orchestration','AI economics and 90-day execution roadmap'],
-                cta: t('plans.pro.cta'), ctaClass: 'border border-purple-400/40 text-purple-400 hover:bg-purple-400/10',
-                tier: 'pro',
-                cardClass: '',
-              },
-            ].map((card, i) => (
-              <Reveal key={i} delay={i * 80}>
-                <Card hover className={`p-6 h-full flex flex-col ${card.cardClass}`}>
-                  <div className="flex items-center gap-2 mb-3 flex-wrap">
-                    <span className={`px-2.5 py-1 border rounded-full text-[10px] font-display font-bold ${card.pillClass}`}>{card.pill}</span>
-                    {card.popular && <span className="px-2.5 py-1 bg-amber-400 text-navy rounded-full text-[10px] font-display font-bold">{t("common.mostPopular")}</span>}
-                  </div>
-                  <h3 className="font-display font-bold text-lg mb-1 text-white">{card.title}</h3>
-                  <p className="text-xs text-white/40 italic mb-3">{card.hook}</p>
-                  <div className="flex items-baseline gap-2 mb-1">
-                    <span className="font-display font-black text-white leading-none whitespace-nowrap" style={{fontSize: 'clamp(18px, 2.2vw, 24px)'}}>
-                      {card.tierKey ? priceFor(card.tierKey) : card.price}
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-muted mb-4">{card.tierKey ? 'One payment · yours for good' : card.billing}</div>
-                  {card.tierKey === 'pro' && (
-                    <div className="text-[11px] text-success font-display font-bold mb-4 -mt-3">Includes 12 months of content updates</div>
-                  )}
-                  <p className="text-xs text-muted leading-relaxed mb-4">{card.desc}</p>
-                  <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 mb-4">
-                    <div className="text-[10px] font-display font-bold text-muted uppercase tracking-wider mb-1">{t("common.idealFor") || "Ideal for"}</div>
-                    <p className="text-[11px] text-white/70 leading-relaxed">{card.idealFor}</p>
-                  </div>
-                  <ul className="space-y-2 mb-5 flex-1">
-                    {card.bullets.map((b, bi) => (
-                      <li key={bi} className="flex items-start justify-between gap-2 text-xs text-white/70 pb-1.5 border-b border-white/5 last:border-0">
-                        <span className="leading-relaxed flex-1">{b}</span>
-                        <span className="text-success font-bold flex-shrink-0 mt-0.5">✓</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Subtle Terms link above CTA — only on paid tier cards */}
-                  {card.tierKey && (
-                    <div className="text-center mb-3 sm:mb-2">
-                      <Link href="/terms" className="text-[11px] text-gray-500 hover:text-blue underline underline-offset-2 decoration-gray-300 hover:decoration-blue transition-colors">
-                        View Terms &amp; Refund Policy
-                      </Link>
-                    </div>
-                  )}
-
-                  {(() => {
-                    // Determine CTA based on user state and tier comparison
-                    // Tier hierarchy: pro > journey > parents (free)
-                    const tierRank = { parents: 0, journey: 1, pro: 2 }
-                    const userRank = user?.tier ? (tierRank[user.tier] ?? 0) : -1
-                    const cardRank = card.tierKey ? tierRank[card.tierKey] : 0
-
-                    // Paid card (journey or pro)
-                    if (card.tierKey) {
-                      // User already has this exact tier OR a higher one → "Continue Learning"
-                      if (user?.tier && userRank >= cardRank) {
-                        return (
-                          <Link href="/dashboard"
-                            className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                            Continue Learning →
-                          </Link>
-                        )
-                      }
-                      // User has lower tier → "Upgrade" CTA
-                      if (user?.tier && userRank < cardRank) {
-                        return (
-                          <Link href={`/checkout?tier=${card.tierKey}&interval=${interval}`}
-                            className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                            Upgrade to {card.title} →
-                          </Link>
-                        )
-                      }
-                      // Logged in but no tier — go straight to checkout
-                      if (user) {
-                        return (
-                          <Link href={`/checkout?tier=${card.tierKey}&interval=${interval}`}
-                            className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                            {card.cta}
-                          </Link>
-                        )
-                      }
-                      // Not logged in — checkout now handles auth in-page
-                      return (
-                        <Link href={`/checkout?tier=${card.tierKey}&interval=${interval}`}
-                          className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                          {card.cta}
-                        </Link>
-                      )
-                    }
-
-                    // Parents (free) card
-                    if (user) {
-                      return (
-                        <Link href="/parents"
-                          className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                          {user?.tier ? 'Open Parent Module →' : card.cta}
-                        </Link>
-                      )
-                    }
-                    return (
-                      <Link href={card.href}
-                        className={`w-full text-center py-2.5 rounded-lg font-display font-bold text-sm transition-all block ${card.ctaClass}`}>
-                        {card.cta}
-                      </Link>
-                    )
-                  })()}
-                </Card>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-      {/* ── Curriculum — Learning Journey ── */}
-      <section id="curriculum" className="py-24 relative overflow-hidden">
-        <div className="journey-ambient" aria-hidden="true" />
-        <div className="max-w-6xl mx-auto px-6 relative">
-          <Reveal>
-            <div className="text-center mb-12">
-              <SectionLabel>{t("learningPaths.label")}</SectionLabel>
-              <h2 className="font-display font-bold text-4xl mb-4">Build real AI capability.</h2>
-              <p className="text-muted max-w-xl mx-auto">A guided journey from awareness to leadership. Every module produces a real deliverable — and builds on the last.</p>
-            </div>
-          </Reveal>
-
-          {/* Stage rail — the three evolution stages, connected */}
-          <div className="flex items-stretch justify-center gap-0 mb-10 max-w-3xl mx-auto">
-            {PHASES.map((phase, pi) => (
-              <div key={pi} className="flex items-center flex-1 last:flex-none">
-                <button
-                  onClick={() => selectPhase(pi)}
-                  className={`group relative flex flex-col items-center text-center transition-all duration-300 ${activePhase === pi ? '' : 'opacity-60 hover:opacity-100'}`}
-                >
-                  <span className={`relative w-11 h-11 rounded-full flex items-center justify-center font-display font-black text-sm border-2 transition-all duration-300 ${activePhase === pi ? 'bg-blue border-blue text-white shadow-[0_0_20px_rgba(26,110,255,0.5)]' : 'bg-navy-mid border-white/20 text-white/70'}`}>
-                    {pi + 1}
-                  </span>
-                  <span className={`mt-2 text-[11px] sm:text-xs font-display font-bold uppercase tracking-wider whitespace-nowrap ${activePhase === pi ? 'text-blue-bright' : 'text-muted'}`}>{phase.stage}</span>
-                </button>
-                {pi < PHASES.length - 1 && (
-                  <div className="flex-1 h-[2px] mx-2 sm:mx-3 mb-5 rounded-full bg-gradient-to-r from-blue/40 to-white/10" />
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Active phase title */}
-          <div className="text-center mb-8">
-            <h3 className="font-display font-bold text-xl sm:text-2xl">{PHASES[activePhase].title}</h3>
-            <p className="text-xs text-muted mt-1">Modules {PHASES[activePhase].moduleIndices[0] + 1}–{PHASES[activePhase].moduleIndices[PHASES[activePhase].moduleIndices.length - 1] + 1}</p>
-          </div>
-
-          {/* ── Stable two-column layout: module list (left) + fixed preview (right) ── */}
-          <div className="grid lg:grid-cols-[1fr_1.3fr] gap-6 items-start">
-            {/* Module nodes — selecting one updates the panel in place (no scroll) */}
-            <div className="space-y-2.5">
-              {PHASES[activePhase].moduleIndices.map((i) => {
-                const mod = MODULES[i]
-                const isActive = activeModule === i
-                return (
-                  <button
-                    key={mod.id}
-                    onClick={() => { setActiveModule(i); setMobileSheetOpen(true) }}
-                    className={`w-full text-left flex items-center gap-3 p-3.5 rounded-2xl border transition-all duration-200 ${isActive ? 'border-blue/50 bg-blue/[0.10] shadow-[0_0_18px_rgba(26,110,255,0.15)]' : 'border-white/8 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]'}`}
-                  >
-                    <span className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border transition-colors ${isActive ? 'bg-blue/20 border-blue/40 text-blue-bright' : 'bg-blue/10 border-blue/15 text-blue-bright'}`}>
-                      <Icon name={mod.icon} size={19} />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[10px] font-display font-bold text-muted">Module {mod.number}</div>
-                      <div className={`text-sm font-display font-bold leading-snug truncate ${isActive ? 'text-white' : 'text-white/85'}`}>{mod.title}</div>
-                    </div>
-                    {i !== 0 && <span className="flex-shrink-0 text-muted" title="Included with enrolment"><Lock size={13} /></span>}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Preview panel — DESKTOP: sticky, fixed-height, updates in place.
-                The key={activeModule} triggers a gentle cross-fade on change but
-                the panel container never moves — no page reflow, no scroll jump. */}
-            <div className="hidden lg:block sticky top-24">
-              <ModulePreview mod={MODULES[activeModule]} key={activeModule} />
-            </div>
-          </div>
-        </div>
-
-        {/* Preview panel — MOBILE: slides up as a bottom sheet over the journey,
-            so selecting a module never pushes the page layout. */}
-        {mobileSheetOpen && (
-          <div className="lg:hidden fixed inset-0 z-[90] flex items-end">
-            <div className="absolute inset-0 bg-navy/70 backdrop-blur-sm journey-backdrop" onClick={() => setMobileSheetOpen(false)} aria-hidden="true" />
-            <div className="journey-sheet relative w-full max-h-[85vh] overflow-y-auto bg-navy-mid border-t border-white/12 rounded-t-3xl">
-              <div className="sticky top-0 flex justify-center pt-3 pb-2 bg-navy-mid">
-                <span className="w-10 h-1 rounded-full bg-white/20" />
-              </div>
-              <div className="px-5 pb-8">
-                <ModulePreview mod={MODULES[activeModule]} onClose={() => setMobileSheetOpen(false)} />
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-
-
-      {/* Preview section removed — free-preview affordance now lives inside
-          Module 1 in the curriculum, and module access is indicated by the
-          lock icons on each module node. This eliminates the duplicate content. */}
-
-      {/* ── Learning Evolution ── */}
-      <section className="py-16 border-t border-white/5">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <SectionLabel>{t("evolution.label")}</SectionLabel>
-            <h2 className="font-display font-bold text-3xl mb-3">{t("evolution.heading")}</h2>
-            <p className="text-muted max-w-lg mx-auto text-sm">{t("evolution.subtitle")}</p>
-          </div>
-
-          {/* Horizontal metro line — scrollable */}
-          <div className="overflow-x-auto pb-6 -mx-6 px-6">
-            <div className="flex min-w-[900px]">
-              {[
-                { title: t('evolution.stages.beta.title'), desc: t('evolution.stages.beta.desc'), dot: 'bg-gray-300 dark:bg-white/25', active: false },
-                { title: t('evolution.stages.v1.title'), desc: t('evolution.stages.v1.desc'), dot: 'bg-success', active: true },
-                { title: t('evolution.stages.industry.title'), desc: t('evolution.stages.industry.desc'), dot: 'bg-blue', active: false },
-                { title: t('evolution.stages.agents.title'), desc: t('evolution.stages.agents.desc'), dot: 'bg-amber-400', active: false },
-                { title: 'Agentic Organisations', desc: 'Connected AI ecosystems and orchestrated operations.', dot: 'bg-purple-400', active: false },
-                { title: 'Human + AI', desc: 'Long-term collaboration between humans and intelligent systems.', dot: 'bg-gray-300 dark:bg-white/15', active: false },
-              ].map((s, i, arr) => (
-                <div key={i} className="flex-1 relative" style={{ minWidth: '140px' }}>
-                  {/* Node row: dot + line */}
-                  <div className="flex items-center">
-                    <div className={`w-3 h-3 rounded-full flex-shrink-0 ${s.dot} ${s.active ? 'ring-4 ring-success/20' : ''}`} />
-                    {i < arr.length - 1 && <div className={`h-px flex-1 ${s.active ? 'bg-success/30' : 'bg-gray-200 dark:bg-white/8'}`} />}
-                  </div>
-                  {/* Label below */}
-                  <div className="pr-6 mt-3">
-                    <div className={`text-xs font-display font-bold leading-tight ${s.active ? 'text-success' : 'text-gray-700 dark:text-white/50'}`}>{s.title}</div>
-                    <p className="text-[10px] text-gray-400 dark:text-white/25 mt-1 leading-relaxed">{s.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="text-center mt-8">
-            <Link href="/roadmap" className="text-xs text-blue hover:text-blue-bright font-display font-bold transition-colors">
-              Explore the full evolution roadmap →
-            </Link>
-          </div>
-        </div>
-      </section>
-
 
       {/* ── FAQ — Q&A formatting for SEO + AI search (with JSON-LD schema) ── */}
       <section id="faq" className="py-24 border-t border-white/5">
@@ -724,7 +440,7 @@ export default function Home() {
                   }
                 }}
                 className="inline-flex items-center justify-center gap-2 font-display font-bold text-base rounded-lg transition-all duration-200 px-8 py-4 bg-blue hover:bg-blue-bright text-white shadow-[0_0_30px_rgba(26,110,255,0.4)] hover:-translate-y-0.5 cursor-pointer">
-                Find My Program ↑
+                Choose your learning path ↑
               </a>
               <Button variant="ghost" href="/pricing" className="text-base px-8 py-4">View All Pricing</Button>
             </div>

@@ -125,7 +125,7 @@ test('brand typography is self-hosted and consistent on homepage and pricing', a
     expect(fonts.bodyVariable.length).toBeGreaterThan(3)
     expect(fonts.headingVariable.length).toBeGreaterThan(3)
     // Browsers quote fallback family names differently; verify the named primary families.
-    expect(fonts.headingFont).toMatch(/Syne/i)
+    expect(fonts.headingFont).toMatch(/Manrope/i)
     expect(fonts.bodyFont).toMatch(/DM.Sans/i)
   }
 })
@@ -147,4 +147,50 @@ test('Journey completion flows to a distinct footer below the celebration', asyn
   })
   expect(geometry.footerTop).toBeGreaterThanOrEqual(geometry.mainBottom - 2)
   expect(geometry.horizontalScroll).toBe(false)
+})
+
+test('learning paths provide direct enrolment, intelligence remains optional', async ({page})=>{
+ await page.goto('/')
+ const paths=page.locator('#learning-tracks')
+ await expect(paths.getByRole('link',{name:/Enrol free/})).toHaveAttribute('href','/signup?redirect=/parents')
+ await expect(paths.getByRole('link',{name:/Start your free month/})).toHaveAttribute('href','/signup?redirect=/dashboard')
+ await expect(paths.getByRole('link',{name:/Enrol now/})).toHaveAttribute('href','/checkout?tier=pro&interval=monthly')
+ await expect(paths.getByRole('link',{name:/Career Intelligence/})).toHaveAttribute('href','/career-readiness')
+ await expect(paths.getByRole('link',{name:/Business AI Intelligence/})).toHaveAttribute('href','/business-intelligence')
+})
+test('optional intelligence forms are usable and show a registration gate',async ({page})=>{
+ for(const [path,labels] of [['/career-readiness',['Current role','Industry','Years of experience','Key responsibilities']],['/business-intelligence',['Business type','Industry','Team size','Workflows and challenges']]]){
+  await page.route('**/api/intelligence',async route=>{
+   const request=route.request().postDataJSON()
+   expect(request.stage).toBe('preview')
+   expect(Object.keys(request.context)).toHaveLength(4)
+   await route.fulfill({json:{title:'Example test insight',summary:'Test fixture only',sections:[{heading:'Opportunity',body:'Build a safe pilot.'}]}})
+  })
+  await page.goto(path)
+  await expect(page.getByRole('button',{name:/Get free initial insights/})).toBeDisabled()
+  for(const label of labels)await page.getByLabel(label,{exact:true}).fill('Example '+label)
+  await page.getByRole('button',{name:/Get free initial insights/}).click()
+  await expect(page.getByRole('heading',{name:'Example test insight'})).toBeVisible()
+  await expect(page.getByRole('button',{name:/Register free for full report/})).toBeVisible()
+  await page.getByRole('button',{name:/Register free for full report/}).click()
+  await expect(page).toHaveURL(/\/signup\?redirect=/)
+  await page.unroute('**/api/intelligence')
+ }
+})
+test('intelligence API rejects invalid inputs and anonymous full reports', async ({request})=>{
+ const invalid=await request.post('/api/intelligence',{data:{kind:'career',stage:'preview',context:{}}})
+ expect(invalid.status()).toBe(400)
+ const denied=await request.post('/api/intelligence',{data:{kind:'career',stage:'full',context:{role:'Manager',industry:'Telecommunications',experience:'15 years',responsibilities:'Reporting and governance'}}})
+ expect(denied.status()).toBe(401)
+})
+
+test('public syllabus exposes all sixteen modules and three worked examples',async ({page})=>{
+ await page.goto('/curriculum')
+ await expect(page.locator('#full-syllabus article')).toHaveCount(16)
+ await expect(page.locator('#full-syllabus').getByText('Pro only',{exact:true})).toHaveCount(6)
+ await expect(page.locator('#samples article')).toHaveCount(3)
+ await expect(page.locator('#samples').getByText(/not testimonials, client projects/)).toBeVisible()
+ await page.goto('/')
+ await expect(page.locator('#learning-tracks').getByText(/^(AUD|USD|INR|PHP)$/)).toHaveCount(2)
+ await expect(page.locator('#learning-tracks').getByRole('link',{name:/Read the free family guide/})).toHaveAttribute('href','/parent-guide')
 })
