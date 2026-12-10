@@ -340,41 +340,41 @@ export default function Home() {
       </Head>
       <Nav transparent />
 
-      <section className="pt-24 pb-8 px-6" style={{background:'#101D33',color:'#fff'}}>
-        <div className="max-w-6xl mx-auto">
-          <p className="text-xs uppercase tracking-widest mb-4" style={{color:'#A9C8F2'}}>Learning Online · Artificial Intelligence</p>
-          <h1 className="font-display font-bold tracking-tight leading-tight" style={{fontSize:'clamp(30px,5vw,60px)',color:'#fff'}}>AI Anxiety <span style={{color:'#7EB8FF'}}>→</span> AI Awareness</h1>
-          <p className="mt-4 max-w-2xl text-base" style={{color:'#D2DDEC'}}>Prepare your family, your career and your business for an AI-enabled world.</p>
+      <div style={{background:'#f8fafc',color:'#111827'}} className="pt-24 pb-12">
+      <section className="max-w-6xl mx-auto px-6 pt-8 pb-10">
+        <div className="max-w-4xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600"><span className="w-2 h-2 rounded-full bg-emerald-500"/> Practical AI education</div>
+          <h1 className="font-display font-bold tracking-[-0.055em] leading-[1.04] mt-6" style={{fontSize:'clamp(38px,6.5vw,82px)',color:'#111827'}}>AI Anxiety <span style={{color:'#64748b'}}>→</span><br/><span style={{color:'#3458e8'}}>AI Awareness.</span></h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Prepare your family, your career and your business for an AI-enabled world.</p>
         </div>
       </section>
-      <section id="learning-tracks" aria-labelledby="audiences" className="max-w-6xl mx-auto px-6 py-8">
-        <h2 id="audiences" className="font-display font-bold text-2xl mb-5">Choose your learning path</h2>
-        <div className="grid md:grid-cols-3 gap-5">
+      <section id="learning-tracks" aria-labelledby="audiences" className="max-w-6xl mx-auto px-6">
+        <div className="flex items-baseline justify-between mb-4"><h2 id="audiences" className="font-semibold text-lg" style={{color:'#111827'}}>Choose your learning path</h2><span className="hidden sm:inline text-xs text-slate-500">Learn at your own pace</span></div>
+        <div className="grid md:grid-cols-3 gap-4">
           {[
-            {id:'parents',title:'Families',accent:'#148579',mark:'M12 25 L32 9 L52 25 V53 H12 Z M22 39 Q32 26 42 39',desc:'Help children navigate AI safely and confidently.',cta:'Enrol free',href:user ? '/parents' : '/login?redirect=/parents'},
-            {id:'journey',title:'Professionals',accent:'#2855D9',mark:'M12 51 V37 H23 V51 M27 51 V27 H38 V51 M42 51 V15 H53 V51 M12 25 L28 13 L37 17 L53 5',desc:'Build practical AI capabilities and prepare your career for the future.',cta:'Start your free month',href:'/checkout?tier=journey&interval=monthly'},
-            {id:'pro',title:'Businesses',accent:'#64748B',mark:'M32 7 L54 20 V44 L32 57 L10 44 V20 Z M10 20 L32 33 L54 20 M32 33 V57',desc:'Lead responsible AI implementation and business transformation.',cta:'Enrol now',href:'/checkout?tier=pro&interval=monthly'}
+            {id:'parents',title:'Families',accent:'#087f72',wash:'#e7f5f1',mark:'M12 29 L32 12 L52 29 M17 27 V51 H47 V27 M26 51 V38 H38 V51',desc:'Build confidence in how your family uses AI.',cta:'Enrol free',href:user ? '/parents' : '/login?redirect=/parents'},
+            {id:'journey',title:'Professionals',accent:'#3458e8',wash:'#edf0ff',mark:'M12 48 L27 33 L37 40 L52 17 M39 17 H52 V30',desc:'Develop practical skills for an AI-enabled career.',cta:'Start your free month',href:'/checkout?tier=journey&interval=monthly'},
+            {id:'pro',title:'Businesses',accent:'#6944bd',wash:'#f1edfc',mark:'M32 8 L54 20 V44 L32 56 L10 44 V20 Z M10 20 L32 32 L54 20 M32 32 V56',desc:'Turn AI opportunities into measurable business value.',cta:'Enrol now',href:'/checkout?tier=pro&interval=monthly'}
           ].map(item => {
             const rank={parents:0,journey:1,pro:2};
             const owned=user?.tier && rank[user.tier]>=rank[item.id];
-            return <article key={item.id} className="rounded-xl p-6 flex flex-col gap-4" style={{background:'#F6F5F0',color:'#101D33',border:'1px solid #D9DEE7',borderTop:'4px solid '+item.accent}}>
-              <svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64"><path d={item.mark} fill="none" stroke={item.accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              <h3 className="font-display font-bold text-2xl" style={{color:'#101D33'}}>{item.title}</h3>
-              <p className="text-sm font-semibold" style={{color:item.accent}}>{TIERS[item.id].name}</p>
-              <p className="text-sm leading-relaxed">{item.desc}</p>
-              <ul className="text-sm space-y-2 flex-1">{TIERS[item.id].features.slice(0,3).map(f=><li key={f}>✓ {f}</li>)}</ul>
-              <div className="font-bold text-xl">{item.id==='parents'?'Free':priceFor(item.id)}</div>
-              <p className="text-xs">{TIERS[item.id].billing}</p>
-              <Link href={owned && item.id!=='parents'?'/dashboard':item.href} className="rounded-md text-center px-4 py-3 font-bold text-sm" style={{background:'#101D33',color:'#fff'}}>{owned?'Start learning':item.cta} →</Link>
+            return <article key={item.id} className="group rounded-3xl bg-white border border-slate-200 p-6 flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl" style={{color:'#111827'}}>
+              <div className="flex items-center justify-between mb-6"><div className="rounded-2xl w-14 h-14 flex items-center justify-center" style={{background:item.wash}}><svg aria-hidden="true" width="34" height="34" viewBox="0 0 64 64"><path d={item.mark} fill="none" stroke={item.accent} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/></svg></div><span className="text-xs font-medium text-slate-500">{item.id==='parents'?'Complimentary': 'Self-paced'}</span></div>
+              <h3 className="font-display font-bold tracking-tight text-2xl" style={{color:'#111827'}}>{item.title}</h3>
+              <p className="text-sm font-medium mt-1" style={{color:item.accent}}>{TIERS[item.id].name}</p>
+              <p className="text-sm leading-relaxed text-slate-600 mt-3 mb-5">{item.desc}</p>
+              <ul className="text-sm space-y-2 flex-1 text-slate-700 mb-6">{TIERS[item.id].features.slice(0,3).map(f=><li key={f} className="flex gap-2"><span style={{color:item.accent}}>✓</span>{f}</li>)}</ul>
+              <div className="border-t border-slate-100 pt-4"><div className="font-semibold tracking-tight text-2xl">{item.id==='parents'?'Free':priceFor(item.id)}</div>
+              <p className="text-xs text-slate-500 mt-1 mb-4">{TIERS[item.id].billing}</p></div>
+              <Link href={owned && item.id!=='parents'?'/dashboard':item.href} className="rounded-full text-center px-4 py-3 font-semibold text-sm transition-opacity hover:opacity-85" style={{background:item.id==='journey'?'#3458e8':'#111827',color:'#fff'}}>{owned?'Start learning':item.cta} <span aria-hidden="true">↗</span></Link>
             </article>
           })}
         </div>
-        <div className="mt-8 border-t pt-6">
-          <h2 className="font-display font-bold text-xl">Not sure where to start?</h2>
-          <p className="text-muted text-sm mt-2">Explore your career readiness before enrolling.</p>
-          <Link href="/career-readiness" className="inline-block mt-3 text-blue-bright font-semibold text-sm">Explore career readiness →</Link>
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+          <div><h2 className="font-semibold" style={{color:'#111827'}}>Not sure where to start?</h2><p className="text-slate-600 text-sm mt-1">Explore your career readiness before enrolling.</p></div>
+          <Link href="/career-readiness" className="text-sm font-semibold" style={{color:'#3458e8'}}>Explore career readiness →</Link>
         </div>
-      </section>
+      </section></div>
 
       {/* ── Curriculum — Learning Journey ── */}
       <section id="curriculum" className="py-24 relative overflow-hidden">
