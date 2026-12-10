@@ -2,11 +2,12 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/router'
 import { useAuth, useProgress, withAuth } from '../../lib/auth'
 import NoEnrolmentMessage from '../../components/NoEnrolmentMessage'
 import FeedbackWidget from '../../components/FeedbackWidget'
 import { MODULES, getLessonsForTier } from '../../data/modules'
-import { Sidebar, Card, ProgressBar, Button, SectionLabel, TierBadge, Reveal } from '../../components/ui'
+import { Sidebar, MobileLearnerNav, Card, ProgressBar, Button, SectionLabel, TierBadge, Reveal } from '../../components/ui'
 import Icon from '../../components/Icon'
 
 // Sub-pages (lazy-loaded as components)
@@ -18,10 +19,22 @@ function Dashboard() {
   const { getTotalProgress, getModuleProgress, isCompleted, getNextLesson } = useProgress()
   const [tab, setTab] = useState('home')
 
+  const router = useRouter()
   useEffect(() => {
-    const hash = window.location.hash.replace('#','')
-    if (['home','course','account'].includes(hash)) setTab(hash)
-  }, [])
+    const syncTab = () => {
+      const hash = window.location.hash.replace('#','')
+      setTab(['home','course','account'].includes(hash) ? hash : 'home')
+    }
+    syncTab()
+    window.addEventListener('hashchange', syncTab)
+    router.events.on('hashChangeComplete', syncTab)
+    router.events.on('routeChangeComplete', syncTab)
+    return () => {
+      window.removeEventListener('hashchange', syncTab)
+      router.events.off('hashChangeComplete', syncTab)
+      router.events.off('routeChangeComplete', syncTab)
+    }
+  }, [router.events])
 
   const switchTab = (t) => { setTab(t); window.location.hash = t }
 
@@ -51,11 +64,12 @@ function Dashboard() {
   return (
     <>
       <Head><title>Dashboard — LeO AI</title></Head>
-      <div className="min-h-screen flex bg-gray-50">
+      <div className="min-h-screen flex w-full min-w-0 bg-gray-50">
         <Sidebar activeTab={tab} onTab={switchTab} user={user} />
-        <main className="flex-1 lg:ml-56 min-h-screen overflow-auto">
+        <main className="flex-1 w-0 min-w-0 lg:ml-56 min-h-screen">
+          {tab !== 'course' && <MobileLearnerNav onTab={switchTab} activeTab={tab} className="lg:hidden sticky top-0 z-20"/>}
           {tab === 'home'      && <HomeTab user={user} totalPct={totalPct} completedMods={completedMods} nextLesson={nextLesson} visibleModules={visibleModules} completedModules={visibleModules.length} switchTab={switchTab} goToLesson={goToLesson} getModuleProgress={getModuleProgress} isCompleted={isCompleted} />}
-          {tab === 'course'    && <CoursePage />}
+          {tab === 'course'    && <CoursePage onTab={switchTab} />}
           {tab === 'account'   && <AccountPage />}
         </main>
       </div>
@@ -71,7 +85,7 @@ function accessibleForDashboard(module, user) {
 
 function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, completedModules, switchTab, goToLesson, getModuleProgress, isCompleted }) {
   return (
-    <div className="p-8 lg:p-10 max-w-4xl">
+    <div className="p-4 sm:p-8 lg:p-10 max-w-4xl min-w-0">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-1 flex-wrap">
           <h1 className="font-display font-black text-2xl sm:text-3xl break-words">Welcome back, {user.name?.split(' ')[0] || 'there'} 👋</h1>
@@ -81,28 +95,28 @@ function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, co
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
         {[
           { val:`${totalPct}%`,       label:'Progress',  sub:'course complete',        color:'text-blue-bright' },
           { val:`${completedMods}/${completedModules}`, label:'Modules',   sub:'completed',              color:'text-success' },
           { val:'∞',                  label:'Access',    sub:'lifetime · all updates', color:'text-success' },
         ].map((k,i) => (
-          <Card light key={i} className="p-5">
-            <div className={`font-display font-black text-3xl mb-1 ${k.color}`}>{k.val}</div>
+          <Card light key={i} className="p-3 sm:p-5 min-w-0">
+            <div className={`font-display font-black text-xl sm:text-3xl mb-1 ${k.color}`}>{k.val}</div>
             <div className="text-xs font-display font-bold text-gray-900">{k.label}</div>
             <div className="text-xs text-gray-500">{k.sub}</div>
           </Card>
         ))}
       </div>
 
-      {/* Printable exercises for all ten Starting the Journey modules. */}
+      {/* Printable exercises for all twelve Starting the Journey modules. */}
       {(user.tier === 'journey' || user.tier === 'pro' || user.isDevUser) && (
         <Card light className="p-5 mb-5 border-blue/20">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="text-[11px] font-display font-bold text-blue-bright uppercase tracking-wider mb-1">Practical workbook</div>
               <h2 className="font-display font-bold text-lg text-gray-900">Turn each module into a real work product</h2>
-              <p className="text-sm text-gray-500 mt-1">Ten applied exercises, checklists and reflection questions. Print or save as PDF.</p>
+              <p className="text-sm text-gray-500 mt-1">Twelve applied exercises, checklists and reflection questions. Print or save as PDF.</p>
             </div>
             <Link href="/journey-guide" className="inline-flex flex-shrink-0 items-center justify-center rounded-lg border border-blue/30 px-4 py-3 text-sm font-display font-bold text-blue-bright hover:bg-blue/5">
               Open workbook →

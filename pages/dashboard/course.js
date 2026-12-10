@@ -7,7 +7,7 @@ import { useRouter } from 'next/router'
 import { MODULES } from '../../data/modules'
 import { JOURNEY_PRACTICE, JOURNEY_LESSON_PROMPTS } from '../../data/journey-practice'
 import Link from 'next/link'
-import { ProgressBar, TierBadge, Spinner, LessonFeedback } from '../../components/ui'
+import { ProgressBar, TierBadge, Spinner, LessonFeedback, MobileLearnerNav } from '../../components/ui'
 import Icon from '../../components/Icon'
 
 // ── Quiz Component ────────────────────────────────────────────────────────────
@@ -180,13 +180,13 @@ function ModuleQuiz({ quiz, moduleId, onComplete, onContinue, continueLabel }) {
 // ── Lesson Content Renderer ───────────────────────────────────────────────────
 function LessonContent({ content }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-8 prose-lesson lesson-light"
+    <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 lg:p-8 prose-lesson lesson-light course-lesson-content min-w-0 max-w-full"
       dangerouslySetInnerHTML={{ __html: content }} />
   )
 }
 
 // ── Main Course Page ──────────────────────────────────────────────────────────
-export default function CoursePage() {
+export default function CoursePage({ onTab } = {}) {
   const { user, loading } = useAuth()
   const { isCompleted, markLessonComplete, getModuleProgress, getTotalProgress } = useProgress()
   const router = useRouter()
@@ -342,13 +342,17 @@ export default function CoursePage() {
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen w-full min-w-0" data-testid="course-player">
       {/* Sidebar */}
       <aside className={`
-        fixed lg:sticky top-0 bottom-0 left-0 z-40 w-72 bg-white border-r border-gray-200 shadow-sm
-        flex flex-col overflow-hidden transition-transform duration-300 h-screen
-        lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-      `}>
+        fixed lg:sticky top-0 bottom-0 left-0 z-40 w-72 max-w-[calc(100vw-2rem)] shrink-0 bg-white border-r border-gray-200 shadow-sm
+        flex flex-col overflow-hidden transition-transform duration-300 h-[100dvh]
+        lg:translate-x-0 ${sidebarOpen ? 'translate-x-0 visible' : '-translate-x-full invisible lg:translate-x-0 lg:visible'}
+      `} id="course-module-drawer" aria-label="Course modules">
+        <div className="lg:hidden shrink-0 border-b border-gray-200">
+          <div className="flex items-center justify-between gap-2 px-4 py-2"><span className="font-display font-bold text-sm text-gray-900">Course modules</span><button type="button" onClick={()=>setSidebarOpen(false)} className="min-h-[44px] min-w-[44px] text-sm font-semibold text-gray-700" aria-label="Close course modules">✕</button></div>
+          <MobileLearnerNav onTab={onTab} onNavigate={()=>setSidebarOpen(false)} activeTab="course"/>
+        </div>
         <div className="px-4 py-4 border-b border-gray-200 flex-shrink-0">
           <div className="flex justify-between items-center mb-2">
             <span className="text-xs font-display font-bold text-gray-500 uppercase tracking-wider">Progress</span>
@@ -360,7 +364,7 @@ export default function CoursePage() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {MODULES.map((mod, mi) => {
             const modLessons = mod.lessons.filter(lessonAccessible)
             if (!modLessons.length) return null
@@ -376,7 +380,7 @@ export default function CoursePage() {
                   <span className="flex-shrink-0 text-blue-bright"><Icon name={mod.icon} size={16} /></span>
                   <div className="flex-1 min-w-0 text-left">
                     <div className="text-[10px] text-gray-500 font-display">M{mod.number}</div>
-                    <div className="text-xs font-display font-bold text-gray-900 truncate">{mod.title}</div>
+                    <div className="text-xs font-display font-bold text-gray-900 break-words">{mod.title}</div>
                     <ProgressBar light value={modProg} className="mt-1.5" />
                   </div>
                   <div className="flex flex-col items-end gap-1 flex-shrink-0">
@@ -431,20 +435,21 @@ export default function CoursePage() {
       {sidebarOpen && <div className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
       {/* Main */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto min-w-0">
-        <div className="lg:hidden px-4 py-3 bg-gray-50 border-b border-gray-200 sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="text-gray-500 flex-shrink-0">
+      <div ref={mainRef} className="flex-1 w-0 min-w-0" data-testid="course-reading-pane">
+        <div className="lg:hidden bg-white border-b border-gray-200 sticky top-0 z-20" data-testid="mobile-course-header">
+          <MobileLearnerNav onTab={onTab} activeTab="course"/>
+          <div className="flex items-center gap-2 px-3 py-2">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="text-gray-700 flex-shrink-0 min-w-[44px] min-h-[44px] grid place-items-center rounded-md hover:bg-gray-100" aria-label="Open course modules" aria-controls="course-module-drawer" aria-expanded={sidebarOpen}>
               <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
             </button>
             <div className="flex-1 min-w-0">
               <div className="text-[10px] text-gray-500 font-display uppercase tracking-wider">Module {activeMod?.number} · Lesson {activeLesson?.number}</div>
-              <div className="text-sm font-display font-bold text-gray-900 truncate">{activeLesson?.title}</div>
+              <div className="text-sm font-display font-bold text-gray-900 break-words leading-snug">{activeLesson?.title}</div>
             </div>
           </div>
         </div>
 
-        <div className="max-w-3xl mx-auto px-4 py-6 lg:px-6 lg:py-10">
+        <div className="w-full min-w-0 max-w-3xl mx-auto px-3 sm:px-4 py-6 lg:px-6 lg:py-10">
           {showQuiz && activeQuiz ? (
             <>
               <div className="mb-8">
@@ -476,7 +481,7 @@ export default function CoursePage() {
                     {isCompleted(activeLessonId) && <span className="px-3 py-1 bg-success/10 border border-success/25 rounded-full text-xs font-display font-bold text-success">✓ Complete</span>}
                   </div>
                 </div>
-                <h1 className="font-display font-black leading-tight mb-2" style={{ fontSize: 'clamp(22px,3vw,34px)' }}>{activeLesson.title}</h1>
+                <h1 className="font-display font-black leading-tight mb-2 break-words" style={{ fontSize: 'clamp(22px,3vw,34px)' }}>{activeLesson.title}</h1>
                 <p className="text-gray-500">{activeLesson.moduleTitle}</p>
               </div>
 
@@ -544,13 +549,13 @@ export default function CoursePage() {
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-8 border-t border-gray-200">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-gray-200">
                 <button onClick={() => prevLesson && goTo(prevLesson)}
                   className={`flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 transition-colors ${!prevLesson ? 'invisible' : ''}`}>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
                   Previous
                 </button>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   {!isCompleted(activeLessonId) ? (
                     <button onClick={handleComplete} disabled={completing}
                       className="flex items-center gap-2 px-5 py-2.5 bg-success/10 border border-success/30 text-success font-display font-bold text-sm rounded-lg hover:bg-success/20 transition-all disabled:opacity-50">
@@ -592,7 +597,7 @@ export default function CoursePage() {
             <div className="text-center text-gray-500 py-20">Select a lesson from the sidebar to begin.</div>
           )}
         </div>
-      </main>
+      </div>
     </div>
   )
 }

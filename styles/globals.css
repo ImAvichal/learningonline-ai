@@ -973,3 +973,16 @@ html.light-mode .triad-def             { color: #6b7280; }
 .leo-public-proof h1,.leo-public-proof h2,.leo-public-proof h3 {color:#111827!important;}
 .leo-public-proof a.bg-indigo-600 {color:#fff!important;}
 .leo-public-proof a:focus-visible,.leo-public-proof summary:focus-visible {outline:2px solid #3458e8;outline-offset:4px;}
+
+
+/* Constrain the lesson's intrinsic width without clipping its content.
+   Wide tables and code scroll inside their own region, not the page. */
+.course-lesson-content { overflow-wrap:anywhere; }
+.course-lesson-content img, .course-lesson-content svg, .course-lesson-content video, .course-lesson-content iframe { max-width:100%; }
+.course-lesson-content pre { max-width:100%; overflow-x:auto; }
+.course-lesson-content table { width:100%; max-width:100%; }
+@media (max-width:767px) {
+  .course-lesson-content table { display:block; width:100%; max-width:100%; overflow-x:auto; }
+  .course-lesson-content th, .course-lesson-content td { min-width:90px; overflow-wrap:normal; white-space:normal; }
+  .course-lesson-content h2, .course-lesson-content h3 { overflow-wrap:anywhere; }
+}
