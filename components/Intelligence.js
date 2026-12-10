@@ -30,7 +30,7 @@ export default function Intelligence({kind}){
   const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
   const a=document.createElement('a');a.href=url;a.download='LeO-AI-'+kind+'-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  }
- return <><Head><title>{cfg.title} | LeO AI</title><meta name="description" content={cfg.subtitle}/></Head><Nav/><main className="pt-24 pb-16" style={{background:'#f8fafc',color:'#111827',minHeight:'85vh'}}><div className="max-w-5xl mx-auto px-5">
+ return <><Head><title>{cfg.title} | LeO AI</title><meta name="description" content={cfg.subtitle}/></Head><Nav/><main className="leo-intelligence pt-24 pb-16" style={{background:'#f8fafc',color:'#111827',minHeight:'85vh'}}><div className="max-w-5xl mx-auto px-5">
  <Link href="/#learning-tracks" className="text-sm font-semibold" style={{color:'#3458e8'}}>← Learning paths</Link>
  <div className="mt-8 mb-8"><p className="text-xs font-semibold uppercase tracking-widest" style={{color:'#3458e8'}}>LeO AI · Intelligence</p><h1 className="font-display font-bold tracking-tight text-4xl md:text-6xl mt-3" style={{color:'#111827'}}>{cfg.title}</h1><p className="text-lg text-slate-600 mt-4 max-w-2xl">{cfg.subtitle}</p><p className="text-sm text-slate-500 mt-3">Optional, complimentary and separate from enrolment.</p></div>
  <div className="grid md:grid-cols-2 gap-5 items-start"><form onSubmit={e=>{e.preventDefault();generate('preview')}} className="bg-white border border-slate-200 rounded-3xl p-6 space-y-5"><h2 className="font-semibold text-xl">Your context</h2>
