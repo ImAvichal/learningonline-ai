@@ -183,3 +183,14 @@ test('intelligence API rejects invalid inputs and anonymous full reports', async
  const denied=await request.post('/api/intelligence',{data:{kind:'career',stage:'full',context:{role:'Manager',industry:'Telecommunications',experience:'15 years',responsibilities:'Reporting and governance'}}})
  expect(denied.status()).toBe(401)
 })
+
+test('public syllabus exposes all sixteen modules and three worked examples',async ({page})=>{
+ await page.goto('/curriculum')
+ await expect(page.locator('#full-syllabus article')).toHaveCount(16)
+ await expect(page.locator('#full-syllabus').getByText('Pro only',{exact:true})).toHaveCount(6)
+ await expect(page.locator('#samples article')).toHaveCount(3)
+ await expect(page.locator('#samples').getByText(/not testimonials, client projects/)).toBeVisible()
+ await page.goto('/')
+ await expect(page.locator('#learning-tracks').getByText(/^(AUD|USD|INR|PHP)$/)).toHaveCount(2)
+ await expect(page.locator('#learning-tracks').getByRole('link',{name:/Read the free family guide/})).toHaveAttribute('href','/parent-guide')
+})
