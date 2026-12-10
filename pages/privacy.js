@@ -26,7 +26,7 @@ function Section({ id, title, children }) {
 }
 
 export default function Privacy() {
-  const lastUpdated = '22 May 2026'
+  const lastUpdated = '10 December 2026'
 
   return (
     <>
@@ -78,7 +78,8 @@ export default function Privacy() {
             <Section id="what-we-collect" title="2. What we collect">
               <p>We collect information in three ways:</p>
               <p><strong>Information you give us.</strong> When you create an account, we collect your name, email address, and (optionally) your company and job title. If you contact us, we keep the content of your message and your contact details so we can respond.</p>
-              <p><strong>Payment information.</strong> When you subscribe, our payment processor <strong>Stripe</strong> collects and processes your payment details. We do not receive or store your full card number. We retain a record of your subscription tier, billing interval, transaction amount, and a Stripe customer reference so we can manage your access and support your account.</p>
+              <p><strong>Optional AI reports.</strong> If you request a Career or Business Intelligence report, the context you enter is sent to the selected AI model through Vercel AI Gateway to generate your report. Do not include names, identifying details, confidential information or children’s data. We do not save the report or its text to a LeO AI report database; your browser temporarily retains the context if you choose to register for the full report. A pseudonymous request identifier and timestamp are recorded for usage limits, with records older than 31 days removed when the service processes requests.</p>
+              <p><strong>Payment information.</strong> When you purchase access, our payment processor <strong>Stripe</strong> collects and processes your payment details. We do not receive or store your full card number. We retain a record of your purchase tier, transaction amount, and a Stripe customer reference so we can manage your access and support your account.</p>
               <p><strong>Information collected automatically.</strong> Like most websites, we collect basic technical and usage data — such as pages visited, approximate location (from IP), device and browser type, and how you arrived at the site. Where you have consented, this includes analytics and advertising identifiers (see the Cookies section below).</p>
             </Section>
 
@@ -107,7 +108,7 @@ export default function Privacy() {
               • <strong>Supabase</strong> — secure database and authentication for your account;<br />
               • <strong>Resend</strong> — transactional email delivery;<br />
               • <strong>Google</strong> (Analytics / Ads / Tag Manager) — analytics and advertising measurement, where you have consented;<br />
-              • <strong>Vercel</strong> — website hosting.</p>
+              • <strong>Vercel</strong> — website hosting and AI Gateway for optional intelligence reports, which routes report context to its model provider.</p>
               <p>These providers process data on our behalf under their own security and privacy commitments. Some may process data outside Australia; where that happens, we take reasonable steps to ensure appropriate protection.</p>
             </Section>
 
