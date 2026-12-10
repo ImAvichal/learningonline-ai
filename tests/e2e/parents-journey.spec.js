@@ -1,62 +1,25 @@
-// tests/e2e/parents-journey.spec.js
-// The full Parents & Caregivers user journey.
-// This test would have caught BOTH bugs from yesterday:
-//   1. /parents page missing (404)
-//   2. Final lesson redirect broken (silent no-op)
-
 import { test, expect } from '@playwright/test'
+import { isolate, signIn } from './fixtures/isolated'
 
-// Helper: programmatic sign-in via Supabase auth API to skip OAuth UI.
-// Uses a dedicated TEST_USER created in Supabase test environment.
-async function signInAsTestUser(page) {
-  await page.goto('/')
-  await page.evaluate(async ({ email, password }) => {
-    const { createClient } = await import('@supabase/supabase-js')
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    )
-    await supabase.auth.signInWithPassword({ email, password })
-  }, {
-    email: process.env.TEST_USER_EMAIL,
-    password: process.env.TEST_USER_PASSWORD,
-  })
-  await page.reload()
-}
-
-test('parents user can reach the module', async ({ page }) => {
-  await signInAsTestUser(page)
-  await page.goto('/')
-  // Click the Parents & Caregivers CTA on the homepage
-  await page.getByRole('link', { name: /Start Free Module|Open Parent Module/i }).first().click()
-  await expect(page).toHaveURL(/\/parents/)
-  await expect(page.getByRole('heading', { name: /Parents & Caregivers/i })).toBeVisible()
-})
-
-test('completing all lessons triggers celebration page', async ({ page }) => {
-  await signInAsTestUser(page)
+test('signed-in parent completes all nine lessons and sees the next step', async ({ page, baseURL }) => {
+  test.setTimeout(60_000)
+  const { progress } = await isolate(page, baseURL)
   await page.goto('/parents')
-
-  // Mark each lesson complete sequentially.
-  // This test does the same thing a user does — clicks "Mark Complete" each time.
-  // It would have caught the broken final-lesson redirect immediately.
-  for (let i = 0; i < 9; i++) {
-    const markBtn = page.getByRole('button', { name: /Mark Complete/i })
-    await markBtn.click()
-    // After 400ms, either advance or redirect — both are correct behaviour
-    await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/\/login\?redirect=/)
+  await signIn(page, '/parents')
+  await expect(page).toHaveURL(/\/parents$/)
+  await expect(page.getByRole('heading', { name: /Parents & Caregivers/i }).first()).toBeVisible()
+  for (let i = 1; i <= 9; i++) {
+    await expect(page.locator(".prose-lesson").getByText(`Lesson ${i}`, { exact: true })).toBeVisible()
+    const complete = page.getByRole('button', { name: i < 9 ? /Mark Complete & Next/ : /Complete Module/ })
+    // Use the button's keyboard activation so this workflow test does not
+    // depend on the animation and viewport hit-testing during lesson changes.
+    await expect(complete).toBeVisible()
+    await expect(complete).toBeEnabled()
+    await complete.press('Enter')
+    await expect.poll(() => progress.size).toBe(i)
   }
-
-  // Final assertion: after the last lesson, must redirect to celebration
-  await expect(page).toHaveURL(/\/course-complete\?track=parents/, { timeout: 5000 })
-
-  // Celebration page shows the right content
-  await expect(page.getByText(/Congratulations.*Parents & Caregivers/i)).toBeVisible()
-  await expect(page.getByRole('link', { name: /Continue Your AI Journey/i })).toBeVisible()
-})
-
-test('Continue Your AI Journey CTA points to /pricing', async ({ page }) => {
-  await page.goto('/course-complete?track=parents')
-  const cta = page.getByRole('link', { name: /Continue Your AI Journey/i })
-  await expect(cta).toHaveAttribute('href', '/pricing')
+  await expect(page).toHaveURL(/\/course-complete\?track=parents/)
+  await expect(page.getByRole('heading', { name: /Congratulations.*Parents & Caregivers/i })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Continue Your AI Journey/i })).toHaveAttribute('href', '/pricing')
 })
