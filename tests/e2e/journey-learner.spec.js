@@ -13,7 +13,7 @@ test('Journey learner can resume, use practice activities and access the printab
   await page.locator('form button[type="submit"]').click()
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 15000 })
 
-  // Journey users must see ten modules and no Pro-only enterprise modules.
+  // Journey users must see twelve modules and no Pro-only enterprise modules.
   await expect(page.getByText('AI Foundations', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('AI Security & Data Protection', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Open workbook/i })).toBeVisible()
@@ -23,9 +23,13 @@ test('Journey learner can resume, use practice activities and access the printab
   await expect(page.getByTestId('journey-practice')).toBeVisible()
   await expect(page.getByRole('link', { name: /Printable Journey Workbook/i })).toBeVisible()
 
+  await page.goto('/dashboard?lesson=m17-l2#course')
+  await expect(page.getByRole('heading',{name:'Defensive response: from warning sign to recovery'})).toBeVisible()
+  await expect(page.getByRole('region',{name:'Module simulation and framework'})).toBeVisible()
+  await expect(page.getByText('Securing AI systems and defensive operations',{exact:true})).toHaveCount(0)
   await page.goto('/journey-guide')
   await expect(page.getByText('Your practical AI workbook')).toBeVisible()
-  await expect(page.locator('.exercise')).toHaveCount(10)
+  await expect(page.locator('.exercise')).toHaveCount(12)
   await expect(page.getByRole('button', { name: /Print or save as PDF/i })).toBeVisible()
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.screenTools')).toBeHidden()

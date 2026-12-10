@@ -30,7 +30,7 @@ const FAQS = [
     a: 'LeO AI is built specifically for busy professionals. Individual lessons are bite-sized (typically 20–25 minutes long), allowing you to make meaningful progress and build real capability by dedicating just 1 hour per week.',
   },
   {
-    q: 'Do I have to complete all 16 modules to get value?',
+    q: 'Do I have to complete all 20 modules to get value?',
     a: 'Not at all. The curriculum is modular. Because every single module concludes with a practical, real-world deliverable (like an AI Readiness Assessment or a prioritised workflow blueprint), you will gain immediately actionable value from the very first module you finish.',
   },
   {
@@ -292,13 +292,13 @@ export default function Home() {
   const [activePhase,   setActivePhase]   = useState(0)
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
 
-  // Curriculum phases — group the 16 modules into 3 chronological phases.
+  // Curriculum phases — group the 20 modules into 3 chronological phases.
   // moduleIndices are 0-based indices into MODULES. `stage` gives each phase an
   // evolution-themed framing for the journey visualisation.
   const PHASES = [
     { label: 'Phase 1', title: 'Foundations & Strategy',     stage: 'Awareness',      moduleIndices: [0, 1, 2, 3] },
     { label: 'Phase 2', title: 'Technical Execution & ROI',  stage: 'Implementation', moduleIndices: [4, 5, 6, 7, 8] },
-    { label: 'Phase 3', title: 'Governance, Scale & Action', stage: 'Leadership',     moduleIndices: [9, 10, 11, 12, 13, 14, 15] },
+    { label: 'Phase 3', title: 'Governance, Scale & Action', stage: 'Leadership',     moduleIndices: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] },
   ]
   // Ensure the active module always belongs to the active phase.
   const selectPhase = (phaseIdx) => {
@@ -317,7 +317,7 @@ export default function Home() {
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="LeO AI" />
         <meta property="og:title" content="LeO AI — AI Anxiety → AI Awareness" />
-        <meta property="og:description" content="Practical AI training that takes you from AI anxiety to real capability. 16 modules, real deliverables." />
+        <meta property="og:description" content="Practical AI training that takes you from AI anxiety to real capability. 20 modules, real deliverables." />
         <meta property="og:url" content="https://www.learningonline.ai/" />
         <meta property="og:image" content="https://www.learningonline.ai/og-image.png" />
         <meta property="og:image:width" content="1200" />
@@ -387,7 +387,7 @@ export default function Home() {
             {[['05','AI Workflow Blueprint','Design a reporting workflow with a human approval gate.'],['09','ROI & Measurement','Calculate potential capacity value and set a baseline.'],['13','AI Orchestration Blueprint','Design invoice processing with exception handling and audit controls.']].map(([n,title,desc])=><Link key={n} href="/curriculum#samples" className="block rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 transition-colors"><p className="text-xs font-semibold text-indigo-600">MODULE {n} · WORKED EXAMPLE</p><h3 className="font-bold text-lg mt-2">{title}</h3><p className="text-sm text-slate-600 mt-2">{desc}</p><span className="inline-block mt-3 text-sm font-semibold text-indigo-700">Inspect example ↗</span></Link>)}
             <Link href="/curriculum#transformation-example" className="md:col-span-3 block rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 transition-colors"><p className="text-xs font-semibold text-indigo-600">CROSS-MODULE · WORKED EXAMPLE</p><h3 className="font-bold text-lg mt-2">AI-enabled large program transformation</h3><p className="text-sm text-slate-600 mt-2">See how specialist AI assistants support business analysts, architects, developers, test analysts, knowledge managers, change leads and program managers — from requirements through delivery and adoption.</p><span className="inline-block mt-3 text-sm font-semibold text-indigo-700">Explore the role-based delivery model ↗</span></Link>
           </div>
-          <details className="rounded-2xl border border-slate-200 p-5"><summary className="cursor-pointer font-semibold">All 16 modules · 10 in Journey, all 16 in Pro</summary><div className="grid md:grid-cols-2 gap-3 mt-5">{MODULES.map(m=><div key={m.id} className="border-t border-slate-100 pt-3"><p className="text-xs text-indigo-600 font-semibold">MODULE {m.number} · {TIERS.journey.modules.includes(m.number)?'Journey + Pro':'Pro only'}</p><h3 className="font-semibold">{m.title}</h3><p className="text-xs text-slate-600">Output: {m.deliverable}</p></div>)}</div><Link href="/curriculum#full-syllabus" className="block text-indigo-700 font-semibold text-sm mt-5">See lesson-by-lesson syllabus →</Link></details>
+          <details className="rounded-2xl border border-slate-200 p-5"><summary className="cursor-pointer font-semibold">All 20 modules · 12 in Journey, all 20 in Pro</summary><div className="grid md:grid-cols-2 gap-3 mt-5">{MODULES.map(m=><div key={m.id} className="border-t border-slate-100 pt-3"><p className="text-xs text-indigo-600 font-semibold">MODULE {m.number} · {[17,19].includes(m.number)?'Journey foundations + Pro advanced':TIERS.journey.modules.includes(m.number)?'Journey + Pro':'Pro only'}</p><h3 className="font-semibold">{m.title}</h3><p className="text-xs text-slate-600">Output: {m.deliverable}</p></div>)}</div><Link href="/curriculum#full-syllabus" className="block text-indigo-700 font-semibold text-sm mt-5">See lesson-by-lesson syllabus →</Link></details>
           <div className="mt-6 flex flex-wrap gap-5 text-sm"><Link href="/preview" className="font-semibold text-indigo-700">Try a lesson without signing up →</Link><Link href="/about" className="font-semibold text-indigo-700">Our approach to learning →</Link><Link href="/parent-guide" className="font-semibold text-indigo-700">Free family guide →</Link></div>
           <p className="text-xs text-slate-500 mt-4">Illustrative examples, not client results. Independent education, not an accredited qualification. Paid plans include 12 months of content updates.</p>
         </div>

@@ -46,7 +46,7 @@ function Dashboard() {
   const visibleModules = MODULES.filter(m => accessible.some(l => l.moduleId === m.id))
   const totalPct = getTotalProgress()
   const nextLesson = getNextLesson(accessible)
-  const completedMods = visibleModules.filter(m => m.lessons.every(l => isCompleted(l.id))).length
+  const completedMods = visibleModules.filter(m => accessible.filter(l => l.moduleId === m.id).every(l => isCompleted(l.id))).length
 
   return (
     <>

@@ -601,4 +601,205 @@ export const SIMULATIONS = [
       }
     ]
   }
+,
+{
+  "id": "workforce",
+  "name": "Build Your AI Workforce",
+  "category": "AI Workforce",
+  "role": "Transformation Lead",
+  "icon": "Users",
+  "color": "#115e59",
+  "wash": "#f0fdfa",
+  "description": "Design a hybrid transformation team with accountable human roles and safe AI handoffs.",
+  "metrics": [
+    "Operational risk",
+    "Team readiness",
+    "Stakeholder trust"
+  ],
+  "initial": [
+    50,
+    40,
+    65
+  ],
+  "unit": "actions",
+  "budget": null,
+  "stages": [
+    {
+      "time": "Stage 1 · Task design",
+      "from": "Business owner",
+      "message": "A program team needs requirements, testing, knowledge and delivery support.",
+      "question": "How do you allocate work?",
+      "options": [
+        {
+          "title": "Map tasks and accountable owners",
+          "detail": "Assign AI to drafting and analysis; humans validate and approve.",
+          "delta": [
+            -15,
+            20,
+            10
+          ],
+          "cost": 0,
+          "feedback": "Accountability and task boundaries become explicit.",
+          "action": "Create a task and responsibility matrix."
+        },
+        {
+          "title": "Assign AI all decisions",
+          "detail": "Remove human approval for consequential work.",
+          "delta": [
+            25,
+            5,
+            -15
+          ],
+          "cost": 0,
+          "feedback": "Unreviewed decisions increase operational risk.",
+          "action": "Restore human decision rights and approval gates."
+        },
+        {
+          "title": "Keep every task manual",
+          "detail": "Avoid AI until a low-risk pilot is identified.",
+          "delta": [
+            -5,
+            0,
+            0
+          ],
+          "cost": 0,
+          "feedback": "Risk is contained but learning and capacity opportunities are limited.",
+          "action": "Select a bounded low-risk experiment."
+        }
+      ]
+    },
+    {
+      "time": "Stage 2 · Tool access",
+      "from": "Security owner",
+      "message": "The AI worker needs access to approved project materials.",
+      "question": "What permissions do you grant?",
+      "options": [
+        {
+          "title": "Least privilege and approval gates",
+          "detail": "Use only approved sources and tools; require human approval for side effects.",
+          "delta": [
+            -20,
+            15,
+            10
+          ],
+          "cost": 0,
+          "feedback": "The agent has a clear and auditable scope.",
+          "action": "Define allowed tools, data and escalation."
+        },
+        {
+          "title": "Grant unrestricted access",
+          "detail": "Avoid access limits to maximise convenience.",
+          "delta": [
+            30,
+            5,
+            -20
+          ],
+          "cost": 0,
+          "feedback": "Excess access increases potential harm.",
+          "action": "Revoke excess access and test boundaries."
+        },
+        {
+          "title": "Read-only access for the pilot",
+          "detail": "Restrict the assistant to drafting using approved material.",
+          "delta": [
+            -10,
+            10,
+            5
+          ],
+          "cost": 0,
+          "feedback": "Read-only scope supports controlled learning.",
+          "action": "Document read-only scope and review outcomes."
+        }
+      ]
+    },
+    {
+      "time": "Stage 3 · Adoption",
+      "from": "People lead",
+      "message": "Staff are concerned about new roles and workload.",
+      "question": "How do you support them?",
+      "options": [
+        {
+          "title": "Co-design training and feedback",
+          "detail": "Involve staff, define roles, train reviewers and track workload.",
+          "delta": [
+            -15,
+            20,
+            15
+          ],
+          "cost": 0,
+          "feedback": "People can understand and challenge new workflows.",
+          "action": "Create role-based training and staff feedback loops."
+        },
+        {
+          "title": "Mandate usage",
+          "detail": "Track usage without measuring quality or workload.",
+          "delta": [
+            15,
+            5,
+            -15
+          ],
+          "cost": 0,
+          "feedback": "Usage may rise without genuine value.",
+          "action": "Track quality, workload and outcomes."
+        },
+        {
+          "title": "Pilot with volunteers",
+          "detail": "Start with a small group and document findings.",
+          "delta": [
+            -5,
+            10,
+            5
+          ],
+          "cost": 0,
+          "feedback": "A bounded pilot provides feedback before scale.",
+          "action": "Set criteria for representative testing."
+        }
+      ]
+    },
+    {
+      "time": "Stage 4 · Operating model",
+      "from": "Delivery sponsor",
+      "message": "The pilot has produced useful drafts, but review effort varies.",
+      "question": "How do you scale?",
+      "options": [
+        {
+          "title": "Measure net value and govern rollout",
+          "detail": "Validate quality, net capacity, risk and human oversight before expansion.",
+          "delta": [
+            -20,
+            20,
+            10
+          ],
+          "cost": 0,
+          "feedback": "Scaling is tied to verified outcomes.",
+          "action": "Set rollout gates, quality metrics and fallback."
+        },
+        {
+          "title": "Measure AI activity alone",
+          "detail": "Use number of prompts as the primary success measure.",
+          "delta": [
+            15,
+            0,
+            -10
+          ],
+          "cost": 0,
+          "feedback": "Activity does not establish business value.",
+          "action": "Measure net capacity, errors and rework."
+        },
+        {
+          "title": "Pause and refine",
+          "detail": "Improve exception handling before expansion.",
+          "delta": [
+            -10,
+            5,
+            5
+          ],
+          "cost": 0,
+          "feedback": "The team reduces uncertainty before scaling.",
+          "action": "Define remediation and retest criteria."
+        }
+      ]
+    }
+  ]
+}
 ]

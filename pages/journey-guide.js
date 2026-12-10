@@ -19,7 +19,7 @@ export default function JourneyGuide() {
       <Head>
         <title>Starting the Journey — Practical Workbook | LeO AI</title>
         <meta name="robots" content="noindex, nofollow" />
-        <meta name="description" content="Printable practice activities for the ten Starting the Journey modules." />
+        <meta name="description" content="Printable practice activities for the twelve Starting the Journey modules." />
       </Head>
       <div className="screenTools">
         <Logo size="sm" tone="light" />
@@ -31,9 +31,9 @@ export default function JourneyGuide() {
           <div className="eyebrow" style={{display:"flex",alignItems:"center",gap:6}}><Logo size="xs" linked={false} tone="light" /> / Practical learning series</div>
           <h1>Starting the Journey</h1>
           <p className="subtitle">Your practical AI workbook</p>
-          <p className="intro">Ten applied exercises that turn the course concepts into decisions, test cases and work products. Use fictional or authorised data only.</p>
+          <p className="intro">Twelve applied exercises that turn the course concepts into decisions, test cases and work products. Use fictional or authorised data only.</p>
           <div className="pillRow">
-            <span>10 modules</span><span>Self-paced</span><span>Printable A4</span><span>No personal data required</span>
+            <span>12 modules</span><span>Self-paced</span><span>Printable A4</span><span>No personal data required</span>
           </div>
           <p className="instructions">How to use: complete one exercise after its module, capture the evidence listed, and revisit the reflection question before moving forward. These are optional activities; your lesson completion is still saved in the course.</p>
         </header>
@@ -54,7 +54,7 @@ export default function JourneyGuide() {
           })}
         </div>
         <aside className="curriculumFootnote" aria-label="Workbook module numbering note">
-          <strong>Module numbering note:</strong> Modules <strong>10 — Responsible AI</strong> and <strong>11 — Sustainability &amp; AI</strong> are part of <strong>The Pro</strong> course. Starting the Journey therefore continues from Module 09 to Module 12 — People, Change &amp; Adoption. The numbering follows the full curriculum.
+          <strong>Module numbering note:</strong> Modules <strong>10 — Responsible AI</strong> and <strong>11 — Sustainability &amp; AI</strong> are part of <strong>The Pro</strong> course. Starting the Journey therefore continues from Module 09 to Module 12 — People, Change &amp; Adoption. Modules 13–16, 18 and 20 are Pro-only; Modules 17 and 19 include Journey foundations and additional Pro lessons. The numbering follows the full curriculum.
         </aside>
         <footer className="guideFooter">LeO AI · Starting the Journey · Practical Workbook · learningonline.ai</footer>
       </main>

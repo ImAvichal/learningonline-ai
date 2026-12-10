@@ -184,9 +184,9 @@ test('intelligence API rejects invalid inputs and anonymous full reports', async
  expect(denied.status()).toBe(401)
 })
 
-test('public syllabus exposes all sixteen modules and four worked examples',async ({page})=>{
+test('public syllabus exposes all twenty modules and four worked examples',async ({page})=>{
  await page.goto('/curriculum')
- await expect(page.locator('#full-syllabus article')).toHaveCount(16)
+ await expect(page.locator('#full-syllabus article')).toHaveCount(20)
  await expect(page.locator('#full-syllabus').getByText('Pro only',{exact:true})).toHaveCount(6)
  await expect(page.locator('#samples article')).toHaveCount(4)
  await expect(page.locator('#transformation-example').getByRole('heading',{name:'Business Analyst (BA)',exact:true})).toBeVisible()

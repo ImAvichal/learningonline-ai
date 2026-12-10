@@ -217,7 +217,7 @@ export default function CoursePage() {
   // (the bug that let Journey accounts open Pro-only modules).
   const LESSON_TIER_RANK = { individual: 0, smb: 0, enterprise: 1 }
   const USER_TIER_RANK   = { journey: 0, pro: 1 }
-  const userLevel = USER_TIER_RANK[user?.tier] ?? (user?.isDevUser ? 1 : 0)
+  const userLevel = user?.isDevUser ? 1 : (USER_TIER_RANK[user?.tier] ?? -1)
   const lessonAccessible = (l) => (LESSON_TIER_RANK[l.tier] ?? 1) <= userLevel
 
   const accessible = MODULES.flatMap((m, mi) =>
@@ -283,8 +283,9 @@ export default function CoursePage() {
   const nextLesson   = curIdx < accessible.length - 1 ? accessible[curIdx + 1] : null
 
   // Check if this is the last lesson in the current module (trigger quiz)
-  const isLastLessonInModule = activeMod &&
-    activeMod.lessons[activeMod.lessons.length - 1].id === activeLessonId
+  const moduleQuiz = mod => mod?.quiz ? { ...mod.quiz, questions: mod.quiz.questions.filter(q => !q.tier || lessonAccessible(q)) } : null
+  const activeQuiz = moduleQuiz(activeMod)
+  const isLastLessonInModule = activeMod && activeMod.lessons.filter(lessonAccessible).at(-1)?.id === activeLessonId
 
   const goTo = (lesson) => {
     setActiveLessonId(lesson.id)
@@ -302,7 +303,7 @@ export default function CoursePage() {
     markLessonComplete(activeLessonId)
     setCompleting(false)
     // If last lesson in module, show quiz
-    if (isLastLessonInModule && activeMod?.quiz) {
+    if (isLastLessonInModule && activeQuiz) {
       setShowQuiz(true)
       mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
     } else if (nextLesson) {
@@ -323,11 +324,10 @@ export default function CoursePage() {
   // From the quiz results screen: next accessible lesson, or course completion
   // when this was the final module — the previous dead end.
   const handleQuizContinue = () => {
-    if (nextLesson) {
-      goTo(nextLesson)
-    } else {
-      router.push(`/course-complete?track=${user?.tier || 'unknown'}`)
-    }
+    if (nextLesson) { goTo(nextLesson); return }
+    const incomplete = accessible.find(l => !isCompleted(l.id))
+    if (incomplete) { goTo(incomplete); return }
+    router.push(`/course-complete?track=${user?.tier || 'unknown'}`)
   }
 
   const totalPct = getTotalProgress()
@@ -404,7 +404,7 @@ export default function CoursePage() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className={`text-[11px] leading-snug ${active ? 'text-gray-900 font-display font-bold' : 'text-gray-700'}`}>{lesson.title}</div>
-                            {lesson.tier && lesson.tier !== 'individual' && <TierBadge tier={lesson.tier} label={lesson.tier === 'smb' ? 'Business' : 'Enterprise'} className="mt-1 text-[9px] py-0.5 px-2" />}
+                            {lesson.tier && lesson.tier !== 'individual' && <TierBadge tier={lesson.tier} label={lesson.tier === 'smb' ? 'Journey' : 'Pro'} className="mt-1 text-[9px] py-0.5 px-2" />}
                           </div>
                         </button>
                       )
@@ -415,7 +415,7 @@ export default function CoursePage() {
                         <div className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 text-[9px] ${quizScores[mod.id] ? 'bg-success border-success text-navy font-bold' : 'border-gray-300'}`}>
                           {quizScores[mod.id] ? '✓' : '?'}
                         </div>
-                        <div className="text-[11px] text-gray-500">Module Quiz ({mod.quiz.questions.length} questions)</div>
+                        <div className="text-[11px] text-gray-500">Module Quiz ({moduleQuiz(mod).questions.length} questions)</div>
                       </div>
                     )}
                   </div>
@@ -443,7 +443,7 @@ export default function CoursePage() {
         </div>
 
         <div className="max-w-3xl mx-auto px-4 py-6 lg:px-6 lg:py-10">
-          {showQuiz && activeMod?.quiz ? (
+          {showQuiz && activeQuiz ? (
             <>
               <div className="mb-8">
                 <div className="flex items-center gap-2 mb-3">
@@ -451,9 +451,9 @@ export default function CoursePage() {
                   <span className="px-3 py-1 bg-amber-400/10 border border-amber-400/25 rounded-full text-xs font-display font-bold text-amber-400">Knowledge Check</span>
                 </div>
                 <h1 className="font-display font-black text-2xl sm:text-3xl mb-2 break-words">Module Quiz: {activeMod.title}</h1>
-                <p className="text-gray-500">{activeMod.quiz.questions.length} scenario-based questions. Instant feedback on each answer.</p>
+                <p className="text-gray-500">{activeQuiz.questions.length} scenario-based questions. Instant feedback on each answer.</p>
               </div>
-              <ModuleQuiz quiz={activeMod.quiz} moduleId={activeMod.id} onComplete={handleQuizComplete} onContinue={handleQuizContinue} continueLabel={nextLesson ? 'Continue to next module →' : 'Complete course 🎉'} />
+              <ModuleQuiz quiz={activeQuiz} moduleId={activeMod.id} onComplete={handleQuizComplete} onContinue={handleQuizContinue} continueLabel={nextLesson ? 'Continue to next module →' : 'Complete course 🎉'} />
               {nextLesson && (
                 <div className="mt-6 text-center">
                   <button onClick={() => { setShowQuiz(false); goTo(nextLesson) }}
@@ -470,7 +470,7 @@ export default function CoursePage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-3 py-1 bg-blue/10 border border-blue/25 rounded-full text-xs font-display font-bold text-blue-bright">Module {activeLesson.moduleNumber}</span>
                     {activeLesson.duration && <span className="text-xs text-gray-500">{activeLesson.duration}</span>}
-                    {activeLesson.tier && activeLesson.tier !== 'parents' && <TierBadge tier={activeLesson.tier} label={activeLesson.tier === 'pro' ? 'Pro' : 'Journey'} />}
+                    {activeLesson.tier && activeLesson.tier !== 'parents' && <TierBadge tier={activeLesson.tier} label={activeLesson.tier === 'enterprise' ? 'Pro' : 'Journey'} />}
                     {isCompleted(activeLessonId) && <span className="px-3 py-1 bg-success/10 border border-success/25 rounded-full text-xs font-display font-bold text-success">✓ Complete</span>}
                   </div>
                 </div>
@@ -517,6 +517,14 @@ export default function CoursePage() {
                 </section>
               )}
 
+              {isLastLessonInModule && activeMod?.templateFields && (
+                <section className="my-6 rounded-2xl border border-blue/20 bg-white p-5 text-gray-900" aria-label="Module simulation and framework">
+                  <h2 className="font-display font-bold text-xl">Simulate · Build · Apply</h2>
+                  <p className="mt-2 text-sm text-gray-600">Try the fictional mission, then adapt this editable framework to an authorised use case. The exercise is optional and does not change saved progress.</p>
+                  <div className="mt-4 flex flex-wrap gap-3"><Link href={'/simulation-lab#'+activeMod.simulation} className="font-bold text-sm text-blue-bright">Open module simulation →</Link><button type="button" className="font-bold text-sm text-blue-bright" onClick={()=>{const lines=[activeMod.deliverable,'LeO AI — educational template','Use fictional or authorised data. Validate with accountable owners.','',...activeMod.templateFields.flatMap(field=>[field, '________________________________________','']),'Owner: __________________','Review date: __________________'];const url=URL.createObjectURL(new Blob([lines.join('\\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=activeMod.templateId+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Download editable framework ↓</button></div>
+                </section>
+              )}
+
               {/* Deliverable callout at end of module */}
               {isLastLessonInModule && activeMod && (
                 <div className="bg-success/5 border border-success/20 rounded-xl p-6 my-6 flex gap-4">
@@ -544,7 +552,7 @@ export default function CoursePage() {
                   ) : (
                     <span className="px-4 py-2 bg-success/10 border border-success/25 rounded-lg text-xs font-display font-bold text-success">✓ Complete</span>
                   )}
-                  {isLastLessonInModule && activeMod?.quiz && isCompleted(activeLessonId) && (
+                  {isLastLessonInModule && activeQuiz && isCompleted(activeLessonId) && (
                     <button onClick={() => setShowQuiz(true)}
                       className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-navy font-display font-bold text-sm rounded-lg transition-all">
                       Take Module Quiz →
@@ -564,7 +572,7 @@ export default function CoursePage() {
                   <div className="text-5xl mb-4">🎉</div>
                   <h2 className="font-display font-black text-xl sm:text-2xl mb-2 break-words">Great progress — you're nearly there.</h2>
                   <p className="text-gray-500 mb-6">One final module quiz to lock in what you've learned. You've got this.</p>
-                  {activeMod?.quiz && (
+                  {activeQuiz && (
                     <button onClick={() => setShowQuiz(true)}
                       className="px-8 py-3 bg-amber-400 hover:bg-amber-300 text-navy font-display font-bold rounded-lg transition-all">
                       Take Final Quiz →
