@@ -655,8 +655,20 @@ const PARENTS_FAQS = [
   },
 ]
 
+// Lesson HTML is authored locally. Wrap each table, not the whole lesson, so
+// readers can scroll a comparison without losing the surrounding text.
+function wrapParentTables(html) {
+  let tableNumber = 0
+  return html.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, table => {
+    tableNumber += 1
+    const firstRow = table.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0] || ''
+    const columns = (firstRow.match(/<t[hd]\b/gi) || []).length
+    return '<div class="parent-table-region'+(columns>2?' parent-table-wide':'')+'" role="region" aria-label="Lesson comparison '+tableNumber+'" tabindex="0">'+table+'</div>'
+  })
+}
+
 export default function ParentsModule() {
-  const { user, loading, markLessonComplete, claimParentsTier } = useAuth()
+  const { user, loading, markLessonComplete, claimParentsTier, logout } = useAuth()
   const router = useRouter()
   // Initial active lesson: URL ?lesson=<id> → first incomplete → 0
   const [activeLesson, setActiveLesson] = useState(() => {
@@ -692,6 +704,7 @@ export default function ParentsModule() {
     }
   }, [user?.progress])
   const [showGuide,    setShowGuide]    = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
 
   // Gate: requires login. Unauthenticated → redirect to login
   useEffect(() => {
@@ -768,11 +781,17 @@ export default function ParentsModule() {
       </Head>
       <Nav />
 
-      <div className="pt-20 pb-20 min-h-screen">
-        <div className="max-w-6xl mx-auto px-6">
+      <main className="parent-course pt-16 pb-12 min-h-screen w-full min-w-0">
+        <nav aria-label="Parent course navigation" className="lg:hidden sticky top-16 z-30 grid grid-cols-4 gap-1 bg-white border-b border-slate-200 px-2 py-1">
+          <Link href="/" className="parent-nav-item">Home</Link>
+          <Link href="/dashboard#home" className="parent-nav-item">Dashboard</Link>
+          <Link href="/parent-guide?from=parents" className="parent-nav-item">Parent guide</Link>
+          <button type="button" disabled={signingOut} className="parent-nav-item parent-sign-out" onClick={async()=>{setSigningOut(true);try{await logout()}finally{setSigningOut(false)}}}>{signingOut?'Signing out…':'Sign out'}</button>
+        </nav>
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 min-w-0">
 
           {/* Header */}
-          <div className="mb-8 pt-4">
+          <div className="mb-5 sm:mb-8 pt-4 sm:pt-6">
             <div className="flex items-center gap-3 mb-3 flex-wrap">
               <SectionLabel>Free Module</SectionLabel>
 
@@ -793,21 +812,22 @@ export default function ParentsModule() {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-[260px_1fr] gap-8">
+          <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] gap-4 lg:gap-8">
 
             {/* Mobile lesson selector */}
-            <div className="lg:hidden mb-2">
+            <div className="lg:hidden min-w-0 mb-1">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-display font-bold text-muted uppercase tracking-wider">Lesson {activeLesson + 1} of {LESSONS.length}</span>
+                <label htmlFor="parent-lesson-selector" className="text-xs font-display font-bold text-slate-700 uppercase tracking-wider">Lesson {activeLesson + 1} of {LESSONS.length}</label>
                 <span className="text-xs text-muted">{Object.keys(completed).length}/{LESSONS.length} complete</span>
               </div>
               <select
+                id="parent-lesson-selector"
                 value={activeLesson}
                 onChange={(e) => { setActiveLesson(Number(e.target.value)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white font-display appearance-none focus:outline-none focus:border-blue/40"
+                className="parent-lesson-select w-full min-w-0 max-w-full rounded-lg px-3 py-3 text-sm font-display focus:outline-none focus:ring-2 focus:ring-blue/40"
               >
                 {LESSONS.map((l, i) => (
-                  <option key={l.id} value={i} className="bg-navy text-white">
+                  <option key={l.id} value={i} className="bg-white text-slate-900">
                     {completed[l.id] ? '✅ ' : ''}{l.number}. {l.title}
                   </option>
                 ))}
@@ -864,10 +884,10 @@ export default function ParentsModule() {
             </div>
 
             {/* Lesson content */}
-            <div>
-              <div className="bg-white/[0.02] border border-white/[0.07] rounded-2xl p-8 prose-lesson mb-5">
-                <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
-                  <div>
+            <div className="min-w-0 max-w-full" data-testid="parent-reading-pane">
+              <article className="parent-lesson-card bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 prose-lesson mb-5 min-w-0 max-w-full">
+                <div className="flex items-start justify-between gap-3 mb-4 sm:mb-6 flex-wrap">
+                  <div className="min-w-0 max-w-full">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <span className="px-3 py-1 bg-blue/10 border border-blue/25 rounded-full text-xs font-display font-bold text-blue-bright">
                         Lesson {lesson.number}
@@ -877,18 +897,18 @@ export default function ParentsModule() {
                         <span className="px-2 py-0.5 bg-success/10 border border-success/25 rounded-full text-[10px] font-display font-bold text-success">✓ Complete</span>
                       )}
                     </div>
-                    <h2 className="font-display font-bold text-2xl">{lesson.title}</h2>
+                    <h2 className="font-display font-bold text-xl sm:text-2xl break-words" data-testid="parent-lesson-title">{lesson.title}</h2>
                   </div>
                 </div>
-                <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: lesson.content + (PARENT_REFRESH_BY_ID[lesson.id] || '') }} />
+                <div className="parent-lesson-body min-w-0 max-w-full" dangerouslySetInnerHTML={{ __html: wrapParentTables(lesson.content + (PARENT_REFRESH_BY_ID[lesson.id] || '')) }} />
                   <LessonFeedback user={user} moduleId="parents" lessonId={lesson.id} />
-              </div>
+              </article>
 
               <LessonFamilyActivity key={lesson.id} lessonId={lesson.id} />
               {lesson.number === 9 && <div className="mb-5 text-sm"><Link href="/playground#family-agreement" className="font-semibold text-blue-bright">Build your Family AI Agreement →</Link></div>}
 
               {/* Navigation */}
-              <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="grid grid-cols-1 sm:flex sm:items-center sm:justify-between gap-3">
                 <button
                   onClick={() => { setActiveLesson(i => Math.max(0, i - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                   disabled={activeLesson === 0}
@@ -912,7 +932,7 @@ export default function ParentsModule() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Parent Guide Modal */}
       {showGuide && (
@@ -951,7 +971,7 @@ export default function ParentsModule() {
       )}
 
       {/* FAQ — Q&A formatting for SEO + AI search */}
-      <section className="py-20 border-t border-white/5">
+      <section className="py-10 sm:py-20 border-t border-white/5">
         <div className="max-w-3xl mx-auto px-6">
           <Reveal>
             <div className="text-center mb-10">

@@ -986,3 +986,22 @@ html.light-mode .triad-def             { color: #6b7280; }
   .course-lesson-content th, .course-lesson-content td { min-width:90px; overflow-wrap:normal; white-space:normal; }
   .course-lesson-content h2, .course-lesson-content h3 { overflow-wrap:anywhere; }
 }
+
+/* Parent lessons: keep the page within the phone viewport and isolate tables. */
+.parent-course .parent-nav-item { min-width:0; min-height:44px; display:flex; align-items:center; justify-content:center; text-align:center; color:#334155; font-size:.75rem; font-weight:700; line-height:1.25; padding:4px; border-radius:6px; }
+.parent-course .parent-nav-item:focus-visible,.parent-course .parent-table-region:focus-visible { outline:2px solid #1a6eff; outline-offset:2px; }
+.parent-course .parent-sign-out { color:#be123c; }
+.parent-course .parent-lesson-select { color:#0f172a; background:#fff; border:1px solid #cbd5e1; appearance:auto; }
+.parent-course .parent-lesson-select option { color:#0f172a; background:#fff; }
+.parent-lesson-card { overflow-wrap:anywhere; }
+.parent-lesson-card img,.parent-lesson-card svg,.parent-lesson-card video,.parent-lesson-card iframe { max-width:100%; }
+.parent-lesson-card pre { max-width:100%; overflow-x:auto; }
+.parent-table-region { max-width:100%; min-width:0; overflow-x:auto; margin:1rem 0; overscroll-behavior-x:contain; }
+.parent-lesson-card .parent-table-region table { margin:0; width:100%; border-collapse:collapse; }
+.parent-lesson-card .parent-table-region th,.parent-lesson-card .parent-table-region td { white-space:normal; overflow-wrap:break-word; }
+@media (max-width:767px) {
+  .parent-lesson-card .parent-table-wide table { min-width:480px; }
+  .parent-lesson-card .parent-table-region th,.parent-lesson-card .parent-table-region td { font-size:.8rem; padding:.55rem .5rem; line-height:1.5; }
+  .parent-lesson-card p,.parent-lesson-card li { font-size:.9375rem; line-height:1.65; }
+  .parent-lesson-card h2,.parent-lesson-card h3 { overflow-wrap:anywhere; }
+}
