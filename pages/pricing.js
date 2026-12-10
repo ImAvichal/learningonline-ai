@@ -233,7 +233,7 @@ export default function Pricing() {
                       <tr key={feature} className="border-b border-white/[0.04] hover:bg-white/[0.02]">
                         <td className="p-4 text-muted text-sm">{feature}</td>
                         {[a,b].map((v, i) => (
-                          <td key={i} className={`p-4 text-center font-bold text-sm ${v==='✓'?'text-success':'text-gray-300'}`}>{v}</td>
+                          <td key={i} className={`p-4 text-center font-bold text-sm ${v==='✓'?'text-success':v==='Foundations'?'text-blue-bright':'text-gray-300'}`}>{v}</td>
                         ))}
                       </tr>
                     ))}

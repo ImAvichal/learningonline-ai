@@ -11,6 +11,8 @@ import { ProgressBar, TierBadge, Spinner, LessonFeedback } from '../../component
 import Icon from '../../components/Icon'
 
 // ── Quiz Component ────────────────────────────────────────────────────────────
+const SIMULATION_LINKS = {"2":["workforce","Map a human–AI team and identify the accountable decision owner."],"4":["strategy","Compare the investment options against value, feasibility and risk."],"9":["strategy","Translate the budget choices into a benefit baseline and stage gates."],"10":["cyber","Review how approval, oversight and incident escalation protect stakeholders."],"14":["strategy","Convert your strategic investment decisions into a staged execution roadmap."],"15":["cyber","Apply the layered controls from this module in a fictional incident."],"16":["cyber","Translate the incident decisions into policy requirements and named owners."]}
+
 function ModuleQuiz({ quiz, moduleId, onComplete, onContinue, continueLabel }) {
   const [current,  setCurrent]  = useState(0)
   const [selected, setSelected] = useState(null)
@@ -453,7 +455,7 @@ export default function CoursePage() {
                 <h1 className="font-display font-black text-2xl sm:text-3xl mb-2 break-words">Module Quiz: {activeMod.title}</h1>
                 <p className="text-gray-500">{activeQuiz.questions.length} scenario-based questions. Instant feedback on each answer.</p>
               </div>
-              <ModuleQuiz quiz={activeQuiz} moduleId={activeMod.id} onComplete={handleQuizComplete} onContinue={handleQuizContinue} continueLabel={nextLesson ? 'Continue to next module →' : 'Complete course 🎉'} />
+              <ModuleQuiz key={activeMod.id+'-'+userLevel} quiz={activeQuiz} moduleId={activeMod.id} onComplete={handleQuizComplete} onContinue={handleQuizContinue} continueLabel={nextLesson ? 'Continue to next module →' : 'Complete course 🎉'} />
               {nextLesson && (
                 <div className="mt-6 text-center">
                   <button onClick={() => { setShowQuiz(false); goTo(nextLesson) }}
@@ -522,6 +524,14 @@ export default function CoursePage() {
                   <h2 className="font-display font-bold text-xl">Simulate · Build · Apply</h2>
                   <p className="mt-2 text-sm text-gray-600">Try the fictional mission, then adapt this editable framework to an authorised use case. The exercise is optional and does not change saved progress.</p>
                   <div className="mt-4 flex flex-wrap gap-3"><Link href={'/simulation-lab#'+activeMod.simulation} className="font-bold text-sm text-blue-bright">Open module simulation →</Link><button type="button" className="font-bold text-sm text-blue-bright" onClick={()=>{const lines=[activeMod.deliverable,'LeO AI — educational template','Use fictional or authorised data. Validate with accountable owners.','',...activeMod.templateFields.flatMap(field=>[field, '________________________________________','']),'Owner: __________________','Review date: __________________'];const url=URL.createObjectURL(new Blob([lines.join('\\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=activeMod.templateId+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Download editable framework ↓</button></div>
+                </section>
+              )}
+
+              {isLastLessonInModule && (SIMULATION_LINKS[activeMod?.number] || activeMod?.number===8) && (
+                <section className="my-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 text-slate-900" aria-label="Optional interactive practice">
+                  <h2 className="font-display font-bold text-lg">Put your learning into action</h2>
+                  <p className="mt-2 text-sm">{activeMod.number===8?'Build a prompt using context, task, guardrails and output format. Compare the illustrative answers.':SIMULATION_LINKS[activeMod.number][1]}</p>
+                  <Link href={activeMod.number===8?'/prompt-lab':'/simulation-lab#'+SIMULATION_LINKS[activeMod.number][0]} className="inline-block mt-3 font-bold text-sm text-indigo-700">{activeMod.number===8?'Open Prompt Lab →':'Open related simulation →'}</Link>
                 </section>
               )}
 
