@@ -246,3 +246,11 @@ test('homepage uses a single-line desktop hero and compact enrolment cards', asy
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
   expect(fits).toBe(true)
 })
+
+
+test('legacy progress API denies anonymous access and writes', async ({ request }) => {
+  const get = await request.get('/api/progress?userId=00000000-0000-0000-0000-000000000000')
+  expect(get.status()).toBe(401)
+  const post = await request.post('/api/progress', {data:{userId:'00000000-0000-0000-0000-000000000000',lessonId:'m17-l1',moduleId:'module-17',completed:true}})
+  expect(post.status()).toBe(401)
+})

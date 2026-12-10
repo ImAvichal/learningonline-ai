@@ -302,7 +302,7 @@ export default function CoursePage() {
   const handleComplete = async () => {
     setCompleting(true)
     await new Promise(r => setTimeout(r, 350))
-    markLessonComplete(activeLessonId)
+    await markLessonComplete(activeLessonId, activeMod?.id)
     setCompleting(false)
     // If last lesson in module, show quiz
     if (isLastLessonInModule && activeQuiz) {
