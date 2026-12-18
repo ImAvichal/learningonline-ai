@@ -149,3 +149,132 @@
     margin: 3px 0 7px;
   }
 }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 8px;
+  margin: 20px 0;
+}
+.wrap .grid button {
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.hero {
+  background:
+    radial-gradient(ellipse at top right, #285da1, transparent 60%),
+    linear-gradient(120deg, #101e42, #102d49);
+  color: white;
+  padding: clamp(20px, 4vw, 36px);
+  border-radius: 24px;
+  margin: 20px 0;
+}
+.hero small {
+  color: #83f4dc;
+}
+.hero p {
+  color: #dfedff;
+}
+.hero h2 {
+  color: white;
+}
+.tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.tags span,
+.output {
+  background: #ffffff16;
+  border: 1px solid #ffffff38;
+  padding: 7px 13px;
+  border-radius: 16px;
+}
+.output {
+  margin-top: 10px;
+  padding: 16px;
+}
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  align-items: center;
+  gap: 24px;
+  margin: 24px 0;
+}
+.ring {
+  display: grid;
+  place-items: center;
+  background: conic-gradient(#53efd6 var(--angle), #ffffff28 0);
+  width: 185px;
+  height: 185px;
+  margin: auto;
+  border-radius: 50%;
+}
+.ring strong {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: #102447;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 54px;
+  line-height: 1.1;
+}
+.ring small {
+  font-size: 16px;
+}
+.split progress {
+  accent-color: #53efd6;
+  margin: 2px 0 9px;
+}
+.wrap textarea {
+  width: 100%;
+  background: #f7faff;
+  border-radius: 12px;
+  border: 1px solid #adc2e4;
+  padding: 14px;
+  display: block;
+  font-weight: 400;
+  color: #172f59;
+}
+.wrap .mentor {
+  background: linear-gradient(125deg, #eef4ff, #effefb);
+  border-color: #9dc5ef;
+}
+.wrap details {
+  margin: 16px 0;
+}
+.wrap article {
+  border-top: 1px solid #dae3f4;
+  padding: 16px 0;
+}
+@media print {
+  .hero,
+  .hero h2,
+  .hero p,
+  .hero small,
+  .ring strong {
+    color: #162342;
+    background: white;
+  }
+  .hero {
+    border: 1px solid #bbb;
+  }
+  .wrap article {
+    break-inside: auto;
+  }
+  .hero,
+  .wrap h2 {
+    break-inside: avoid;
+  }
+  .wrap textarea {
+    height: auto;
+  }
+  .grid button[aria-pressed="true"] {
+    display: block !important;
+    color: black !important;
+  }
+}
