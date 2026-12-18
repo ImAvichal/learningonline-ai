@@ -31,6 +31,7 @@ export default function Terms() {
       <Head>
         <title>Terms & Refund Policy — LeO AI</title>
         <meta name="description" content="Plain-English terms of use, payment terms, and our 7-day refund policy for LeO AI." />
+      <link rel="canonical" href="https://www.learningonline.ai/terms" />
       </Head>
 
       <Nav />

@@ -33,6 +33,7 @@ export default function Privacy() {
       <Head>
         <title>Privacy &amp; Cookie Policy — LeO AI</title>
         <meta name="description" content="How LeO AI collects, uses, and protects your data, and how we use cookies and analytics." />
+      <link rel="canonical" href="https://www.learningonline.ai/privacy" />
       </Head>
 
       <Nav />

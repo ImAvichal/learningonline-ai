@@ -118,8 +118,9 @@ export default function Preview() {
   return (
     <>
       <Head>
-        <title>Free Preview — LeO AI</title>
+        <title>Free AI Lessons on AI Basics and Token Costs | LeO AI</title>
         <meta name="description" content="Preview two free lessons from the LeO AI curriculum — AI fundamentals and token cost awareness." />
+      <link rel="canonical" href="https://www.learningonline.ai/preview" />
       </Head>
       <Nav />
 

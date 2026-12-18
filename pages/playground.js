@@ -7,7 +7,7 @@ import { Compass, Search, ShieldCheck, Sparkles, ArrowDown } from 'lucide-react'
 
 export default function FamilyPlayground(){
   return <>
-    <Head><title>Family AI Playground | LeO AI</title><meta name="description" content="Free interactive responsible AI challenges and family agreement builder for parents and caregivers."/><link rel="canonical" href="https://www.learningonline.ai/playground"/></Head>
+    <Head><title>Free AI Safety Games and Activities for Families | LeO AI</title><meta name="description" content="Free interactive responsible AI challenges and family agreement builder for parents and caregivers."/><link rel="canonical" href="https://www.learningonline.ai/playground"/></Head>
     <Nav/>
     <main className="bg-slate-50 text-slate-900 pt-24 pb-12 min-h-screen">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">

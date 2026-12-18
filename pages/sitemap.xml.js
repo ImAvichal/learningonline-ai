@@ -16,6 +16,10 @@ const PAGES = [
   ['/pricing',         'weekly',  '0.9'],
   ['/curriculum',      'weekly',  '0.9'],
   ['/parent-guide',    'monthly', '0.8'],
+  ['/playground', 'monthly', '0.8'],
+  ['/preview', 'monthly', '0.8'],
+  ['/prompt-lab', 'monthly', '0.8'],
+  ['/simulation-lab', 'monthly', '0.8'],
   ['/about',           'monthly', '0.7'],
   ['/career-readiness','monthly', '0.7'],
   ['/business-intelligence','monthly','0.7'],
@@ -30,10 +34,8 @@ const PAGES = [
 ]
 
 function buildSitemap() {
-  const today = new Date().toISOString().split('T')[0]
   const urls = PAGES.map(([path, freq, pri]) => `  <url>
     <loc>${SITE}${path}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>${freq}</changefreq>
     <priority>${pri}</priority>
   </url>`).join('\n')

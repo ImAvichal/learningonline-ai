@@ -939,8 +939,9 @@ export default function Glossary() {
   return (
     <>
       <Head>
-        <title>AI Terms Explained — LeO AI</title>
+        <title>AI Glossary | Artificial Intelligence Terms Explained | LeO AI</title>
         <meta name="description" content="The plain-English AI glossary for business professionals. 70+ terms explained simply with real-world examples." />
+      <link rel="canonical" href="https://www.learningonline.ai/glossary" />
       </Head>
       <Nav />
 

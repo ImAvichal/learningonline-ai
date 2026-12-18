@@ -310,21 +310,21 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>LeO AI — AI Anxiety → AI Awareness</title>
-        <meta name="description" content="Practical AI readiness for families, professionals and businesses. Learn safely, build career skills and apply AI responsibly." />
+        <title>AI Courses for Parents, Professionals and Businesses | LeO AI</title>
+        <meta name="description" content="Explore Australian AI courses for parents, professionals and business teams. Try free AI lessons, practise workplace prompts and learn to use AI safely." />
         <link rel="canonical" href="https://www.learningonline.ai/" />
         {/* Social cards */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="LeO AI" />
-        <meta property="og:title" content="LeO AI — AI Anxiety → AI Awareness" />
-        <meta property="og:description" content="Practical AI training that takes you from AI anxiety to real capability. 20 modules, real deliverables." />
+        <meta property="og:title" content="AI Courses for Parents, Professionals and Businesses | LeO AI" />
+        <meta property="og:description" content="Explore Australian AI courses for parents, professionals and business teams. Try free AI lessons, practise workplace prompts and learn to use AI safely." />
         <meta property="og:url" content="https://www.learningonline.ai/" />
         <meta property="og:image" content="https://www.learningonline.ai/og-image.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="LeO AI — AI Anxiety → AI Awareness" />
-        <meta name="twitter:description" content="Practical AI training that takes you from AI anxiety to real capability." />
+        <meta name="twitter:title" content="AI Courses for Parents, Professionals and Businesses | LeO AI" />
+        <meta name="twitter:description" content="Explore Australian AI courses for parents, professionals and business teams. Try free AI lessons, practise workplace prompts and learn to use AI safely." />
         <meta name="twitter:image" content="https://www.learningonline.ai/og-image.png" />
         {/* FAQPage structured data — helps Google / AI search surface direct answers */}
         <script
@@ -341,6 +341,13 @@ export default function Home() {
             }),
           }}
         />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'LeO AI',
+          alternateName: 'Learning Online AI',
+          url: 'https://www.learningonline.ai/'
+        }) }} />
       </Head>
       <Nav />
 

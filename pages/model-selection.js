@@ -273,8 +273,9 @@ export default function ModelSelection() {
   return (
     <>
       <Head>
-        <title>AI Model Selection Guide — Le On AI</title>
+        <title>How to Choose an AI Model for Your Business | LeO AI</title>
         <meta name="description" content="How to choose the right AI model for your business. Decision tree, illustrative cost scenarios, and evaluation guidance." />
+      <link rel="canonical" href="https://www.learningonline.ai/model-selection" />
       </Head>
       <Nav />
 
