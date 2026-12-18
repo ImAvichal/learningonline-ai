@@ -2,86 +2,37 @@ import { useState, useRef } from "react";
 import Link from "next/link";
 import Practice from "../components/Practice";
 import s from "../components/Practice.module.css";
-const cases = [
-  [
-    "Business analyst",
-    "Turn workshop notes into acceptance criteria",
-    "Customers can reopen a resolved ticket within seven days. Staff must see the reason.",
-    "Write Given/When/Then tests for the normal path and the time boundary. Separate explicit requirements from questions.",
-    "At exactly seven days, confirm the cut-off with the product owner.",
-    "/prompt-lab",
-    "Prompt Lab",
-  ],
-  [
-    "Project manager",
-    "Prepare a steering committee update",
-    "Testing is 80% complete. Vendor access is pending. The release date is under review.",
-    "Write a three-line briefing covering progress, blocker and decision needed. Flag absent owners and dates.",
-    "Check the baseline before labelling the release late.",
-    "/prompt-lab",
-    "Prompt Lab",
-  ],
-  [
-    "Solution architect",
-    "Compare integration approaches",
-    "A case system must notify a reporting service within five minutes. Duplicate events are possible.",
-    "Compare polling and event delivery against latency, retries and duplicate handling. List assumptions and a failure test for each.",
-    "Validate volume and recovery requirements before selecting a design.",
-    "/simulation-lab",
-    "Simulation Lab",
-  ],
-  [
-    "Accountant",
-    "Explain a budget variance",
-    "Budget was $12,000. Actual spend was $13,800. A $900 renewal was paid early.",
-    "Show the variance in dollars and percent of budget. Separate the timing item from the unexplained balance and show your arithmetic.",
-    "Reconcile to the ledger. The early renewal explains only $900 of the $1,800 variance.",
-    "/roi-calculator",
-    "AI value calculator",
-  ],
-  [
-    "Teacher",
-    "Build a classroom fact-checking exercise",
-    "A fictional article claims all school gardens double vegetable intake. It cites one class survey.",
-    "Create three questions for Year 6 students about sample size, missing evidence and generalisation. Include a teacher answer key.",
-    "Keep the example fictional and check reading level before use.",
-    "/playground",
-    "Family AI Playground",
-  ],
-  [
-    "Travel consultant",
-    "Draft a personalised itinerary",
-    "Two adults want a relaxed Sydney weekend with vegetarian meals, one gallery and no early starts.",
-    "Draft two afternoons grouped by neighbourhood. Label opening hours, accessibility, menus and transfers as items to verify.",
-    "Confirm availability and dietary requirements directly with suppliers before quoting.",
-    "/prompt-lab",
-    "Prompt Lab",
-  ],
-  [
-    "Small business owner",
-    "Draft a quote follow-up",
-    "A customer requested a patio estimate. Site access and measurements are still unknown.",
-    "Write a friendly email under 90 words requesting the missing details and offering a site visit. Make no price or date commitments.",
-    "Review terms and availability before sending.",
-    "/business-intelligence",
-    "Business AI Intelligence",
-  ],
-  [
-    "Executive",
-    "Pressure-test an AI pilot",
-    "A service team proposes automated case summaries. The goal is less administration without losing important context.",
-    "Write a one-page decision memo with baseline measures, review ownership, a stop condition and a reversible pilot. Mark missing evidence.",
-    "Agree on error thresholds and a manual fallback with the service owner.",
-    "/simulation-lab",
-    "Simulation Lab",
-  ],
+import { useRouter } from "next/router";
+import { cases, Mentor } from "../components/Studio";
+const samples = [
+  "Given a resolved ticket, when a customer reopens it on day six, then staff can see the reason. Open question: which timezone defines day seven?",
+  "Progress · 80% of testing complete. Blocker · Vendor access pending. Decision · Confirm who can unblock access before revising the release date.",
+  "Polling every five minutes leaves no processing margin. Test a delayed event and replay it twice. The reporting system should record one update.",
+  "Spend is $1,800 above budget (15%). Early renewal explains $900. Investigate the remaining $900 before attributing a cause.",
+  "Does one class represent all children? Ask students to name two other groups they would survey and explain why.",
+  "Afternoon one · Pair the Art Gallery of NSW with a slow walk through the Domain. Check gallery hours and confirm a nearby vegetarian lunch before booking.",
+  "Thanks for your enquiry. Could you share the approximate patio dimensions and let us know about side access? We can arrange a visit before preparing a quote.",
+  "Pilot with fictional cases. Compare handling time and missed facts with manual summaries. Pause if a critical detail disappears. The service owner reviews exceptions.",
 ];
-function Example({ item }) {
-  const [role, title, sample, instruction, check, url, label] = item;
+function Example({ index }) {
+  const [role, title, sample, instruction, check, url, label] = cases[index];
+  const [task, edit] = useState(sample),
+    [mode, choose] = useState(0);
+  const format = [
+    "Prepare a concise first draft.",
+    "Create a table with evidence, gaps and next actions.",
+    "Act as a critical reviewer. List failure modes and corrections.",
+  ][mode];
+  const custom = task !== sample;
+  const goal = custom
+    ? "Work on the specified task for a " + role + "."
+    : instruction;
   const prompt =
-    instruction +
-    " Use only the supplied information and label gaps. Example input: " +
-    sample;
+    goal +
+    " " +
+    format +
+    " Use only supplied facts. Flag unknowns and identify what a human must verify. Input: " +
+    task;
   const [msg, show] = useState(""),
     [times, set] = useState(["30", "20", "4"]),
     ref = useRef(null);
@@ -101,76 +52,170 @@ function Example({ item }) {
       show("Text selected. Use Copy on your device.");
     }
   }
+
   return (
-    <section>
-      <small>{role} · worked example</small>
-      <h2>{title}</h2>
-      <h3>Try this prompt</h3>
-      <div className={s.box} ref={ref}>
-        {prompt}
+    <>
+      <div className={s.hero}>
+        <small>{role} / Sample assignment</small>
+        <h2>{title}</h2>
+        <p>{sample}</p>
+        <small>Example output · excerpt</small>
+        <div className={s.output}>{samples[index]}</div>
       </div>
-      <div className={s.row}>
-        <button className={s.primary} onClick={copy}>
-          Copy prompt
-        </button>
-        <span role="status">{msg}</span>
-      </div>
-      <h3>Human review</h3>
-      <p>{check}</p>
-      <Link href={url}>Practise with {label} →</Link>
-      <h2>Would this save you time?</h2>
-      <p>
-        Replace the example figures with your own timings. Include checking and
-        corrections.
-      </p>
-      <div className={s.row}>
-        {["Usual minutes", "With AI + review", "Runs per week"].map((x, i) => (
-          <label key={x}>
-            {x}
-            <input
-              type="number"
-              min="0"
-              max="10080"
-              value={times[i]}
-              onChange={(e) => {
-                let a = times.slice();
-                a[i] = e.target.value;
-                set(a);
+      <section>
+        <small>01 / Build a prompt</small>
+        <h2>What would you like to produce?</h2>
+        <label>
+          Use the example or describe a fictional task
+          <textarea
+            maxLength={500}
+            rows={4}
+            value={task}
+            onChange={(e) => {
+              edit(e.target.value);
+              show("");
+            }}
+          />
+        </label>
+        {custom && (
+          <button
+            onClick={() => {
+              edit(sample);
+              show("");
+            }}
+          >
+            Restore sample
+          </button>
+        )}
+        <div className={s.row}>
+          {["Draft", "Action table", "Stress test"].map((m, j) => (
+            <button
+              key={m}
+              aria-pressed={mode === j}
+              onClick={() => {
+                choose(j);
+                show("");
               }}
-            />
-          </label>
-        ))}
-      </div>
-      <div className={s.box} aria-live="polite">
-        {valid
-          ? mins === 0
-            ? "No change in weekly time"
-            : Math.abs(mins) +
-              " minutes " +
-              (mins > 0 ? "saved" : "extra") +
-              " per week"
-          : "Enter whole numbers from 0 to 10,080."}
-      </div>
-    </section>
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <h3>Your prompt</h3>
+        <div className={s.box} ref={ref}>
+          {prompt}
+        </div>
+        <div className={s.row}>
+          <button
+            className={s.primary}
+            disabled={task.trim().length < 2}
+            onClick={copy}
+          >
+            Copy prompt
+          </button>
+          <span role="status">{msg}</span>
+        </div>
+
+        <h3>Human review</h3>
+        <p>
+          {custom
+            ? "Check every claim against your sources and flag missing approvals."
+            : check}
+        </p>
+        <Link href={url}>{label} →</Link>
+      </section>
+      <Mentor
+        key={JSON.stringify([task, mode])}
+        kind="workshop"
+        role={role}
+        task={task}
+        focus={goal + " " + format}
+      />
+      <section>
+        <small>02 / Compare the effort</small>
+        <h2>Would this save you time?</h2>
+        <p>
+          Replace the example figures with your own timings. Include checking
+          and corrections.
+        </p>
+        <div className={s.row}>
+          {["Usual minutes", "With AI + review", "Runs per week"].map(
+            (x, i) => (
+              <label key={x}>
+                {x}
+                <input
+                  type="number"
+                  min="0"
+                  max="10080"
+                  value={times[i]}
+                  onChange={(e) => {
+                    let a = times.slice();
+                    a[i] = e.target.value;
+                    set(a);
+                  }}
+                />
+              </label>
+            ),
+          )}
+        </div>
+        <div className={s.box} aria-live="polite">
+          {valid
+            ? mins === 0
+              ? "No change in weekly time"
+              : Math.abs(mins) +
+                " minutes " +
+                (mins > 0 ? "saved" : "extra") +
+                " per week"
+            : "Enter whole numbers from 0 to 10,080."}
+        </div>
+
+        {valid && (
+          <>
+            <div className={s.chart}>
+              {["Usual", "With review"].map((x, j) => (
+                <div key={x}>
+                  {x} · {times[j]} min
+                  <progress
+                    aria-label={x}
+                    value={+times[j]}
+                    max={Math.max(1, +times[0], +times[1])}
+                  />
+                </div>
+              ))}
+            </div>
+            <h3>
+              {((Math.abs(mins) * 48) / 60).toFixed(1)} hours{" "}
+              {mins < 0 ? "extra" : "saved"} over 48 weeks
+            </h3>
+            <p>Illustrative projection assuming the same workload each week.</p>
+          </>
+        )}
+        <button onClick={() => window.print()}>Print or save PDF</button>
+      </section>
+    </>
   );
 }
 export default function Explorer() {
-  const [i, pick] = useState(0);
+  const router = useRouter(),
+    [selected, pick] = useState(null);
+  const i =
+    selected ??
+    (/^[0-7]$/.test(router.query.role) ? Number(router.query.role) : 0);
   return (
     <Practice
       title="AI Use Case Explorer"
       path="use-cases"
-      description="Choose a role to try a realistic task, copy a sample prompt and estimate the impact on your week. Use fictional or approved information only."
+      description="Start with a real workplace scenario. Shape the prompt, try an AI draft and see whether the effort pays off."
       other={["/ai-readiness", "AI Readiness Score"]}
     >
-      <div className={s.row} role="group" aria-label="Choose a role">
+      <div className={s.grid} role="group" aria-label="Choose a role">
         {cases.map(([role], j) => (
           <button key={role} aria-pressed={i === j} onClick={() => pick(j)}>
             {role}
           </button>
         ))}
       </div>
-      <Example key={i} item={cases[i]} />
+      <Example key={i} index={i} />
       <details>
         <summary>Browse all eight tasks</summary>
         {cases.map(([role, title, , , check]) => (
