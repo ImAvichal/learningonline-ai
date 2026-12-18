@@ -10,8 +10,9 @@ export default function About() {
   return (
     <>
       <Head>
-        <title>About Us — LeO AI</title>
+        <title>About LeO AI | Australian AI Education</title>
         <meta name="description" content="learningonline.ai is an Australian-owned AI education platform helping individuals, parents, businesses and leaders understand AI — without the hype." />
+      <link rel="canonical" href="https://www.learningonline.ai/about" />
       </Head>
 
       <Nav user={user} />

@@ -70,9 +70,10 @@ export default function ParentGuide() {
   const destination=typeof query.from==='string'&&Object.prototype.hasOwnProperty.call(returnPaths,query.from)?returnPaths[query.from]:['/#learning-tracks','Back to learning paths']
   return <>
     <Head>
-      <title>AI at Home — Parent Guide | LeO AI</title>
+      <title>AI Safety for Kids | Printable Guide for Parents | LeO AI</title>
       <meta name="description" content="The complete AI at Home parent guide: do's, don'ts, age-based conversation starters, warning signs and weekly check-in checklist. Printable A4."/>
-    </Head>
+    <link rel="canonical" href="https://www.learningonline.ai/parent-guide" />
+      </Head>
     <div className="screenTools">
       <Logo tone="light" size="sm" />
       <Link href={destination[0]}>← {destination[1]}</Link>

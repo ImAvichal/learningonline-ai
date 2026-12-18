@@ -128,8 +128,9 @@ export default function ROICalculator() {
   return (
     <>
       <Head>
-        <title>ROI Calculator — LeO AI</title>
+        <title>AI ROI Calculator | Costs, Savings and Break-Even | LeO AI</title>
         <meta name="description" content="Calculate the ROI of your AI investment. Monthly cost, value unlocked, break-even timeline, and 5-year financial model." />
+      <link rel="canonical" href="https://www.learningonline.ai/roi-calculator" />
       </Head>
       <Nav />
       <div className="pt-24 pb-20">

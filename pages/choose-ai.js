@@ -209,8 +209,9 @@ export default function ChooseAI() {
   return (
     <>
       <Head>
-        <title>Choose the Right AI — LeO AI</title>
+        <title>Compare AI Tools by Task and Capability | LeO AI</title>
         <meta name="description" content="An interactive map of the AI landscape. Explore capabilities, see which tools fit your task, and understand what each is genuinely good at — without the overwhelm." />
+      <link rel="canonical" href="https://www.learningonline.ai/choose-ai" />
       </Head>
 
       <Nav />

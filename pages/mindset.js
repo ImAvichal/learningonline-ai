@@ -44,8 +44,9 @@ export default function Mindset() {
   return (
     <>
       <Head>
-        <title>Mindset — LeO AI</title>
+        <title>How to Use AI to Improve Productivity at Work | LeO AI</title>
         <meta name="description" content="AI as amplifier, not replacement. The mindset shift that turns AI from a threat into a productivity multiplier." />
+      <link rel="canonical" href="https://www.learningonline.ai/mindset" />
       </Head>
 
       <Nav user={user} />
