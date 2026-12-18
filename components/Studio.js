@@ -151,7 +151,7 @@ export function Mentor({ kind, role, task, focus }) {
         </>
       ) : (
         <div aria-live="polite">
-          <h3>{report.title}</h3>
+          <p><b>AI draft for practice.</b> Compare every detail with your input. Treat any extra claim as unverified.</p><h3>{report.title}</h3>
           <p>{report.summary}</p>
           {report.sections.map((x, i) => (
             <article key={i}>
