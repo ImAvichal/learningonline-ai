@@ -20,6 +20,8 @@ const PAGES = [
   ['/preview', 'monthly', '0.8'],
   ['/prompt-lab', 'monthly', '0.8'],
   ['/simulation-lab', 'monthly', '0.8'],
+  ['/ai-readiness', 'monthly', '0.8'],
+  ['/use-cases', 'monthly', '0.8'],
   ['/about',           'monthly', '0.7'],
   ['/career-readiness','monthly', '0.7'],
   ['/business-intelligence','monthly','0.7'],

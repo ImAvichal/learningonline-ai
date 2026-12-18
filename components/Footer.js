@@ -74,7 +74,9 @@ export default function Footer({ variant = 'light' }) {
               <div className={`text-xs font-display font-bold uppercase tracking-wider mb-3 ${tokens.columnHeading}`}>Platform</div>
               <div className="space-y-2">
                 <Link href="/"                className={`block text-sm ${tokens.link}`}>Home</Link>
-                <Link href="/choose-ai" className={`block text-sm ${tokens.link}`}>Choose the Right AI</Link>
+                <Link href="/ai-readiness" className={`block text-sm ${tokens.link}`}>AI Readiness Score</Link>
+<Link href="/use-cases" className={`block text-sm ${tokens.link}`}>AI Use Case Explorer</Link>
+<Link href="/choose-ai" className={`block text-sm ${tokens.link}`}>Choose the Right AI</Link>
                 <Link href="/model-selection" className={`block text-sm ${tokens.link}`}>Model Selection Guide</Link>
                 <Link href="/mindset"         className={`block text-sm ${tokens.link}`}>Mindset</Link>
                 <Link href="/glossary"        className={`block text-sm ${tokens.link}`}>Jargon Buster</Link>
