@@ -1005,3 +1005,27 @@ html.light-mode .triad-def             { color: #6b7280; }
   .parent-lesson-card p,.parent-lesson-card li { font-size:.9375rem; line-height:1.65; }
   .parent-lesson-card h2,.parent-lesson-card h3 { overflow-wrap:anywhere; }
 }
+
+#leo-academy{max-width:1000px;margin:auto;padding:94px 16px 54px;color:#172751;overflow-wrap:anywhere;line-height:1.6}
+#leo-academy :is(header,section){border-radius:24px;background:white;border:1px solid #dae2ef;margin-bottom:22px;padding:clamp(20px,5vw,50px)}
+#leo-academy header{background:radial-gradient(ellipse at right top,#285dd2,transparent 65%),#0b193e;color:white}
+#leo-academy :is(h1,h2,h3,p,small){color:inherit;margin:10px 0 16px}
+#leo-academy :is(h1,h2,h3){font-weight:700;line-height:1.15;letter-spacing:-.03em}
+#leo-academy h1{font-size:clamp(34px,6vw,64px);max-width:760px}
+#leo-academy h2{font-size:clamp(25px,4vw,36px)}
+#leo-academy h3{font-size:20px}
+#leo-academy p{max-width:66ch}
+#leo-academy small{font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+#leo-academy a{color:#204ebc;font-weight:650;text-decoration:underline}
+#leo-academy header a{color:white}
+#leo-academy :is(.primary,button,select,input){display:inline-block;padding:12px 16px;margin:6px 10px 6px 0;border-radius:12px;border:1px solid #bacbea;background:white;color:#143165;max-width:100%;text-align:left;text-decoration:none}
+#leo-academy :is(.primary,button:hover:not(:disabled)){background:#224fc6;color:white}
+#leo-academy header .primary{background:#aeffdf;color:#10224b}
+#leo-academy :focus-visible{outline:3px solid #d68300;outline-offset:3px}
+#leo-academy :is(label,input,select){display:block;width:100%;min-width:0;font-weight:600;margin-bottom:14px}
+#leo-academy .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+#leo-academy :is(article,aside){padding:18px;border-radius:15px;background:#f1f5fc;margin:10px 0}
+#leo-academy aside{background:#dcfaf1;color:#074939;font-weight:650}
+#leo-academy summary{cursor:pointer;border-top:1px solid #dbe3ee;padding:17px 0;font-weight:650}
+#leo-academy pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#leo-academy #work{scroll-margin-top:80px}

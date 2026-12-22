@@ -164,14 +164,15 @@ export function Nav({ transparent = false }) {
     }`}>
       <div className="max-w-6xl mx-auto px-6 h-full flex items-center justify-between gap-6">
         <Logo />
-        <div className="hidden md:flex items-center gap-5 flex-1 justify-end mr-4">
+        <div className="hidden xl:flex items-center gap-5 flex-1 justify-end mr-4">
           <NavLink href="/#learning-tracks">Learning paths</NavLink>
           <NavLink href="/career-readiness">Career intelligence</NavLink>
           <NavLink href="/business-intelligence">Business intelligence</NavLink>
+          <NavLink href="/enterprise">Enterprise</NavLink>
           <NavLink href="/pricing">Pricing</NavLink>
           <NavLink href="/about">{t("nav.about")}</NavLink>
         </div>
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden xl:flex items-center gap-3">
           {!user && (
             <>
               <NavLink href="/login">{t("common.signIn")}</NavLink>
@@ -191,17 +192,19 @@ export function Nav({ transparent = false }) {
             </>
           )}
         </div>
-        <button type="button" className="md:hidden text-muted p-2 min-h-[44px] min-w-[44px]" aria-label={open ? "Close website menu" : "Open website menu"} aria-expanded={open} onClick={() => setOpen(v => !v)}>
+        <button type="button" className="xl:hidden text-muted p-2 min-h-[44px] min-w-[44px]" aria-label={open ? "Close website menu" : "Open website menu"} aria-expanded={open} onClick={() => setOpen(v => !v)}>
           <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             {open ? <path d="M6 18L18 6M6 6l12 12"/> : <path d="M3 12h18M3 6h18M3 18h18"/>}
           </svg>
         </button>
       </div>
       {open && (
-        <div className="md:hidden bg-navy-mid border-t border-white/5 px-6 py-4 space-y-3">
+        <div className="xl:hidden bg-navy-mid border-t border-white/5 px-6 py-4 space-y-3">
           <MobileLink href="/#learning-tracks" onClick={() => setOpen(false)}>Learning paths</MobileLink>
           <MobileLink href="/career-readiness" onClick={() => setOpen(false)}>Career intelligence</MobileLink>
           <MobileLink href="/business-intelligence" onClick={() => setOpen(false)}>Business intelligence</MobileLink>
+          <MobileLink href="/enterprise" onClick={() => setOpen(false)}>Enterprise</MobileLink>
+          <MobileLink href="/alignment" onClick={() => setOpen(false)}>AI alignment</MobileLink>
           <MobileLink href="/pricing" onClick={() => setOpen(false)}>Pricing</MobileLink>
           <MobileLink href="/about" onClick={() => setOpen(false)}>About</MobileLink>
           {!user && (
