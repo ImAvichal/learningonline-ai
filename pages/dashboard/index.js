@@ -84,6 +84,18 @@ function accessibleForDashboard(module, user) {
 }
 
 function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, completedModules, switchTab, goToLesson, getModuleProgress, isCompleted }) {
+  const trial = user.tier === 'journey' && Boolean(user.journeyExpiresAt)
+  const trialDays = trial ? Math.max(0, Math.ceil((new Date(user.journeyExpiresAt).getTime() - Date.now()) / 86400000)) : 0
+  const accessLabel = trial ? `${Number.isFinite(trialDays) ? trialDays : 0}d` : user.tier === 'parents' ? 'Free' : '∞'
+  const accessDetail = trial ? 'complimentary access remaining' : user.tier === 'parents' ? 'parents & caregivers' : 'lifetime · 12 months updates'
+  const exportLearningRecord = () => {
+    const completed = visibleModules.filter(mod => getModuleProgress(mod) === 100)
+    const rows = completed.map(mod => `- Module ${mod.number}: ${mod.title}\n  Suggested work product: ${mod.deliverable || 'See module workbook'}`)
+    const content = ['# LeO AI — personal learning record', `Generated: ${new Date().toISOString().slice(0,10)}`, `Learning path: ${user.tier === 'pro' ? 'The Pro' : 'Starting the Journey'}`, `Recorded lesson progress: ${totalPct}%`, '', '## Completed modules on this path', ...(rows.length ? rows : ['No completed modules yet.']), '', 'This personal record reflects recorded lesson completion, not independently assessed work, certification, or accreditation. Add your own work examples separately.'].join('\n')
+    const url = URL.createObjectURL(new Blob([content], {type:'text/markdown;charset=utf-8'}))
+    const link = document.createElement('a'); link.href = url; link.download = 'leo-learning-record.md'; link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
   return (
     <div className="p-4 sm:p-8 lg:p-10 max-w-4xl min-w-0">
       <div className="mb-8">
@@ -99,7 +111,7 @@ function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, co
         {[
           { val:`${totalPct}%`,       label:'Progress',  sub:'course complete',        color:'text-blue-bright' },
           { val:`${completedMods}/${completedModules}`, label:'Modules',   sub:'completed',              color:'text-success' },
-          { val:'∞',                  label:'Access',    sub:'lifetime · all updates', color:'text-success' },
+          { val:accessLabel,           label:'Access',    sub:accessDetail, color:'text-success' },
         ].map((k,i) => (
           <Card light key={i} className="p-3 sm:p-5 min-w-0">
             <div className={`font-display font-black text-xl sm:text-3xl mb-1 ${k.color}`}>{k.val}</div>
@@ -122,6 +134,15 @@ function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, co
               Open workbook →
             </Link>
           </div>
+        </Card>
+      )}
+
+      {(user.tier === 'journey' || user.tier === 'pro') && (
+        <Card light className="p-5 mb-5">
+          <h2 className="font-display font-bold text-lg text-gray-900">Your learning record</h2>
+          <p className="text-sm text-gray-500 mt-1 mb-3">Download a personal summary of completed modules and suggested deliverables. It is not an accredited qualification or verified portfolio.</p>
+          <Button variant="ghost" onClick={exportLearningRecord}>Download learning record ↓</Button>
+          {trial && <div className="mt-3"><Link href="/checkout?tier=journey" className="text-sm font-semibold text-blue-bright underline">Keep Journey access after your complimentary period →</Link></div>}
         </Card>
       )}
 
@@ -237,11 +258,11 @@ function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, co
               </h3>
               <p className="text-sm text-gray-500 mb-4">
                 {user.tier === 'journey'
-                  ? 'Get industry playbooks and bring your team of up to 5.'
-                  : 'Add the enterprise operating model, data readiness program, governance frameworks, and monthly advisory sessions.'}
+                  ? 'Unlock the advanced orchestration, governance and operating-model modules. Eligible completed Journey payments are credited towards Pro.'
+                  : 'Add the enterprise operating model, data readiness, governance frameworks and the 90-day execution roadmap.'}
               </p>
-              <Button variant="ghost" href="mailto:hello@learningonline.ai?subject=Upgrade Enquiry" className="text-sm px-5 py-2.5">
-                Enquire about upgrading →
+              <Button variant="ghost" href="/checkout?tier=pro" className="text-sm px-5 py-2.5">
+                Review Pro upgrade →
               </Button>
             </div>
           </div>
