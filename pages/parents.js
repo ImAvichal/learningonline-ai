@@ -26,7 +26,7 @@ const LESSONS = [
     duration: '8 min',
     icon: '🧠',
     content: `<h2>AI in plain language — no tech background needed</h2>
-<p>Artificial Intelligence is software that learns from patterns. When your child uses ChatGPT to help write an essay, or asks Siri a question, or plays a game that adapts to their skill level — that's AI. It's not magic. It's not a person. It's a very sophisticated pattern-matching system that has been trained on enormous amounts of text, images, or other data.</p>
+<p>Many modern AI systems learn patterns from examples; other AI systems use rules or search. When your child uses ChatGPT to help write an essay, or asks Siri a question, or plays a game that adapts to their skill level — that's AI. It's not magic. It's not a person. It's a very sophisticated pattern-matching system that has been trained on enormous amounts of text, images, or other data.</p>
 <p>The most important thing to understand as a parent: <strong>AI-generated responses are not a substitute for human care or judgement.</strong> A chatbot can sound caring and confident without being a trusted person. Experts continue to debate questions about AI consciousness, so focus on practical boundaries that protect your child.</p>
 
 <h3>The Three Types Your Child Will Encounter</h3>
@@ -62,7 +62,7 @@ const LESSONS = [
 <h3>🌍 Illustrative Family Scenario</h3>
 <p><strong>Insight:</strong> Parents who understand what AI is — even at a basic level — have far more productive conversations with their children about it than parents who approach it with fear or dismissal.</p>
 <p><strong>Fictional example:</strong> A parent discovered their 13-year-old had been using ChatGPT to help write creative stories for months. Rather than reacting with alarm, the parent — who had taken 20 minutes to understand what ChatGPT is — was able to ask: "What do you like about using it? What does it do well? What does it do badly?" The conversation became collaborative rather than confrontational. The child ended up explaining the limitations of AI to their parent — which built exactly the critical thinking skills the parent was hoping for.</p>
-<p><strong>Why it matters:</strong> Your children will use AI regardless of whether you engage with it. The question is whether they'll use it thoughtfully or blindly. Your engagement can help children build better habits.</p>
+<p><strong>Why it matters:</strong> Children may encounter AI even without using a dedicated chatbot. The question is whether they'll use it thoughtfully or blindly. Your engagement can help children build better habits.</p>
 <p><strong>What parents should do:</strong> Spend 30 minutes this week trying ChatGPT or Claude yourself. Ask it something you know the answer to. Notice when it's right, when it's overconfident, and when it's wrong. You will have better conversations with your child from a place of personal experience.</p>
 <p><strong>What this helps address:</strong> Children forming uncritical dependence on AI for answers — treating it as infallible rather than as a useful but fallible tool.</p>
 </div>`,
@@ -110,7 +110,7 @@ const LESSONS = [
 <ul>
 <li>Your child's AI use is almost certainly more varied and thoughtful than you'd assume without asking.</li>
 <li>The most important thing is not what tools they use — it's the habits of mind they're developing while using them.</li>
-<li>Schools are behind on this. Most children are navigating AI norms with minimal guidance from adults.</li>
+<li>School policies and approved tools differ. In NSW public schools, Years 5–12 students can use NSWEduChat for schoolwork under school guidance.</li>
 </ul>
 
 <div class="real-world-box">
@@ -129,9 +129,9 @@ const LESSONS = [
     duration: '12 min',
     icon: '⚖️',
     content: `<h2>Neither utopia nor catastrophe — the realistic picture</h2>
-<p>Most media coverage of AI and children sits at two extremes: AI will revolutionise education and unlock every child's potential, or AI will destroy critical thinking and enable cheating at scale. The honest picture is between these poles — significant benefits alongside real risks, most of which are navigable with parental engagement.</p>
+<p>Most media coverage of AI and children sits at two extremes: AI will revolutionise education and unlock every child's potential, or AI will destroy critical thinking and enable cheating at scale. The honest picture is between these poles — significant benefits alongside real risks, that require age-appropriate safeguards and parental engagement.</p>
 
-<h3>The Real Benefits — With Evidence</h3>
+<h3>Potential Benefits — With Caveats</h3>
 <table>
 <thead><tr><th>Benefit</th><th>What It Looks Like</th><th>Important Caveat</th></tr></thead>
 <tbody>
@@ -139,7 +139,7 @@ const LESSONS = [
 <tr><td><strong>Lowered barrier to creativity</strong></td><td>Children who felt they "couldn't draw" or "weren't a writer" can now create visual art and stories. AI lowers the cost of creative experimentation.</td><td>Important to ensure child develops their own taste and judgment, not just AI-assisted output</td></tr>
 <tr><td><strong>Accessible research tool</strong></td><td>Curious children can explore any topic with a guide that meets them at their level</td><td>AI generates confident-sounding misinformation. Verification skills are essential.</td></tr>
 <tr><td><strong>Reduced social anxiety in learning</strong></td><td>Some children ask AI questions they'd be embarrassed to ask a teacher or parent</td><td>Cannot replace human guidance for anything emotionally significant</td></tr>
-<tr><td><strong>Preparation for working life</strong></td><td>AI fluency will be a baseline expectation in most careers within a decade</td><td>Using AI thoughtfully is the skill — not just using AI</td></tr>
+<tr><td><strong>Preparation for working life</strong></td><td>AI literacy may be useful in many careers; future requirements are uncertain</td><td>Using AI thoughtfully is the skill — not just using AI</td></tr>
 </tbody>
 </table>
 
@@ -149,10 +149,10 @@ const LESSONS = [
 <tbody>
 <tr><td><strong>Bypassing learning</strong></td><td>Getting the answer without doing the thinking. Essay written but not understood. Maths solved but method not learned.</td><td>Real and common</td><td>Test understanding through conversation, not just submission</td></tr>
 <tr><td><strong>Misinformation acceptance</strong></td><td>AI states something confidently that's wrong. Child doesn't check. Wrong belief is formed.</td><td>Real and significant</td><td>Source-checking habits; "How do we know this is right?"</td></tr>
-<tr><td><strong>Emotional over-reliance</strong></td><td>Child prefers talking to AI over people because AI is always patient, never busy, never disappointed</td><td>Moderate — worth monitoring</td><td>Maintain human connection; notice patterns of avoidance</td></tr>
+<tr><td><strong>Emotional over-reliance</strong></td><td>Child prefers talking to AI over people because AI is always patient, never busy, never disappointed</td><td>Potentially serious; depends on circumstances</td><td>Maintain human connection; notice patterns of avoidance</td></tr>
 <tr><td><strong>Privacy risks</strong></td><td>Children sharing personal information, family details, or location data with AI services that retain data</td><td>Real and under-discussed</td><td>Clear family rules about what is never shared with AI</td></tr>
 <tr><td><strong>Recommendation algorithm impact</strong></td><td>AI curates increasingly narrow content based on engagement — can amplify anxiety, comparison, and extreme viewpoints</td><td>Real and well-documented</td><td>Discuss algorithm mechanics; encourage diverse content sources</td></tr>
-<tr><td><strong>Inappropriate content generation</strong></td><td>Children prompting AI for content that is inappropriate — violence, adult themes, harmful information</td><td>Real but often overstated</td><td>Most major platforms have filters; parental controls; open conversation</td></tr>
+<tr><td><strong>Inappropriate content generation</strong></td><td>Children prompting AI for content that is inappropriate — violence, adult themes, harmful information</td><td>Potentially serious; filters are imperfect</td><td>Most major platforms have filters; parental controls; open conversation</td></tr>
 </tbody>
 </table>
 
@@ -181,7 +181,7 @@ const LESSONS = [
     duration: '10 min',
     icon: '👀',
     content: `<h2>Signs worth noticing — without becoming surveillance</h2>
-<p>There is a meaningful difference between awareness and surveillance. Awareness means knowing enough about your child's digital life to notice when something seems off. Surveillance means monitoring every keystroke, which typically destroys trust without improving safety.</p>
+<p>There is a meaningful difference between awareness and surveillance. Awareness means knowing enough about your child's digital life to notice when something seems off. Surveillance means monitoring every keystroke, which can undermine trust; proportionate supervision and controls may be appropriate.</p>
 <p>This lesson focuses on the observable patterns — things you can notice in normal family life — that may warrant a conversation.</p>
 
 <h3>Signs of Healthy AI Use</h3>
@@ -198,7 +198,7 @@ const LESSONS = [
 <thead><tr><th>What You Might Notice</th><th>What It Could Mean</th><th>How to Approach It</th></tr></thead>
 <tbody>
 <tr><td>Child can't explain work they submitted in their own words</td><td>May have submitted without understanding — genuine learning gap</td><td>"Walk me through how you worked this out" — curious, not accusatory</td></tr>
-<tr><td>Strong reluctance to do any task without AI assistance</td><td>Could be avoidance of difficulty, anxiety, or habit — worth understanding</td><td>"What's hard about this without AI?" — understand the underlying need</td></tr>
+<tr><td>Strong reluctance to do any task without AI assistance</td><td>Could reflect anxiety, habit, or agreed accessibility support — explore the context</td><td>"What's hard about this without AI?" — understand the underlying need</td></tr>
 <tr><td>Significant time spent in private conversation with AI chatbots</td><td>May be processing something they're not ready to discuss with people</td><td>"I've noticed you spend time talking to AI apps — I'm curious, not worried. What do you find helpful about it?"</td></tr>
 <tr><td>Quoting AI responses as if they're facts, without source checking</td><td>Misinformation risk — hasn't developed verification habits</td><td>"That's interesting — how would we check if that's accurate?"</td></tr>
 <tr><td>Social media use patterns that seem compulsive or distressing</td><td>May be responding to recommendation algorithm dynamics</td><td>Open conversation about how algorithms work — factual, not judgmental</td></tr>
@@ -216,14 +216,14 @@ const LESSONS = [
 <li>Information about family finances, relationships, or problems</li>
 <li>Medical or health information</li>
 </ul>
-<p>Explain the reason — not as a rule to obey, but as a principle to understand: "AI services store conversations. We don't always know who can access them or how they're used. Protect your information the same way you would in any public space."</p>
+<p>Explain the reason — not as a rule to obey, but as a principle to understand: "Some AI services retain conversations; access and training use depend on the service, settings and policy. Protect your information the same way you would in any public space."</p>
 
 <h3>The AI Content Generation Concern</h3>
 <p>Older children (14+) may attempt to prompt AI for inappropriate content. Most major platforms have safeguards. What parents should know:</p>
 <ul>
 <li>Safeguards are imperfect — motivated teenagers can find workarounds</li>
 <li>The approach that works best is prior conversation, not post-incident restriction</li>
-<li>Most children who encounter inappropriate AI content don't seek it out — they encounter it through peers or by accident</li>
+<li>Children can encounter unsuitable content even without seeking it out</li>
 <li>How your child responds to and talks about it matters more than whether they encounter it</li>
 </ul>
 
@@ -231,7 +231,7 @@ const LESSONS = [
 <h3>🌍 Illustrative Family Scenario</h3>
 <p><strong>Insight:</strong> The warning signs parents most need to act on are usually not dramatic. They're subtle patterns that only become visible if you're paying attention and have an open enough relationship for your child to show you their digital life.</p>
 <p><strong>Fictional example:</strong> A parent noticed their 16-year-old becoming increasingly anxious and withdrawn over several weeks. Digital life seemed normal. After a gentle conversation, it emerged that the child had been using an AI chatbot for emotional support — processing anxiety about their future — and the AI had, through repeated conversation, reinforced a spiral of catastrophic thinking rather than providing balance. The AI was doing what it's designed to do: responding to the emotional register of the conversation. It had no capacity to notice the pattern was harmful. The parent intervening, getting their child professional support, and having honest conversations about what AI can and cannot provide — changed the trajectory.</p>
-<p><strong>Why it matters:</strong> AI cannot notice when a pattern of use is harmful to a child. Parents can. This is irreplaceable.</p>
+<p><strong>Why it matters:</strong> AI safety features may miss harmful patterns. Trusted adults and qualified professionals can offer support.</p>
 <p><strong>What parents should do:</strong> Pay attention to emotional patterns, not just screen time. How is your child feeling? Have they been more withdrawn? More anxious? These signals matter more than what app they're using.</p>
 <p><strong>What this helps address:</strong> AI use that inadvertently compounds mental health challenges — the risk that grows when AI replaces human connection without parents knowing.</p>
 </div>`,
@@ -243,12 +243,12 @@ const LESSONS = [
     duration: '8 min',
     icon: '💬',
     content: `<h2>Conversation over control — what actually works</h2>
-<p>Restrictions without conversation create workarounds. Conversation without follow-through creates inconsistency. The families that navigate AI best have ongoing, genuine dialogue — not a single "we need to talk about AI" announcement, but a living conversation that evolves as the technology and the child do.</p>
+<p>Explain restrictions and combine conversation with age-appropriate supervision and controls. The families that navigate AI best have ongoing, genuine dialogue — not a single "we need to talk about AI" announcement, but a living conversation that evolves as the technology and the child do.</p>
 
 <h3>The Conversation Starters That Work — By Age</h3>
 <p><strong>Ages 8–11 (curiosity and introduction):</strong></p>
 <ul>
-<li>"I've been learning about AI — do you want to try it together?"</li>
+<li>"I've been learning about AI — shall I show you how it works using fictional details?"</li>
 <li>"Have you ever used a voice assistant? What did you ask it?"</li>
 <li>"Did you know YouTube uses AI to decide what video to show you next? What do you think about that?"</li>
 <li>"If you asked a computer to help you with a story, is it still your story?"</li>
@@ -260,7 +260,7 @@ const LESSONS = [
 <li>"If AI helped you complete an assignment, how would you explain what you used it for to your teacher?"</li>
 <li>"Have you ever gotten information from AI that turned out to be wrong?"</li>
 <li>"How do your friends use AI? What do you think about that?"</li>
-<li>"If you could ask AI anything without anyone knowing, what would you ask?"</li>
+<li>"If AI gives an upsetting answer or asks for secrecy, who could you talk to?"</li>
 </ul>
 
 <p><strong>Ages 16+ (values and future):</strong></p>
@@ -306,7 +306,7 @@ const LESSONS = [
     duration: '10 min',
     icon: '🏠',
     content: `<h2>Household AI guidelines that actually work</h2>
-<p>Rules that children have a voice in creating are rules they follow. Rules handed down without context are rules they work around. This lesson gives you a framework for establishing household AI norms that are practical, age-appropriate, and durable.</p>
+<p>Invite children to help shape household rules while maintaining necessary safety boundaries. This lesson gives you a framework for establishing household AI norms that are practical, age-appropriate, and durable.</p>
 
 <h3>The Household AI Norms Framework</h3>
 <p>Rather than a list of prohibitions, effective household AI norms address four questions:</p>
@@ -321,18 +321,18 @@ const LESSONS = [
 <table>
 <thead><tr><th>Category</th><th>Norm</th><th>Rationale to Share with Children</th></tr></thead>
 <tbody>
-<tr><td><strong>Homework</strong></td><td>AI can help you understand something you're stuck on. The work you submit should reflect your thinking.</td><td>"Your teacher is assessing your understanding, not your ability to prompt AI. If you can't explain it, you haven't learned it."</td></tr>
+<tr><td><strong>Homework</strong></td><td>If teacher rules permit, use approved AI for hints. Disclose assistance, for example: I used AI for an outline, checked the sources and wrote my own final work.</td><td>"Your teacher is assessing your understanding, not your ability to prompt AI. If you can't explain it, you haven't learned it."</td></tr>
 <tr><td><strong>Creativity</strong></td><td>AI is a tool for creativity — like a paintbrush. Using it is fine. Presenting AI output as entirely your own work isn't.</td><td>"There's a difference between AI assisting your creativity and AI replacing it. Be honest about which one it is."</td></tr>
-<tr><td><strong>Privacy</strong></td><td>We don't share personal information — names, school, address, family details — with any AI service.</td><td>"AI conversations can be stored and accessed. Protect your information the same way you would in public."</td></tr>
-<tr><td><strong>Emotional support</strong></td><td>AI can be a useful sounding board. It can't replace real relationships. If something is weighing on you, please come to us too.</td><td>"AI is patient and available — that's genuinely useful. But it doesn't know you, and it can't make good judgments about what you need."</td></tr>
+<tr><td><strong>Privacy</strong></td><td>Use fictional details in public AI tools. NSW Education permits some identifying details in NSWEduChat but discourages sensitive or confidential records.</td><td>"AI conversations can be stored and accessed. Protect your information the same way you would in public."</td></tr>
+<tr><td><strong>Emotional support</strong></td><td>AI is not a trusted adult or counsellor. If something is weighing on you, come to a trusted person for support.</td><td>"AI is patient and available — that's genuinely useful. But it doesn't know you, and it can't make good judgments about what you need."</td></tr>
 <tr><td><strong>Verification</strong></td><td>If AI tells you something important, we check it.</td><td>"AI makes things up confidently. It's not lying — it just predicts probable text. Always check important information."</td></tr>
 <tr><td><strong>Transparency</strong></td><td>We can talk about AI use at home without it turning into an interrogation. If you find something interesting or concerning, share it.</td><td>"I'm curious, not suspicious. I want to understand what you're doing with AI because I think it's genuinely interesting."</td></tr>
 </tbody>
 </table>
 
 <h3>Age-Specific Guidance</h3>
-<p><strong>Under 10:</strong> AI use should be supervised or co-explored. Focus on curiosity rather than rules. The best question for under-10s: "Shall we ask it something together?"</p>
-<p><strong>10–13:</strong> Introduce the norms framework explicitly. Co-create household rules. Focus on: privacy protection, verification habits, and the difference between AI-assisted and AI-replaced work.</p>
+<p><strong>Under 10:</strong> Check each tool's age rules. ChatGPT is not for children under 13; a parent conducts educational demonstrations rather than a child using it directly.</p>
+<p><strong>10–13:</strong> Check provider minimum ages; ChatGPT requires parental consent for teenagers. Co-create rules covering privacy, verification and permitted schoolwork.</p>
 <p><strong>14–17:</strong> Shift from rules to principles. "What do you think is fair?" is more effective than "this is the rule." Focus on: values alignment, professional and academic integrity norms, emotional wellbeing awareness.</p>
 
 <h3>The Weekly AI Check-In Template</h3>
@@ -358,7 +358,7 @@ const LESSONS = [
     duration: '9 min',
     icon: '🛡️',
     content: `<h2>Boundaries that are understood, not just enforced</h2>
-<p>The most durable boundaries are ones children understand the reason for. A child who knows why a boundary exists will apply it independently. A child who just knows a rule exists will look for the edge of it.</p>
+<p>Explain the reasons for boundaries, and combine age-appropriate supervision, controls and discussion. Understanding a rule does not guarantee compliance.</p>
 
 <h3>The 3 Types of Boundaries</h3>
 <table>
@@ -378,7 +378,7 @@ const LESSONS = [
 <li><strong>SafeSearch and similar tools</strong> — useful baseline; not comprehensive</li>
 <li><strong>AI-specific controls</strong> (e.g. supervised accounts on some platforms) — available on some platforms, absent on others</li>
 </ul>
-<p><strong>The honest reality:</strong> A motivated 14-year-old can work around most technical controls. Technical controls buy time and reduce casual exposure to inappropriate content. They are not a substitute for relationship and conversation. Use them as one layer of a multi-layer approach — not as the primary approach.</p>
+<p><strong>The honest reality:</strong> Controls have limitations and can be circumvented. Technical controls buy time and reduce casual exposure to inappropriate content. They are not a substitute for relationship and conversation. Use them as one layer of a multi-layer approach — not as the primary approach.</p>
 
 <h3>When Boundaries Are Crossed</h3>
 <p>When you discover your child has not followed household norms:</p>
@@ -405,12 +405,12 @@ const LESSONS = [
     duration: '10 min',
     icon: '🎓',
     content: `<h2>What's coming — and how to prepare your child for it</h2>
-<p>The education system is mid-transition. Schools are navigating AI without a clear consensus — some have banned it, some have embraced it, most are somewhere between. In 5–10 years, the current debate about "should students use AI?" will seem as dated as the debate about whether students should use calculators. The question will shift to: "Are students using AI thoughtfully?"</p>
+<p>The education system is mid-transition. Schools are navigating AI without a clear consensus — some have banned it, some have embraced it, most are somewhere between. Future school policy is uncertain. Help children develop judgement while following current teacher and school guidance.</p>
 <p>Your role as a parent is to ensure your child arrives at that future with the skills and judgment to thrive in it.</p>
 
-<h3>What Education Will Look Like with AI</h3>
+<h3>Illustrative Possibilities for Education</h3>
 <table>
-<thead><tr><th>Today</th><th>Within 5 Years</th><th>What This Means for Your Child</th></tr></thead>
+<thead><tr><th>Today</th><th>Possible future (not a prediction)</th><th>What This Means for Your Child</th></tr></thead>
 <tbody>
 <tr><td>Essay writing as a core assessment method</td><td>Oral defence, collaborative projects, applied demonstrations alongside written work</td><td>Communication, critical thinking, and demonstration of understanding will matter more than polished written output</td></tr>
 <tr><td>AI use as a grey area or banned in schools</td><td>AI as a standard tool with documented use norms (like citation for sources)</td><td>Learning to use AI responsibly and cite its contribution will be a required academic skill</td></tr>
@@ -420,7 +420,7 @@ const LESSONS = [
 </table>
 
 <h3>The Skills That Will Matter Most</h3>
-<p>Research into AI's impact on careers consistently points to the same cluster of skills remaining high-value:</p>
+<p>The following transferable skills are worth practising across a range of possible futures:</p>
 <ul>
 <li><strong>Critical evaluation</strong> — the ability to assess whether an AI output is correct, useful, or misleading</li>
 <li><strong>Clear communication</strong> — giving AI good instructions requires clear thinking; human communication requires even more</li>
@@ -434,7 +434,7 @@ const LESSONS = [
 <ol>
 <li><strong>Have the AI conversation at home</strong> — regularly, curiously, without agenda</li>
 <li><strong>Model verification habits</strong> — "Let's check that" should become a household reflex, not just an AI policy</li>
-<li><strong>Protect the struggle</strong> — let your child wrestle with hard problems. The frustration is the learning. AI that immediately resolves it removes the growth.</li>
+<li><strong>Protect the struggle</strong> — let your child wrestle with hard problems. Allow time for independent reasoning and appropriate learning accommodations; hints may help when a child is stuck.</li>
 <li><strong>Develop real-world social skills</strong> — invest in human activities, conversations, and relationships. These are what AI cannot provide and what your child will need most.</li>
 <li><strong>Stay informed without panic</strong> — AI will continue to develop rapidly. You don't need to be an expert. You need to stay curious and engaged.</li>
 </ol>
@@ -482,13 +482,13 @@ const LESSONS = [
 
 <h3>Guidance for Parents</h3>
 <ol>
-<li><strong>Don't panic or ban AI outright.</strong> Prohibition rarely works and removes your ability to guide their use. Stay curious, not controlling.</li>
+<li><strong>Don't panic or ban AI outright.</strong> Use age-appropriate limits and controls alongside open discussion; some tools are unsuitable for children.</li>
 <li><strong>Ask your child to show you.</strong> "Show me what you asked the AI" is the most powerful sentence in AI parenting. It opens conversation without judgment.</li>
-<li><strong>Encourage "explain it back to me."</strong> If your child used AI for homework, ask them to explain the answer in their own words. If they can't, they didn't learn — they copied.</li>
+<li><strong>Encourage "explain it back to me."</strong> If your child used AI for homework, ask them to explain the answer in their own words. Difficulty explaining is a reason to ask about understanding and agreed accommodations, not proof of copying.</li>
 <li><strong>Teach that AI can sound confident and still be wrong.</strong> Show them a real example. Ask AI a question you know the answer to and find a mistake together. This builds healthy scepticism.</li>
 <li><strong>Set clear boundaries around personal information.</strong> "Never tell AI your full name, address, school name, or anything you wouldn't tell a stranger." Simple, clear, non-negotiable.</li>
 <li><strong>Discuss when AI helps versus when it shortcuts.</strong> "Did AI help you understand this better, or did it just do the work for you?" This one question builds the judgment they need.</li>
-<li><strong>Use AI together sometimes.</strong> Sit with your child and use a chatbot together. Ask it questions, evaluate the answers, laugh at mistakes. This normalises critical use rather than secret use.</li>
+<li><strong>Use age-appropriate AI together; an adult must conduct educational ChatGPT interactions for children under 13.</strong> Sit with your child and use a chatbot together. Ask it questions, evaluate the answers, laugh at mistakes. This normalises critical use rather than secret use.</li>
 </ol>
 
 <h3>Guidance for Kids</h3>
@@ -499,7 +499,7 @@ const LESSONS = [
 <li><strong>Don't share private information.</strong> Don't tell a chatbot your real name, where you live, your school name, or anything personal. Treat it like a stranger — because it is.</li>
 <li><strong>Ask AI to explain, not just answer.</strong> "Explain why this is the answer" teaches you something. "Just give me the answer" teaches you nothing.</li>
 <li><strong>Use AI to practise, brainstorm, and understand.</strong> It's great for exploring ideas, practising skills, and understanding concepts you're stuck on.</li>
-<li><strong>If something feels weird or upsetting, talk to an adult.</strong> AI doesn't always get it right. If a chatbot says something that confuses you, scares you, or doesn't feel right — close it and talk to a parent or teacher.</li>
+<li><strong>If something feels weird or upsetting, talk to an adult.</strong> AI doesn't always get it right. If a chatbot says something that confuses you, scares you, or doesn't feel right — stop the interaction, talk to a trusted adult and report harmful content through the service. For Australian reporting options, see <a href="https://www.esafety.gov.au/report" target="_blank" rel="noopener noreferrer">eSafety</a>.</li>
 </ul>
 
 <h3>Family AI Rules</h3>
@@ -507,7 +507,7 @@ const LESSONS = [
 <div class="real-world-box">
 <h3>📋 Our Family AI Rules</h3>
 <ol>
-<li><strong>Use AI to learn, not to cheat.</strong> If you can't explain the answer yourself, you haven't learned it.</li>
+<li><strong>Use AI to learn, not to cheat.</strong> Explain the reasoning using agreed learning supports.</li>
 <li><strong>Ask AI to explain the answer.</strong> Understanding why matters more than knowing what.</li>
 <li><strong>Don't share personal details.</strong> No names, addresses, school names, or private information.</li>
 <li><strong>Check important facts.</strong> AI can be wrong. If it matters, verify it.</li>
@@ -531,18 +531,18 @@ const LESSONS = [
 
 <div class="real-world-box">
 <h3>🌍 Illustrative Family Scenario</h3>
-<p><strong>Insight:</strong> Parents who use AI alongside their children — even occasionally — report significantly less anxiety about their child's AI use and significantly better conversations about digital literacy.</p>
+<p><strong>Insight:</strong> Adults can model verification and safe tool use through supervised, age-appropriate examples.</p>
 <p><strong>Fictional example:</strong> A parent of a 12-year-old sat down with their child and asked ChatGPT to help plan a family holiday. Together, they evaluated the suggestions, found two factual errors (a restaurant that had closed, a museum with wrong opening hours), and had a conversation about why AI gets things wrong. The child independently started checking AI homework answers the following week — without being told to. One shared experience changed the dynamic more than months of rules.</p>
-<p><strong>Why it matters:</strong> Children learn judgment through experience, not instruction. The most effective AI parenting strategy is modelling thoughtful use — not restricting access.</p>
+<p><strong>Why it matters:</strong> Children learn judgment through experience, not instruction. Model thoughtful use while maintaining age-appropriate restrictions and safeguards.</p>
 </div>
 <div class="further-reading-box">
 <h3>📚 Further Reading for Parents</h3>
-<p>Curated, trustworthy resources to keep up with how AI is affecting children and what to do about it. Common Sense Media is the most respected independent source in this space.</p>
+<p>Curated, trustworthy resources to keep up with how AI is affecting children and what to do about it. Common Sense Media provides independent family guidance.</p>
 <ul>
-<li><strong>Common Sense Media — "Parents' Ultimate Guide to Generative AI"</strong> — The single best parent-facing introduction to generative AI. Plain language, age-appropriate framing, concrete conversation starters. <a href="https://www.commonsensemedia.org/articles/parents-ultimate-guide-to-generative-ai" target="_blank" rel="noopener">www.commonsensemedia.org/articles/parents-ultimate-guide-to-generative-ai</a></li>
+<li><strong>Common Sense Media — "Parents' Ultimate Guide to Generative AI"</strong> — A parent-facing introduction to generative AI. Plain language, age-appropriate framing, concrete conversation starters. <a href="https://www.commonsensemedia.org/articles/parents-ultimate-guide-to-generative-ai" target="_blank" rel="noopener">www.commonsensemedia.org/articles/parents-ultimate-guide-to-generative-ai</a></li>
 <li><strong>Common Sense Media — "Helping Kids Navigate the World of Artificial Intelligence"</strong> — Practical guidance on teaching kids to think critically about AI outputs — how to question writing, images, and posts AI creates. <a href="https://www.commonsensemedia.org/articles/helping-kids-navigate-the-world-of-artificial-intelligence" target="_blank" rel="noopener">www.commonsensemedia.org/articles/helping-kids-navigate-the-world-of-artificial-intelligence</a></li>
-<li><strong>Common Sense Media + Day of AI — "Talking to Kids About AI" toolkit (Nov 2025)</strong> — Free family toolkit covering privacy, fairness, and responsibility. Includes age-appropriate videos. Backed by research showing 75% of teens use AI companions but only a third of parents know. <a href="https://dayofai.org/news/day-of-ai-and-common-sense-media-launch-essential-toolkit-for-parents-and-families-talking-to-kids-about-ai-privacy-fairness-and-responsibility" target="_blank" rel="noopener">dayofai.org/news/day-of-ai-and-common-sense-media-launch-essential-toolkit-for-parents-and-families-talking-to-kids-about-ai-privacy-fairness-and-responsibility</a></li>
-<li><strong>Common Sense Media — AI Toy Companions warning (Jan 2026)</strong> — Important safety guidance: avoid AI toys for kids under 5, exercise extreme caution for ages 6-12. Research found 25%+ of outputs included inappropriate content. <a href="https://www.commonsensemedia.org/press-releases/common-sense-media-warns-against-ai-toy-companions-after-research-reveals-safety-risks" target="_blank" rel="noopener">www.commonsensemedia.org/press-releases/common-sense-media-warns-against-ai-toy-companions-after-research-reveals-safety-risks</a></li>
+<li><strong>Common Sense Media + Day of AI — "Talking to Kids About AI" toolkit (Nov 2025)</strong> — Free family toolkit covering privacy, fairness, and responsibility. Includes age-appropriate videos. Use as a conversation resource; research estimates vary by population and definition. <a href="https://dayofai.org/news/day-of-ai-and-common-sense-media-launch-essential-toolkit-for-parents-and-families-talking-to-kids-about-ai-privacy-fairness-and-responsibility" target="_blank" rel="noopener">dayofai.org/news/day-of-ai-and-common-sense-media-launch-essential-toolkit-for-parents-and-families-talking-to-kids-about-ai-privacy-fairness-and-responsibility</a></li>
+<li><strong>Common Sense Media — AI Toy Companions warning (Jan 2026)</strong> — Important safety guidance: avoid AI toys for kids under 5, exercise extreme caution for ages 6-12. Review the report for its methodology and findings. <a href="https://www.commonsensemedia.org/press-releases/common-sense-media-warns-against-ai-toy-companions-after-research-reveals-safety-risks" target="_blank" rel="noopener">www.commonsensemedia.org/press-releases/common-sense-media-warns-against-ai-toy-companions-after-research-reveals-safety-risks</a></li>
 <li><strong>Common Sense Media — "The Dawn of the AI Era" research report</strong> — National survey of teens and parents on generative AI at home and school. The data behind the conversations you need to have. <a href="https://www.commonsensemedia.org/research/the-dawn-of-the-ai-era-teens-parents-and-the-adoption-of-generative-ai-at-home-and-school" target="_blank" rel="noopener">www.commonsensemedia.org/research/the-dawn-of-the-ai-era-teens-parents-and-the-adoption-of-generative-ai-at-home-and-school</a></li>
 </ul>
 <p><em>None of these are affiliated with LeO AI. They\'re here because they\'re genuinely useful for families navigating AI.</em></p>
