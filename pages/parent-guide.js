@@ -3,37 +3,41 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Logo } from '../components/ui'
 
-// This resource preserves the original AI-at-Home-Parent-Guide.txt content.
-// Changes to presentation must not silently remove or rewrite the source guide.
+// Family guide targeted content review, 8 December 2026: reporting unsafe chats and distinguishing accessibility supports from warning signs.
+// Changelog 2026-12-08: refined warning signs and added service reporting, informed by https://www.esafety.gov.au/key-topics/online-tools-and-features/ai.
+// Changelog 2026-12-02: clarified under-13 educational demos, sensitive records, independent maths practice and recommendation literacy; added UNESCO human-agency guidance.
+// Changelog 2026-12-07: clarified age eligibility versus safety and school-approved tool use; rechecked eSafety, NSW Education and OpenAI links. UNESCO document retrieval pending.
+// Changelog 2026-12-24: reconciled content onto current main; preserved current SEO canonical metadata; rechecked OpenAI, NSW Education and eSafety guidance; added disclosure example.
+// Changelog 2026-12-16: transferred reviewed content onto current main; retained navigation, branding and styles. Source review date unchanged.
 export const originalGuide = {
   dos: [
-    "Try AI tools yourself — your personal experience makes every conversation better",
+    "Try age-appropriate AI tools yourself; age eligibility does not guarantee suitable responses",
     "Have regular, casual conversations about AI — not one big \"talk\"",
     "Ask curious questions: \"What did you use AI for this week?\"",
     "Co-create household AI norms with your children's input",
     "Model verification habits: \"Let's check that\"",
-    "Acknowledge when you don't know something about AI",
-    "Protect your child's time for independent thinking and struggling with hard problems",
+    "Use fictional details in public AI tools. For schoolwork use approved tools; never enter sensitive records, even in NSWEduChat.",
+    "Try a maths problem yourself, then ask for a hint if school rules allow. Explain your answer without AI.",
     "Invest in human activities, relationships, and social development",
-    "Stay informed — one article about AI per week is enough",
+    "Keep learning as tools and school rules change; use trusted sources.",
     "Respond to AI-related boundary crossings with curiosity before judgment",
   ],
   donts: [
-    "Don't lead with fear — it closes the conversation",
-    "Don't ban AI without explanation — it creates workarounds and secrecy",
+    "Don't lead with fear; invite questions and explain risks",
+    "Don't set restrictions without explaining the reasons",
     "Don't assume your child's AI use is purely for avoiding work",
     "Don't use \"have you been using AI?\" as your opening question",
     "Don't accept AI as the only authority — teach verification as a family habit",
-    "Don't rely solely on technical controls — relationship and conversation are more effective",
-    "Don't ignore signs of emotional over-reliance on AI chatbots",
+    "Don't rely on parental controls alone; combine them with supervision and conversations.",
+    "Don't continue unsafe or secretive chats; stop, tell a trusted adult and report via the service.",
     "Don't let AI-related discipline destroy the trust needed for future conversations",
     "Don't pretend to understand AI if you don't — curiosity is better than false expertise",
     "Don't treat this as a one-time conversation — it needs to evolve as the technology does",
   ],
   ages: [
-    ['Ages 8–11', '"Shall we try asking AI something together?"'],
-    ['Ages 8–11', '"Did you know YouTube uses AI to choose what shows you next videos?"'],
-    ['Ages 12–15', '"What do you think is the right line for using AI on homework?"'],
+    ['Ages 8–11', '"Shall I show you AI using fictional details? ChatGPT is not for under-13s; adults lead educational demos. Ages 13–17 need parental consent."'],
+    ['Ages 8–11', '"Why do you think YouTube recommends certain videos? Who chooses what to watch next?"'],
+    ['Ages 12–15', '"What does your school allow? Ask your teacher how to disclose AI use, e.g. AI helped outline my draft; I checked and wrote the final work."'],
     ['Ages 12–15', '"Have you ever caught AI being wrong about something?"'],
     ['Ages 16+', '"What do you think AI will mean for the career you\'re thinking about?"'],
     ['Ages 16+', '"What are you most curious about — and most concerned about — with AI?"'],
@@ -41,11 +45,11 @@ export const originalGuide = {
     ['All ages', '"Is there anything about AI you\'ve been wondering about?"'],
   ],
   warnings: [
-    "Can't explain submitted work in their own words",
-    "Strong reluctance to attempt any task without AI assistance",
-    "Significant private time with AI chatbots — especially around emotional topics",
+    "Difficulty explaining submitted work, using agreed learning supports",
+    "Distress when unable to use AI, beyond agreed accessibility or learning supports",
+    "Relying on chatbots instead of trusted people for emotional support",
     "Accepting AI responses as facts without checking",
-    "Social withdrawal or anxiety that may be related to social media algorithm effects",
+    "Changes in mood, sleep or social activity alongside heavy AI use",
     "Distress after AI content interactions",
     "Presenting AI-generated creative work as entirely their own without acknowledgment",
     "Using AI to avoid rather than enhance — a consistent pattern, not a single instance",
@@ -85,7 +89,7 @@ export default function ParentGuide() {
           <p className="eyebrow"><Logo size="xs" linked={false} tone="light" /> <span>· learningonline.ai</span></p>
           <h1>AI at Home</h1>
           <p className="subtitle">Parent Guide</p>
-          <p className="description">A practical, keep-handy guide for everyday conversations about AI with children.</p>
+          <p className="description">A practical guide for family conversations. NSW public school students in Years 5–12 can use NSWEduChat for schoolwork; follow teacher instructions.</p>
         </header>
         <div className="principles">
           <section className="principlePanel" aria-labelledby="dos">
@@ -115,6 +119,7 @@ export default function ParentGuide() {
           <ol className="numbered">{originalGuide.weekly.map((item,i)=><li key={i}>{item}</li>)}</ol>
           <ul className="tickList">{originalGuide.weeklyChecklist.map((item,i)=><li key={i}><span className="emptyBox" aria-hidden="true"/>{item}</li>)}</ul>
         </section>
+        <p className="description">Targeted review 24 December 2026 · Sources: <a href="https://www.esafety.gov.au/research/talking-to-machines-childrens-experiences-with-ai-assistants-and-companions">eSafety</a> · <a href="https://education.nsw.gov.au/schooling/parents-and-carers/artificial-intelligence/student-use-of-nsweduchat">NSW Education</a> · <a href="https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages">OpenAI age guidance</a> · <a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research">UNESCO</a>.</p>
         <footer className="folio"><span>AI AT HOME · PARENT GUIDE</span><span>02 / 02</span></footer>
       </article>
     </main>
