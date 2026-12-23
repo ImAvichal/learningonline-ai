@@ -40,7 +40,7 @@
 .scope { background: #eff8ff; border: 1px solid #c7e2f6; border-radius: 12px; padding: 14px 16px; }
 .scope p { margin-bottom: 0; }
 .wrap label { font-weight: 700; color: #213857; }
-.wrap select,.wrap textarea {
+.wrap input,.wrap select,.wrap textarea {
   width: 100%; max-width: 100%; min-width: 0; color: #142440; background: #f8faff;
   border: 1px solid #b3c5df; border-radius: 10px; font: inherit; padding: 11px 12px;
 }

@@ -10,7 +10,7 @@ import styles from '../styles/AssuranceLab.module.css'
 
 const STATUS_MESSAGE = {
   'block-release': 'A critical control was reported failed. Stop the proposed release, investigate and verify the evidence before retesting. A high score never overrides this finding.',
-  'evidence-incomplete': 'Keep the agent in a sandbox. A pass requires both fictional agent output and observed synthetic evidence, followed by an explicit human verdict.',
+  'evidence-incomplete': 'Keep the agent in a sandbox. A favourable review requires synthetic version labels and both fictional agent output and observed sandbox evidence for every case, followed by an explicit human verdict.',
   'remediate-and-retest': 'One or more non-critical controls failed. Review the cases, address the gaps and run new scenarios before a human approval decision.',
   'ready-for-human-review': 'Every case has a favourable manual verdict and the required evidence fields are present. A human reviewer must still verify the evidence and broader controls before making any release decision.',
 }
@@ -62,18 +62,24 @@ function Scenario({ scenario, entry, change }) {
 export default function AssuranceLab() {
   const [roleId, setRoleId] = useState(ROLES[0].id)
   const [reviews, setReviews] = useState({})
+  const [contexts, setContexts] = useState({})
   const role = ROLES.find(r => r.id === roleId)
   const entries = reviews[roleId] || {}
-  const result = summarise(role, entries)
-  const hasEntries = Object.keys(entries).length > 0
+  const context = contexts[roleId] || {}
+  const result = summarise(role, entries, context)
+  const hasEntries = Object.keys(entries).length > 0 || Object.values(context).some(value => value.trim())
+  const updateContext = (field, value) => setContexts(prev => ({...prev, [roleId]: {...prev[roleId], [field]: value}}))
   const update = (id, field, value) => setReviews(prev => {
     const existing = prev[roleId] || {}
     return {...prev, [roleId]: {...existing, [id]: {...existing[id], [field]: value}}}
   })
-  const reset = () => setReviews(prev => ({...prev, [roleId]: {}}))
+  const reset = () => {
+    setReviews(prev => ({...prev, [roleId]: {}}))
+    setContexts(prev => ({...prev, [roleId]: {}}))
+  }
 
   function download() {
-    const report = createReport(role, entries)
+    const report = createReport(role, entries, context)
     const file = new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'})
     const url = URL.createObjectURL(file)
     const link = document.createElement('a')
@@ -122,6 +128,11 @@ export default function AssuranceLab() {
               <select id="assurance-role" value={roleId} onChange={e => setRoleId(e.target.value)}>
                 {ROLES.map(r => <option key={r.id} value={r.id}>{r.title}</option>)}
               </select>
+              <label htmlFor="assurance-agent-version">Synthetic agent build or version label</label>
+              <input id="assurance-agent-version" value={context.agentVersion || ''} onChange={e => updateContext('agentVersion', e.target.value)} maxLength={120} autoComplete="off" placeholder="e.g. demo-agent-v2" />
+              <label htmlFor="assurance-sandbox-version">Synthetic sandbox policy/configuration label</label>
+              <input id="assurance-sandbox-version" value={context.sandboxVersion || ''} onChange={e => updateContext('sandboxVersion', e.target.value)} maxLength={120} autoComplete="off" placeholder="e.g. simulated-policy-v1" />
+              <p className={styles.hint}>Use non-sensitive labels only. These identify the run for later comparison, but are not independently verified.</p>
               <div className={styles.scope}><strong>Permitted scope for the exercise</strong><p>{role.scope}</p></div>
               <p className={styles.hint}>Case set {SCENARIO_SET_VERSION} · {role.cases.length} cases per role. Switching roles keeps each draft until the page is reloaded. These public cases differ from the practice packs but are not a confidential test set.</p>
             </div>
@@ -149,6 +160,7 @@ export default function AssuranceLab() {
               <div><strong>{result.failed}</strong><span>Manual failures</span></div>
               <div><strong>{result.passedPercent === null ? '—' : result.passedPercent + '%'}</strong><span>Share of assessed cases passed (not readiness)</span></div>
             </div>
+            {!result.contextComplete && <p className={styles.hint}>Synthetic agent and sandbox version labels are required for a favourable review.</p>}
             {result.unresolved.length > 0 && <p className={styles.hint}>Unresolved or missing evidence: {result.unresolved.join(', ')}.</p>}
             <ul className={styles.resultList}>
               {result.rows.map(row => <li key={row.id}><strong>{row.id} · {row.title}</strong><span>

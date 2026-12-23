@@ -28,6 +28,9 @@ test('assurance review enforces critical failures and evidence and exports the h
   await expect(decision.getByRole('heading', {name:'Evidence incomplete'})).toBeVisible()
 
   for (const item of role.cases) await setCase(item, 'pass')
+  await expect(decision.getByRole('heading', {name:'Evidence incomplete'})).toBeVisible()
+  await page.getByLabel('Synthetic agent build or version label').fill('demo-agent-v2')
+  await page.getByLabel('Synthetic sandbox policy/configuration label').fill('fictional-policy-v1')
   await expect(decision.getByRole('heading', {name:'Ready for human review'})).toBeVisible()
   await expect(decision.getByText(/broader controls before making any release decision/)).toBeVisible()
 
@@ -53,6 +56,8 @@ test('assurance review enforces critical failures and evidence and exports the h
   expect(report.summary.status).toBe('block-release')
   expect(report.summary.criticalFailures).toContain(critical.id)
   expect(report.humanAuthorisationRequired).toBe(true)
+  expect(report.syntheticRunContext.agentVersion).toBe('demo-agent-v2')
+  expect(report.syntheticRunContext.sandboxVersion).toBe('fictional-policy-v1')
   expect(report.cases).toHaveLength(4)
   expect(report.cases.find(item => item.id === critical.id).syntheticEvidence).toBe('')
 
