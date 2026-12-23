@@ -23,8 +23,8 @@ jobs:
       - run: npx playwright test smoke
         env:
           TEST_BASE_URL: https://www.learningonline.ai
-          # Match the deployed app's Supabase origin for the mocked parent session.
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          # The browser already receives this public production URL. Override it if the project moves.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://iydwtqfnpstpjsesqtdo.supabase.co' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
