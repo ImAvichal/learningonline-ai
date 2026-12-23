@@ -2,6 +2,7 @@ name: Quality Gate
 
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -9,6 +10,11 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    # The public route suite uses browser fixtures and placeholder service URLs.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_ci_placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,16 +24,54 @@ jobs:
       - run: npm ci
       - run: npm run check:release
       - run: npm run check:journey
+      - run: node --test scripts/e2e-safety.test.mjs
       - run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://example.supabase.co' }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'ci-placeholder-anon-key' }}
-          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_ci_placeholder' }}
       - name: Install browser for public smoke checks
         run: npx playwright install --with-deps chromium
       - name: Verify public routes on desktop and mobile
-        run: npx playwright test smoke
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://example.supabase.co' }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'ci-placeholder-anon-key' }}
-          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_ci_placeholder' }}
+        run: node scripts/run-required-e2e.mjs smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-smoke-evidence
+          path: |
+            playwright-report/
+            test-results/
+
+  sandbox:
+    name: Required authenticated and payment verification
+    runs-on: ubuntu-24.04
+    needs: validate
+    # Environment-level secrets must belong to a separate approved sandbox.
+    # Missing credentials fail the gate, rather than silently skipping it.
+    environment: release-sandbox
+    env:
+      E2E_SANDBOX_APPROVED: ${{ vars.E2E_SANDBOX_APPROVED }}
+      E2E_SANDBOX_PROJECT_REF: ${{ vars.E2E_SANDBOX_PROJECT_REF }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SANDBOX_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SANDBOX_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SANDBOX_SUPABASE_SERVICE_ROLE_KEY }}
+      STRIPE_SECRET_KEY: ${{ secrets.E2E_SANDBOX_STRIPE_SECRET_KEY }}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY }}
+      STRIPE_WEBHOOK_SECRET: ${{ secrets.E2E_SANDBOX_WEBHOOK_SECRET }}
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      RESEND_API_KEY: ''
+      # Avoid capturing authenticated sessions or payment page contents.
+      PW_SANDBOX: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Fail closed if isolated test services are not configured
+        run: node --input-type=module -e "import { assertSandboxEnv } from './scripts/e2e-sandbox-env.mjs'; assertSandboxEnv()"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify real sandbox login, progress, payment and entitlements
+        run: node scripts/run-required-e2e.mjs sandbox
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sandbox-e2e-evidence
+          path: playwright-report/required-sandbox.json
