@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react'
 import {Nav} from './ui'
 import Footer from './Footer'
 import {supabase,useAuth} from '../lib/auth'
+import {trackFunnelStep} from '../lib/gtm'
 const configs={
  career:{title:'Career Intelligence',subtitle:'Discover where AI can amplify your work and what to learn next.',path:'/career-readiness',fields:[['role','Current role','Business Operations Manager'],['industry','Industry','Telecommunications'],['experience','Years of experience','15+ years'],['responsibilities','Key responsibilities','Reporting, stakeholder management, process design, governance and delivery']]},
  business:{title:'Business AI Intelligence',subtitle:'Identify practical AI opportunities, prioritise them and build a 90-day implementation roadmap.',path:'/business-intelligence',fields:[['business','Business type','Professional services'],['industry','Industry','Construction'],['size','Team size','20 employees'],['priorities','Workflows and challenges','Manual quoting, reporting, customer enquiries, compliance']]}}
@@ -15,6 +16,8 @@ export default function Intelligence({kind}){
  useEffect(()=>{if(!user&&stage==='full'){setReport(null);setStage('preview')}},[user,stage])
  const complete=cfg.fields.every(([id])=>context[id]?.trim().length>=2)
  async function generate(next){
+  const source=kind==='career'?'career_intelligence':'business_intelligence'
+  trackFunnelStep('assessment_started',source)
   setBusy(true);setError('');setReport(null)
   try{
    const {data:{session}}=await supabase.auth.getSession()
@@ -23,6 +26,7 @@ export default function Intelligence({kind}){
    const body=await res.json()
    if(!res.ok)throw Error(body.error||'Unable to generate report.')
    setStage(next);setReport(body)
+   trackFunnelStep('assessment_completed',source)
   }catch(e){setError(e.message||'Unable to generate report.')}finally{setBusy(false)}
  }
  function download(){
