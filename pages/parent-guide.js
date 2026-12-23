@@ -1,4 +1,4 @@
-import Head from 'next/head'
+import PublicPageMeta from '../components/PublicPageMeta'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Logo } from '../components/ui'
@@ -69,11 +69,7 @@ export default function ParentGuide() {
   const {query}=useRouter()
   const destination=typeof query.from==='string'&&Object.prototype.hasOwnProperty.call(returnPaths,query.from)?returnPaths[query.from]:['/#learning-tracks','Back to learning paths']
   return <>
-    <Head>
-      <title>AI Safety for Kids | Printable Guide for Parents | LeO AI</title>
-      <meta name="description" content="The complete AI at Home parent guide: do's, don'ts, age-based conversation starters, warning signs and weekly check-in checklist. Printable A4."/>
-    <link rel="canonical" href="https://www.learningonline.ai/parent-guide" />
-      </Head>
+    <PublicPageMeta title="AI Safety for Kids | Printable Guide for Parents | LeO AI" description="A free printable AI safety guide for families with age-based conversations, warning signs, household boundaries and a weekly check-in checklist." path="/parent-guide" />
     <div className="screenTools">
       <Logo tone="light" size="sm" />
       <Link href={destination[0]}>← {destination[1]}</Link>

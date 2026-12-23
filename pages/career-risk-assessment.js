@@ -1,4 +1,4 @@
-import Head from 'next/head'
+import PublicPageMeta from '../components/PublicPageMeta'
 import Link from 'next/link'
 import { useState, useRef } from 'react'
 import { Nav } from '../components/ui'
@@ -37,11 +37,7 @@ export default function CareerRisk() {
     })
   }
   return <>
-    <Head>
-      <title>Free AI Career Risk Assessment | LeO AI</title>
-      <meta name="description" content="Explore which tasks in your working week may be easier to automate and choose a practical skill to develop."/>
-      <link rel="canonical" href="https://www.learningonline.ai/career-risk-assessment"/>
-    </Head>
+    <PublicPageMeta title="Free AI Career Risk Assessment | LeO AI" description="Take a free six-question self-check on AI task automation exposure. Identify strengths, areas to develop and one practical step for your working week." path="/career-risk-assessment" />
     <Nav/>
     <main className="leo-intelligence pt-28 pb-16 px-4" style={{background:'#f8fafc',color:'#111827'}}>
       <div className="max-w-3xl mx-auto">
@@ -79,6 +75,15 @@ export default function CareerRisk() {
           <div className="flex flex-wrap gap-5"><button onClick={()=>changeView(null)}>Edit answers</button>
           <button onClick={()=>{setAnswers({});changeView(null)}}>Start again</button></div>
         </section>}
+        <section aria-label="Related career learning" className="mt-8 border-t border-slate-200 pt-6">
+          <h2 className="text-xl font-bold mb-3">What should I learn after the assessment?</h2>
+          <p className="mb-4">Task exposure is not the same as job loss. Once you know which parts of your role are repetitive, digital or easier to verify, use the next resources to build a practical learning plan around the work you actually do.</p>
+          <ul className="space-y-2 text-indigo-700 font-semibold">
+            <li><Link href="/career-readiness" className="underline">Explore your AI career readiness</Link></li>
+            <li><Link href="/preview" className="underline">Try free AI lessons</Link></li>
+            <li><Link href="/curriculum" className="underline">Inspect the professional AI course syllabus</Link></li>
+          </ul>
+        </section>
       </div>
     </main>
     <Footer/>

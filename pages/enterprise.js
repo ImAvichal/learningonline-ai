@@ -1,4 +1,5 @@
-import Head from 'next/head'
+import PublicPageMeta from '../components/PublicPageMeta'
+import Link from 'next/link'
 import {useState} from 'react'
 import {Nav} from '../components/ui'
 import Footer from '../components/Footer'
@@ -49,11 +50,17 @@ function Studio(){
 export function Academy({alignment=false}){
  const title=alignment?'AI alignment and assurance':'Enterprise AI agent training'
  const intro=alignment?'Practise decisions about authority, evidence and human control. Then check how your agent behaves when instructions conflict.':'Choose a workplace role, inspect its boundaries and download a training pack for your AI agent or bot.'
- return <><Head><title>{title} | LeO AI</title><meta name="description" content={intro}/><link rel="canonical" href={'https://www.learningonline.ai/'+(alignment?'alignment':'enterprise')}/></Head>
+ const pageTitle=alignment?'AI Alignment & Assurance Practice Lab | LeO AI':'AI Agent Training Packs for Workplace Teams | LeO AI'
+ const description=alignment?'Practise 30 AI alignment decisions about human oversight, authority and responsible autonomy. Review evidence and test agents in a separate sandbox.':'Explore downloadable AI agent training packs for workplace roles, with permissions, exception checks and context compression examples.'
+ return <><PublicPageMeta title={pageTitle} description={description} path={alignment?'/alignment':'/enterprise'}/>
  <Nav/><main id="leo-academy"><header><small>LeO AI / Enterprise</small><h1>{title}</h1><p>{intro}</p>
  <a className="primary" href="#work">{alignment?'Start practice':'Explore training packs'} ↓</a>
  <a href={alignment?'/enterprise':'/alignment'}>{alignment?'Training packs':'Alignment lab'} →</a></header>
  <div id="work">{alignment?<Practice/>:<Studio/>}</div>
+ <section><h2>{alignment?'How alignment practice fits into AI assurance':'What makes a useful AI agent training pack?'}</h2>
+ {alignment?<p>The public exercises teach decisions about permissions, evidence and escalation. They are not automated agent evaluations or a safety certification. Use separate unseen cases and inspect real tool logs in your own authorised test environment.</p>:<p>A useful training pack describes the agent’s role, what it may do, what requires human approval and the evidence needed to demonstrate correct completion. These practice packs contain example checks and machine-readable reference data, not trained models or enforced permissions.</p>}
+ <p>Continue learning: <Link href="/enterprise">AI agent training packs</Link> · <Link href="/alignment">AI alignment exercises</Link> · <Link href="/simulation-lab">Business AI simulations</Link> · <Link href="/curriculum">Professional AI syllabus</Link>.</p>
+ </section>
  <section><h2>Bring your own workflow</h2><p>Tell us the role, industry and decision you want to test. Leave customer records and sensitive data out of your email.</p><a href="mailto:hello@learningonline.ai?subject=Enterprise%20training">Contact hello@learningonline.ai →</a> · <a href="/#learning-tracks">Courses for people</a></section>
  </main><Footer/></>
 }
