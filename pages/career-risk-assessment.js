@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useState, useRef } from 'react'
 import { Nav } from '../components/ui'
 import Footer from '../components/Footer'
+import { trackFunnelStep } from '../lib/gtm'
 
 const questions = [
   ['How often do you repeat the same steps?', 'Repeatable steps', 'Map one recurring process. Mark the exceptions that need a person.'],
@@ -30,6 +31,7 @@ export default function CareerRisk() {
   const heading = useRef(null)
   const count = Object.keys(answers).length
   function changeView(value) {
+    if (value) trackFunnelStep('assessment_completed', 'career_risk')
     setResult(value)
     requestAnimationFrame(() => {
       heading.current.focus()
@@ -58,7 +60,7 @@ export default function CareerRisk() {
             <p aria-hidden="true" className="font-semibold mb-4">{i+1}. {question}</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {choices.map((choice,j)=><label key={choice} className={'cursor-pointer rounded-xl border p-3 text-sm flex items-center gap-2 '+(answers[i]===j?'bg-indigo-50 border-indigo-600 text-indigo-900':'border-slate-300')}>
-                <input type="radio" name={'question'+i} value={j} required checked={answers[i]===j} onChange={()=>setAnswers(prev=>({...prev,[i]:j}))}/>{choice}
+                <input type="radio" name={'question'+i} value={j} required checked={answers[i]===j} onChange={()=>{trackFunnelStep('assessment_started', 'career_risk');setAnswers(prev=>({...prev,[i]:j}))}}/>{choice}
               </label>)}
             </div>
           </fieldset>)}
