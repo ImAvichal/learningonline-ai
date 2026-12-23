@@ -1,5 +1,6 @@
 // pages/dashboard/course.js — Course player with Q&A scoring
 import { useState, useRef, useEffect } from 'react'
+import { trackFunnelStep } from '../../lib/gtm'
 import { useAuth, useProgress } from '../../lib/auth'
 import MultimodalDiagram from '../../components/MultimodalDiagram'
 import NoEnrolmentMessage from '../../components/NoEnrolmentMessage'
@@ -259,6 +260,11 @@ export default function CoursePage({ onTab } = {}) {
   const [quizScores,     setQuizScores]     = useState({})
   const mainRef = useRef(null)
   const seededForAccount = useRef(null)
+
+  useEffect(() => {
+    if (!loading && user && activeLessonId && accessible.some(l => l.id === activeLessonId))
+      trackFunnelStep('learning_started', user.tier)
+  }, [loading, user?.id, user?.tier, activeLessonId])
 
   // Authentication resolves after the first render. Initialise resume only
   // once the account and its stored progress are available, without resetting
