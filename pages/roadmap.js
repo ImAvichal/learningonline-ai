@@ -1,4 +1,4 @@
-import Head from 'next/head'
+import PublicPageMeta from '../components/PublicPageMeta'
 import { Nav, Reveal, SectionLabel, Card } from '../components/ui'
 import Footer from '../components/Footer'
 import { useAuth } from '../lib/auth'
@@ -91,10 +91,7 @@ export default function Roadmap() {
 
   return (
     <>
-      <Head>
-        <title>AI Evolution Roadmap — LeO AI</title>
-        <meta name="description" content="See where learningonline.ai is heading — from AI awareness to industry intelligence, AI agents, and agentic organisations." />
-      </Head>
+      <PublicPageMeta title="AI Evolution Roadmap | LeO AI" description="Explore LeO AI’s planned direction from AI literacy to industry-specific learning, AI agents and responsible human-AI orchestration." path="/roadmap" />
 
       <Nav user={user} />
 
