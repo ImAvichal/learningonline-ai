@@ -5,18 +5,23 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { assertSandboxEnv } from '../../scripts/e2e-sandbox-env.mjs'
 
 export const test = base.extend({
+  page: async ({page},use) => {
+    await page.route(url => /(^|\.)(googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net|cookiebot\.com)$/.test(url.hostname), route=>route.abort())
+    await use(page)
+  },
   sandbox: async ({}, use) => {
     assertSandboxEnv()
     const options = { auth: { persistSession: false, autoRefreshToken: false } }
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, options)
     const accounts = []
+    const pendingSignups = []
+    const freshIdentity = () => ({email:'leo-e2e-'+randomUUID()+'@example.invalid',password:'Test-'+randomBytes(18).toString('hex')+'!1'})
     const fail = (error, label) => { if (error) throw new Error(label + ': ' + error.message) }
     try {
       await use({
         admin,
         async account({ tier = 'parents', trial = false, paid = false } = {}) {
-          const email = 'leo-e2e-' + randomUUID() + '@example.invalid'
-          const password = 'Test-' + randomBytes(18).toString('hex') + '!1'
+          const {email,password} = freshIdentity()
           // Admin creation confirms this disposable test identity without a signup email.
           const { data, error } = await admin.auth.admin.createUser({
             email, password, email_confirm: true, user_metadata: { full_name: 'Sandbox Learner' },
@@ -39,15 +44,29 @@ export const test = base.extend({
           }
           return { id, email, password, expiresAt }
         },
-        async token(account) {
+        signupIdentity() {
+          const identity = freshIdentity()
+          pendingSignups.push(identity.email)
+          return identity
+        },
+        async client(account) {
           const auth = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, options)
           const { data, error } = await auth.auth.signInWithPassword({ email: account.email, password: account.password })
           fail(error, 'Get isolated test session')
           if (!data.session?.access_token) throw new Error('Missing test session')
-          return data.session.access_token
+          return {auth, token:data.session.access_token}
+        },
+        async token(account) {
+          return (await this.client(account)).token
         },
       })
     } finally {
+      // The database is a freshly created local stack; find only the exact disposable addresses generated here.
+      if (pendingSignups.length) {
+        const {data,error}=await admin.auth.admin.listUsers({page:1,perPage:1000})
+        fail(error,'Find isolated signup fixture')
+        for(const u of data.users) if(pendingSignups.includes(u.email) && !accounts.includes(u.id)) accounts.push(u.id)
+      }
       // Only IDs specifically created by this fixture are ever removed.
       for (const id of accounts) {
         for (const table of ['course_progress', 'assessment_scores', 'purchases']) {
@@ -72,3 +91,4 @@ export async function login(page, account) {
 }
 
 export { expect }
+

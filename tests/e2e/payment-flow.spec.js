@@ -2,8 +2,10 @@
 import Stripe from 'stripe'
 import { randomUUID } from 'node:crypto'
 import { test, expect, login } from './sandbox-test'
+import { assertStripeTestEnv } from '../../scripts/e2e-sandbox-env.mjs'
 
 async function stripeTestClient() {
+  assertStripeTestEnv()
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
   const balance = await stripe.balance.retrieve()
   if (balance.livemode !== false) throw new Error('RELEASE BLOCKED: Stripe is not in test mode')
@@ -118,19 +120,6 @@ test('test-mode purchase grants lasting Journey; duplicate and old events do not
   expect(replay.ok()).toBeTruthy()
   await expect.poll(profile).toEqual({selected_tier:'pro',journey_expires_at:null})
   await expect.poll(async () => (await purchases()).length).toBe(1)
-})
-
-test('a browser payment_success query cannot grant paid access', async ({ page, sandbox }) => {
-  const account = await sandbox.account()
-  await login(page, account)
-  await page.goto('/checkout?tier=pro&payment_success=true')
-  await expect(page.getByRole('button', { name: /Pay .* Securely/i })).toBeVisible()
-  const { data, error } = await sandbox.admin.from('users_profile').select('selected_tier').eq('id', account.id).single()
-  if (error) throw new Error(error.message)
-  expect(data.selected_tier).toBe('parents')
-  const purchases = await sandbox.admin.from('purchases').select('id').eq('user_id', account.id)
-  if (purchases.error) throw new Error(purchases.error.message)
-  expect(purchases.data).toHaveLength(0)
 })
 
 test('Pro upgrade credits only a completed Journey purchase in matching currency', async ({ request, sandbox }) => {

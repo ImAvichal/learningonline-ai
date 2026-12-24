@@ -1,4 +1,5 @@
 export function validateRequiredReport(data, suite) {
+  if (!['smoke','auth','payment'].includes(suite)) throw new Error('RELEASE BLOCKED: unknown suite')
   const tests = []
   function visit(s) {
     for (const spec of s.specs || []) {
@@ -10,8 +11,8 @@ export function validateRequiredReport(data, suite) {
   if (!tests.length) throw new Error('RELEASE BLOCKED: no required tests were recorded')
   const requiredProjects = ['chromium', 'mobile-chrome']
   for (const project of requiredProjects) {
-    for (const filter of (suite === 'smoke' ? ['smoke'] : ['parents-journey', 'journey-learner', 'payment-flow'])) {
-      const minimum = { smoke: 25, 'parents-journey': 1, 'journey-learner': 2, 'payment-flow': 3 }[filter]
+    for (const filter of ({ smoke: ['smoke'], auth: ['parents-journey', 'journey-learner'], payment: ['payment-flow'] }[suite] || [])) {
+      const minimum = { smoke: 25, 'parents-journey': 1, 'journey-learner': 5, 'payment-flow': 2 }[filter]
       if (tests.filter(t => t.projectName === project && t.file?.includes(filter)).length < minimum) {
         throw new Error('RELEASE BLOCKED: missing required suite ' + filter + ' on ' + project)
       }

@@ -1,17 +1,18 @@
 // Execute the named release test suites, then inspect Playwright's JSON report.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
-import { assertSandboxEnv } from './e2e-sandbox-env.mjs'
+import { assertSandboxEnv, assertStripeTestEnv } from './e2e-sandbox-env.mjs'
 import { validateRequiredReport } from './e2e-report.mjs'
 
 const suite = process.argv[2]
-if (!['smoke', 'sandbox'].includes(suite)) throw new Error('Usage: node scripts/run-required-e2e.mjs smoke|sandbox')
-if (suite === 'sandbox') assertSandboxEnv()
+if (!['smoke', 'auth', 'payment'].includes(suite)) throw new Error('Usage: node scripts/run-required-e2e.mjs smoke|auth|payment')
+if (suite !== 'smoke') assertSandboxEnv()
+if (suite === 'payment') assertStripeTestEnv()
 
 const report = 'playwright-report/required-' + suite + '.json'
 mkdirSync('playwright-report', { recursive: true })
 rmSync(report, { force: true })
-const filters = suite === 'smoke' ? ['smoke'] : ['parents-journey', 'journey-learner', 'payment-flow']
+const filters = { smoke: ['smoke'], auth: ['parents-journey', 'journey-learner'], payment: ['payment-flow'] }[suite]
 const result = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx',
   ['playwright', 'test', ...filters, '--reporter=github,json'], {
     stdio: 'inherit',
