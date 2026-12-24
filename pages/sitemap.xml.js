@@ -27,6 +27,7 @@ const PAGES = [
   ['/about',           'monthly', '0.7'],
   ['/career-readiness','monthly', '0.8'],
   ['/career-risk-assessment','monthly','0.9'],
+  ['/ai-career-readiness-checklist','monthly','0.8'],
   ['/business-intelligence','monthly','0.7'],
   ['/choose-ai',       'weekly',  '0.9'],
   ['/mindset',         'monthly', '0.7'],
