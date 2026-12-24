@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
+import { trackFunnelStep } from "../lib/gtm";
 import Practice from "../components/Practice";
 import s from "../components/Practice.module.css";
 const questions = [
@@ -82,6 +83,8 @@ export default function Readiness() {
     first = questions[order[0]],
     job = cases[role];
   function go(n) {
+    if (i === -1 && n === 0) trackFunnelStep('assessment_started', 'ai_readiness');
+    if (n === questions.length && answers.length === questions.length) trackFunnelStep('assessment_completed', 'ai_readiness');
     step(n);
     requestAnimationFrame(() => {
       ref.current?.focus({ preventScroll: true });

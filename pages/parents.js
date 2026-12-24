@@ -11,6 +11,7 @@ import Link from 'next/link'
 import { Nav, Card, SectionLabel, Reveal, Button, Spinner, LessonFeedback } from '../components/ui'
 import Icon from '../components/Icon'
 import { useAuth } from '../lib/auth'
+import { trackFunnelStep } from '../lib/gtm'
 import { PARENT_REFRESH_BY_ID } from '../data/parent-lesson-refresh'
 import { LessonFamilyActivity } from '../components/FamilyActivities'
 
@@ -711,6 +712,10 @@ export default function ParentsModule() {
     if (loading) return
     if (!user) router.push('/login?redirect=/parents')
   }, [user, loading])
+
+  useEffect(() => {
+    if (!loading && user) trackFunnelStep('learning_started', 'parents')
+  }, [loading, user?.id])
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
