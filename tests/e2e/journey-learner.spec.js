@@ -64,3 +64,59 @@ test('mobile learner navigation: dashboard, homepage, account, module drawer and
   await page.goto('/dashboard')
   await expect(page).toHaveURL(/\/login/, {timeout:15000})
 })
+
+test('a browser payment_success query cannot grant paid access', async ({ page, sandbox }) => {
+  const account = await sandbox.account()
+  await login(page, account)
+  await page.goto('/checkout?tier=pro&payment_success=true')
+  await expect(page.getByRole('button', { name: /Pay .* Securely/i })).toBeVisible()
+  const { data, error } = await sandbox.admin.from('users_profile').select('selected_tier').eq('id', account.id).single()
+  if (error) throw new Error(error.message)
+  expect(data.selected_tier).toBe('parents')
+  const purchases = await sandbox.admin.from('purchases').select('id').eq('user_id', account.id)
+  if (purchases.error) throw new Error(purchases.error.message)
+  expect(purchases.data).toHaveLength(0)
+})
+
+
+test('new account persists real complimentary Journey without a paid purchase',async({page,sandbox})=>{
+  test.setTimeout(90000)
+  const account=sandbox.signupIdentity()
+  await page.goto('/signup?redirect=/dashboard')
+  await page.getByPlaceholder('Your name').fill('Sandbox Signup')
+  await page.getByPlaceholder('you@company.com').fill(account.email)
+  await page.getByPlaceholder('Min 8 characters').fill(account.password)
+  await page.locator('input[type="password"]').last().fill(account.password)
+  await page.locator('form button[type="submit"]').click()
+  await expect(page).toHaveURL(/\/dashboard/,{timeout:30000})
+  let saved
+  await expect.poll(async()=>{
+    const {data,error}=await sandbox.admin.from('users_profile').select('id,selected_tier,journey_expires_at').eq('email',account.email).maybeSingle()
+    if(error)throw Error(error.message)
+    saved=data
+    return data?.selected_tier
+  },{timeout:20000}).toBe('journey')
+  expect(new Date(saved.journey_expires_at).getTime()).toBeGreaterThan(Date.now()+86400000)
+  const {data,error}=await sandbox.admin.from('purchases').select('id').eq('user_id',saved.id)
+  if(error)throw Error(error.message)
+  expect(data).toHaveLength(0)
+})
+
+test('local production-equivalent grants reject direct paid tier writes and purchase insertion',async({sandbox})=>{
+  const account=await sandbox.account()
+  const {auth}=await sandbox.client(account)
+  const allowed=await auth.from('users_profile').update({full_name:'Sandbox Renamed'}).eq('id',account.id).select('full_name').single()
+  expect(allowed.error).toBeNull()
+  expect(allowed.data.full_name).toBe('Sandbox Renamed')
+  const forged=await auth.from('users_profile').update({selected_tier:'pro',is_admin:true,journey_expires_at:null}).eq('id',account.id)
+  expect(forged.error).not.toBeNull()
+  const purchase=await auth.from('purchases').insert({user_id:account.id,tier:'pro',payment_status:'completed',amount:0})
+  expect(purchase.error).not.toBeNull()
+  const {data,error}=await sandbox.admin.from('users_profile').select('selected_tier,is_admin').eq('id',account.id).single()
+  if(error)throw Error(error.message)
+  expect(data).toEqual({selected_tier:'parents',is_admin:false})
+  const other=await sandbox.account({tier:'journey',paid:true})
+  const foreign=await auth.from('users_profile').select('id').eq('id',other.id)
+  expect(foreign.error).toBeNull()
+  expect(foreign.data).toHaveLength(0)
+})

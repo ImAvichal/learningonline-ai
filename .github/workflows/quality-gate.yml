@@ -38,40 +38,74 @@ jobs:
             playwright-report/
             test-results/
 
-  sandbox:
-    name: Required authenticated and payment verification
+
+  auth:
+    name: Required local authenticated verification
     runs-on: ubuntu-24.04
     needs: validate
-    # Environment-level secrets must belong to a separate approved sandbox.
-    # Missing credentials fail the gate, rather than silently skipping it.
-    environment: release-sandbox
+    timeout-minutes: 20
     env:
-      E2E_SANDBOX_APPROVED: ${{ vars.E2E_SANDBOX_APPROVED }}
-      E2E_SANDBOX_PROJECT_REF: ${{ vars.E2E_SANDBOX_PROJECT_REF }}
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SANDBOX_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SANDBOX_SUPABASE_ANON_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SANDBOX_SUPABASE_SERVICE_ROLE_KEY }}
-      STRIPE_SECRET_KEY: ${{ secrets.E2E_SANDBOX_STRIPE_SECRET_KEY }}
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY }}
-      STRIPE_WEBHOOK_SECRET: ${{ secrets.E2E_SANDBOX_WEBHOOK_SECRET }}
       NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_ci_placeholder
       RESEND_API_KEY: ''
-      # Avoid capturing authenticated sessions or payment page contents.
       PW_SANDBOX: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-      - name: Fail closed if isolated test services are not configured
-        run: node --input-type=module -e "import { assertSandboxEnv } from './scripts/e2e-sandbox-env.mjs'; assertSandboxEnv()"
+        with: { node-version: '20', cache: 'npm' }
+      - uses: ./.github/actions/local-supabase
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Verify real sandbox login, progress, payment and entitlements
-        run: node scripts/run-required-e2e.mjs sandbox
+      - name: Verify real local signup, login, progress and RLS
+        run: node scripts/run-required-e2e.mjs auth
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sandbox-e2e-evidence
-          path: playwright-report/required-sandbox.json
+          name: local-auth-evidence
+          path: playwright-report/required-auth.json
+          retention-days: 3
+      - name: Stop only the ephemeral local test stack
+        if: always()
+        run: |
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD
+          if command -v supabase >/dev/null; then supabase --workdir tests/local-supabase stop --no-backup; fi
+
+  payment:
+    name: Required Stripe test-mode payment verification
+    runs-on: ubuntu-24.04
+    needs: validate
+    timeout-minutes: 20
+    # Only Stripe test-mode keys are required; no hosted Supabase credentials.
+    environment: release-sandbox
+    env:
+      STRIPE_SECRET_KEY: ${{ secrets.E2E_SANDBOX_STRIPE_SECRET_KEY }}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      RESEND_API_KEY: ''
+      PW_SANDBOX: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: 'npm' }
+      - name: Fail closed without Stripe test-mode keys
+        run: |
+          key="whsec_local_$(node -e "process.stdout.write(require('node:crypto').randomBytes(24).toString('hex'))")"
+          echo "::add-mask::$key"
+          STRIPE_WEBHOOK_SECRET="$key" node --input-type=module -e "import { assertStripeTestEnv } from './scripts/e2e-sandbox-env.mjs'; assertStripeTestEnv()"
+          echo "STRIPE_WEBHOOK_SECRET=$key" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/local-supabase
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual Stripe test checkout against local auth and DB
+        run: node scripts/run-required-e2e.mjs payment
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stripe-test-evidence
+          path: playwright-report/required-payment.json
+          retention-days: 3
+      - name: Stop only the ephemeral local test stack
+        if: always()
+        run: |
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD
+          if command -v supabase >/dev/null; then supabase --workdir tests/local-supabase stop --no-backup; fi

@@ -1,39 +1,25 @@
-# Release validation safety and setup
+# Local no-hosting-cost release database (stacked alternative to PR #41)
 
-## Status
+The separate hosted database prerequisite is removed by starting a disposable **local Supabase stack** on the standard public-repo GitHub Ubuntu runner. Supabase CLI is pinned to `2.79.0` and its distribution SHA-256 is verified; the local config pins PostgreSQL major version 17, matching production. No Supabase access token, hosted DB password, project linking, `db pull`, `db push`, or paid hosted resources are required or used. Use only fresh runner-local keys returned by the CLI, never production secrets.
 
-Production E2E is only the public browser smoke check. It exercises public pages and the isolated browser-intercepted parent fixture; it must never create accounts, use real learner data, enter payment cards, or send email.
+## Faithfulness and scope
 
-The mandatory **Quality Gate / Required authenticated and payment verification** job builds and starts the exact PR code on localhost, uses a separate disposable Supabase project and Stripe test credentials, and fails before network access if any prerequisites are absent. Do not mark this as passing based on source checks or the public smoke suite. Configure both the public validate and sandbox jobs as required branch checks in repository rules before releasing; this PR does not change GitHub repository/environment settings.
+The checked-in migration under `tests/local-supabase/supabase/migrations` is **schema only**. Reconstructed from `supabase-schema-v6.sql`, the repository's trial/feedback SQL and read-only PostgreSQL catalog evidence dated 24 December 2026 (types/defaults, constraints, indexes, row security policies and role/column grants). It recreates `users_profile`, `purchases`, `course_progress`, `assessment_scores`, `downloads`, `feedback`, `lesson_feedback` and `product_events`; no table rows, hosted JWTs, user identities, billing records or unrelated private operational tables were copied. Catalog evidence showed no user-defined triggers in public/auth during this inspection. The old repo SQL is not a faithful full deployment schema: production uses extra purchase columns and restricted profile column updates; the local migration preserves observed behavior rather than loosening policies to get a green check.
 
-## Create a sandbox first (owner-authorised setup)
+This is a scoped auth/payment release fixture, not a comprehensive production database replica. It does not recreate unrelated intelligence/admin/campaign routines, external auth provider configuration, production email delivery, or external Stripe webhook network transport. Schema drift after this date requires a new metadata-only comparison. Do not deploy the local migration to production. Known production profile INSERT policy accepts only free/null combinations, while the prior client tried to directly insert a complimentary paid-tier trial: the actual new-signup test must visibly fail until a server-authorised enrolment flow preserves RLS.
 
-* Create a separate LeO-only Supabase test project, with matching schema, RLS, triggers, and policies, using synthetic records only. Do not use a clone containing customer data or the production project. Matching schema migration must be checked before a release. Disable all real email delivery and auth hooks; no external customer integrations.
-* Create a dedicated Stripe test-mode/sandbox configuration: test publishable and secret keys, test tax settings suitable for checkout; disable customer emails. Use a local webhook signing secret for synthetic signed-event tests (no production endpoint or secret).
-* Create a GitHub Actions environment named `release-sandbox`; restrict access to trusted maintainers/reviewers and do not expose secrets to fork workflows. Set the following **environment** variables and secrets (never paste values into source, chat, or logs).
+## Required checks
 
-| Type | Name | Meaning |
-| --- | --- | --- |
-| Variable | E2E_SANDBOX_APPROVED | yes, only after isolation and email suppression verified |
-| Variable | E2E_SANDBOX_PROJECT_REF | Exact separate Supabase project reference |
-| Secret | E2E_SANDBOX_SUPABASE_URL | HTTPS URL matching that ref |
-| Secret | E2E_SANDBOX_SUPABASE_ANON_KEY | Sandbox public API key |
-| Secret | E2E_SANDBOX_SUPABASE_SERVICE_ROLE_KEY | Sandbox-only admin key |
-| Secret | E2E_SANDBOX_STRIPE_SECRET_KEY | sk_test_ key only |
-| Secret | E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY | pk_test_ key only |
-| Secret | E2E_SANDBOX_WEBHOOK_SECRET | Local test webhook signing secret, whsec_ |
+* **Public validation**: existing 50 baseline smoke tests, no missing/skipped/retried required cases.
+* **Local authentication**: genuine Supabase Auth on loopback using local synthetic fixtures, browser sign-in, actual parent progress writes, paid Journey learning/navigation, real signup trial persistence, rejection of fake payment success query, and database-level RLS checks for paid/admin mutations. No Stripe credentials required. Local Mailpit is a sink only, no external SMTP or provider API key.
+* **Stripe test-mode payment**: separate required job. Same local database; verifies real Stripe-hosted test checkout, same-currency credit, duplicate signed local webhook, and old-session replay. Fails before even starting the DB if test keys are missing; cannot count local auth as payment proof. No real charge.
 
-The sandbox tests provision random confirmed `@example.invalid` test identities through the admin API (no signup emails), seed only their rows, sign in via the real UI, then remove only those fixture IDs. During payment, the test verifies the retrieved Stripe session is test-mode, belongs to the fixture and redirects back to localhost **before** the test card is entered. Stripe still retains test-mode history. Do not reuse a live key, real user account, production URL, or production service role. No email provider credentials are passed to the local app.
+Enable the protected GitHub environment `release-sandbox` and configure ONLY its two Stripe test secrets (`E2E_SANDBOX_STRIPE_SECRET_KEY` starts `sk_test_`, `E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY` starts `pk_test_`). Confirm test tax configuration supports the app's Checkout settings and that test email delivery is disabled. The job generates a disposable local signing secret for its webhook signature tests; it never accepts a production signing secret. Set public validate, local auth, and Stripe test-mode jobs as required branch checks; do not bypass failures. Workflow environment configuration, deployment protections, and Stripe test keys need authorised maintainer setup. No new monthly database hosting is necessary.
 
-## Validate
+## Running and cleanup
 
-```sh
-node --test scripts/e2e-safety.test.mjs
-node scripts/run-required-e2e.mjs smoke
-# With only the approved isolated sandbox environment mapped as in quality-gate.yml:
-node scripts/run-required-e2e.mjs sandbox
-```
+CI uses a pinned binary and dedicated local fixture workdir. All synthetic accounts and payment records are disposable. It calls `supabase --workdir tests/local-supabase stop --no-backup` at the end of each runner. Public standard GitHub runners are generally free for a public repository; keep artifacts small/short-lived. No hosted services are provisioned by this workflow.
 
-Both required checks must pass, not skip, on both desktop and mobile projects. The wrapper also rejects flaky/retried or expected-failure results. Sandbox coverage: parent completion persistence, paid Journey learning and logout, test-mode payment and lasting access, duplicate webhook, old paid-session replay (must preserve Pro), complimentary-trial conversion, fake browser success query, same-currency-only upgrade credit. Hosted Stripe test checkout and local signed webhook are not real external webhook delivery. Actual signup confirmation delivery, refund operations, and independently hosted staging webhook transport are not verified by this gate.
+For authorised local reproduction on a dedicated throwaway machine, install the same pinned CLI, start `supabase --workdir tests/local-supabase start`, set the loopback URL and generated local keys from `supabase status` in your process environment, plus `E2E_LOCAL_STACK=yes`, `PW_SANDBOX=1`, `NEXT_PUBLIC_APP_URL=http://localhost:3000`, and placeholder publishable test key for auth-only checks. Leave `TEST_BASE_URL`, hosted Supabase variables, and email provider credentials unset. Then run `node scripts/run-required-e2e.mjs auth`. Stop the disposable stack with the same fixture workdir. Never run these commands against an existing linked project. Actual Stripe test mode remains mandatory before a release.
 
-No production database or payment operations should be attempted using this harness. If sandbox services are unavailable, mark release NOT VERIFIED and fix prerequisites instead of weakening the gate. Repository rules/environment configuration and actual sandbox setup remain maintainer actions.
+Official references: [local Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), [GitHub standard runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [Stripe test keys](https://docs.stripe.com/keys).
