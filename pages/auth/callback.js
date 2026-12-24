@@ -1,23 +1,28 @@
 // pages/auth/callback.js
 // Handles Supabase OAuth redirect (Google etc.)
 // Supabase redirects here after Google consent with ?code=...
-// We exchange the code for a session, upsert the profile,
+// We exchange the code for a session, confirm the durable profile,
 // check entitlement, then redirect appropriately.
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
-import { supabase } from '../../lib/auth'
+import { supabase, useAuth } from '../../lib/auth'
+import { ensureLearnerProfile } from '../../lib/profile-provision-client.mjs'
+import { highestCompletedTier, COMPLETE_STATUSES, PRO_TIERS, JOURNEY_TIERS } from '../../lib/entitlement-tiers.mjs'
 import { Spinner, Logo } from '../../components/ui'
 
 export default function AuthCallback() {
   const router = useRouter()
   const [status, setStatus] = useState('Completing sign-in...')
+  const [setupFailed, setSetupFailed] = useState(false)
+  const { refreshUser } = useAuth()
 
   useEffect(() => {
     handleCallback()
   }, [])
 
   const handleCallback = async () => {
+    setSetupFailed(false)
     try {
       // Exchange the code in the URL for a session
       // Supabase JS v2 does this automatically via detectSessionInUrl
@@ -51,50 +56,31 @@ export default function AuthCallback() {
       const authUser = activeSession.user
       setStatus('Setting up your account...')
 
-      // ── Upsert users_profile ─────────────────────────────────────────────
-      const fullName = authUser.user_metadata?.full_name
-        || authUser.user_metadata?.name
-        || authUser.email?.split('@')[0]
-        || 'User'
-
-      // Check if profile exists
-      const { data: existingArr } = await supabase
-        .from('users_profile')
-        .select('id, selected_tier, user_type')
-        .eq('id', authUser.id)
-        .limit(1)
-      const existing = existingArr?.[0] || null
-
-      if (!existing) {
-        // Create new profile — no tier granted
-        // Use upsert with ignoreDuplicates so existing rows don't trigger 409
-        const { error: insertErr } = await supabase.from('users_profile').upsert({
-          id:            authUser.id,
-          email:         authUser.email,
-          full_name:     fullName,
-          user_type:     'journey',
-          selected_tier: 'journey',
-          journey_expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        }, { onConflict: 'id', ignoreDuplicates: true })
-        if (insertErr) console.warn('Profile creation skipped (already exists):', insertErr.message)
+      // Use exactly the same trusted, insert-once route as email signup.
+      // Existing and conflicting account profiles are never overwritten.
+      let profile
+      try {
+        const existing = await supabase.from('users_profile').select('*')
+          .eq('id', authUser.id).maybeSingle()
+        profile = !existing.error && existing.data?.id === authUser.id
+          ? existing.data : await ensureLearnerProfile(activeSession, authUser.id)
+        await refreshUser()
+      } catch (setupError) {
+        setStatus(setupError.message)
+        setSetupFailed(true)
+        return
       }
 
-      // ── Entitlement check ────────────────────────────────────────────────
       setStatus('Checking your access...')
-
-      const profile = existing || { selected_tier: 'journey' }
-
-      // Check for valid purchase
-      const { data: purchaseArr } = await supabase
-        .from('purchases')
-        .select('tier, payment_status')
-        .eq('user_id', authUser.id)
-        .in('payment_status', ['paid', 'complete', 'completed'])
-        .order('created_at', { ascending: false })
-        .limit(1)
-      const purchase = purchaseArr?.[0] || null
-
-      const activeTier = purchase?.tier || profile?.selected_tier || null
+      const [pro, journey] = await Promise.all([PRO_TIERS, JOURNEY_TIERS].map(tiers =>
+        supabase.from('purchases').select('tier,payment_status').eq('user_id', authUser.id)
+          .in('tier', tiers).in('payment_status', COMPLETE_STATUSES).limit(1)
+      ))
+      const purchased = [
+        ...(!pro.error ? pro.data || [] : []),
+        ...(!journey.error ? journey.data || [] : []),
+      ]
+      const activeTier = highestCompletedTier(profile.selected_tier, purchased)
 
       // ── Redirect based on entitlement and intended destination ──────────
       // PRIMARY: Read 'next' from URL (passed through OAuth flow, survives browser security wipes)
@@ -111,16 +97,10 @@ export default function AuthCallback() {
 
       if (typeof intendedRedirect !== 'string' || !/^\/(?![\/\\])/.test(intendedRedirect) || intendedRedirect.includes('\\')) intendedRedirect = null
       if (activeTier) {
-        // User is already paid — go to dashboard (skip checkout even if intended)
-        if (!existing?.selected_tier) {
-          await supabase
-            .from('users_profile')
-            .update({ selected_tier: activeTier, user_type: activeTier })
-            .eq('id', authUser.id)
-        }
+        // Trial, free or paid access is confirmed from persisted data.
+        // The intended destination is preserved; checkout performs its own
+        // ownership check. No client entitlement write is needed.
         setStatus('Access confirmed. Loading dashboard...')
-        // If intendedRedirect was a checkout URL, skip it (they're already paid).
-        // If it was /parents or /dashboard, honour it.
         router.push(intendedRedirect || '/dashboard')
       } else {
         // User is not paid — honour intended destination (checkout or parents)
@@ -143,8 +123,12 @@ export default function AuthCallback() {
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center max-w-sm mx-auto px-6">
         <div className="mb-8"><Logo /></div>
-        <div className="flex justify-center mb-5"><Spinner size="lg" /></div>
-        <p className="text-muted text-sm">{status}</p>
+        {!setupFailed && <div className="flex justify-center mb-5"><Spinner size="lg" /></div>}
+        <p className="text-muted text-sm" role="status">{status}</p>
+        {setupFailed && <div className="mt-4 flex flex-col gap-3">
+          <button onClick={handleCallback} className="rounded-lg px-4 py-2 bg-blue-bright text-white">Retry account setup</button>
+          <a href="/contact" className="text-blue-bright underline">Contact support</a>
+        </div>}
       </div>
     </div>
   )
