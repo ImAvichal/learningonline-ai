@@ -13,9 +13,8 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { sendPurchaseConfirmation, sendPaymentFailedEmail } from '../../lib/emails'
 
-// Legacy tier names → new consolidated tier names
-const TIER_MIGRATION = { individual: 'journey', smb: 'journey', enterprise: 'pro' }
-const normaliseTier = (t) => TIER_MIGRATION[t] || t
+import { describeCheckout, fulfilCheckout, reconcileCancelledLegacySubscription, reconcileActiveLegacySubscription } from '../../lib/checkout-entitlements.mjs'
+import { COMPLETE_STATUSES } from '../../lib/entitlement-tiers.mjs'
 
 export const config = { api: { bodyParser: false } }
 
@@ -32,7 +31,8 @@ export default async function handler(req, res) {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+    { auth: { persistSession: false } }
   )
 
   const rawBody = await getRawBody(req)
@@ -53,6 +53,7 @@ export default async function handler(req, res) {
   try {
     switch (event.type) {
       case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded':
         await handleCheckoutCompleted(event.data.object, supabase)
         break
 
@@ -74,7 +75,7 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error(`[webhook] Error handling ${event.type}:`, err)
     // Return 500 so Stripe retries — but only for genuine errors
-    return res.status(500).json({ error: 'Handler failed', detail: err.message })
+    return res.status(500).json({ error: 'Handler failed' })
   }
 
   return res.status(200).json({ received: true })
@@ -82,122 +83,33 @@ export default async function handler(req, res) {
 
 // ─── checkout.session.completed ──────────────────────────────────────────────
 async function handleCheckoutCompleted(session, supabase) {
-  const userId = session.metadata?.userId || session.client_reference_id
-  const tierId = normaliseTier(session.metadata?.tierId)
-  const interval = session.metadata?.interval || 'monthly'
-  const region = session.metadata?.region || 'AU'
-
-  if (!userId || !tierId) {
-    console.error('[webhook] Missing metadata in session:', session.id)
+  // Some payment methods can complete Checkout before funds settle.
+  // Leave the order unfulfilled until Stripe confirms the payment.
+  if (session.payment_status === 'unpaid') {
+    console.log('[webhook] Checkout payment still pending; waiting for confirmation.')
     return
   }
-
-  // Idempotency check: don't create duplicate purchase records
-  const { data: existing } = await supabase
-    .from('purchases')
-    .select('id')
-    .eq('stripe_session_id', session.id)
-    .maybeSingle()
-
-  if (existing) {
-    console.log(`[webhook] Session ${session.id} already processed`)
+  const order = describeCheckout(session)
+  const { userId, tierId, interval, region } = order
+  const { didCreateNew } = await fulfilCheckout(supabase, order)
+  if (!didCreateNew) {
+    console.log('[webhook] Checkout already recorded; entitlement reconciled.')
     return
   }
+  console.log('[webhook] Checkout recorded and entitlement reconciled.')
 
-  // Try full insert first (with all subscription fields)
-  const { error: fullError } = await supabase.from('purchases').insert({
-    user_id: userId,
-    tier: tierId,
-    amount: session.amount_total,
-    currency: session.currency,
-    stripe_session_id: session.id,
-    stripe_customer_id: session.customer,
-    stripe_subscription_id: session.subscription || null,
-    billing_interval: interval,
-    region: region,
-    payment_status: 'completed',
-  })
-
-  if (fullError) {
-    console.warn('[webhook] Full insert failed, trying minimal:', fullError.message)
-    // Fallback: minimal insert (works even if newer columns don't exist yet)
-    await supabase.from('purchases').insert({
-      user_id: userId,
-      tier: tierId,
-      amount: session.amount_total,
-      stripe_session_id: session.id,
-      stripe_customer_id: session.customer,
-      payment_status: 'completed',
-    })
-  }
-
-  // Update users_profile so app immediately reflects entitlement
-  await supabase.from('users_profile').upsert({
-    id: userId,
-    selected_tier: tierId,
-    user_type: tierId,
-    stripe_customer_id: session.customer,
-    journey_expires_at: null,
-    journey_reminder_sent_at: null,
-  }, { onConflict: 'id' })
-
-  console.log(`[webhook] ✓ ${tierId} access granted to ${userId}`)
-
-  // ── Upgrade handling: if this purchase is Pro, look for any existing
-  //    Journey subscription for this user and cancel it in Stripe so the
-  //    customer isn't billed twice.
-  //
-  //    Soft-failure design: if cancellation fails (e.g. restricted Stripe key,
-  //    already cancelled, network issue), we LOG with a clear marker but DO
-  //    NOT fail the new purchase. The customer's Pro access is unaffected;
-  //    the worst case is a manual cleanup of one subscription in Stripe.
+  // Legacy subscription cleanup must not silently cancel a customer's
+  // existing billing agreement. Flag the previous Journey subscription for
+  // operator review; this retains current behavior (the old cancellation
+  // path lacked a valid Stripe client and never reliably completed).
   if (tierId === 'pro') {
-    try {
-      const { data: oldPurchases, error: oldErr } = await supabase
-        .from('purchases')
-        .select('stripe_subscription_id, tier')
-        .eq('user_id', userId)
-        .eq('tier', 'journey')
-        .eq('payment_status', 'completed')
-        .not('stripe_subscription_id', 'is', null)
-
-      if (oldErr) {
-        console.warn('[webhook] Could not query old subscriptions:', oldErr.message)
-      } else if (oldPurchases?.length) {
-        for (const old of oldPurchases) {
-          if (!old.stripe_subscription_id) continue
-          // Safety: never cancel the subscription that was JUST created
-          if (old.stripe_subscription_id === session.subscription) continue
-
-          try {
-            await stripe.subscriptions.cancel(old.stripe_subscription_id)
-            await supabase
-              .from('purchases')
-              .update({ payment_status: 'cancelled' })
-              .eq('stripe_subscription_id', old.stripe_subscription_id)
-            console.log(`[webhook] ✓ Cancelled old ${old.tier} subscription ${old.stripe_subscription_id} (user upgraded to pro)`)
-          } catch (cancelErr) {
-            // Distinguish "already cancelled" (benign) from other errors (need attention)
-            const msg = cancelErr.message || String(cancelErr)
-            if (msg.includes('No such subscription') || msg.includes('already been canceled')) {
-              console.log(`[webhook] Old subscription ${old.stripe_subscription_id} was already cancelled — skipping`)
-              await supabase
-                .from('purchases')
-                .update({ payment_status: 'cancelled' })
-                .eq('stripe_subscription_id', old.stripe_subscription_id)
-            } else {
-              console.error(`[webhook] ⚠️ MANUAL ACTION REQUIRED: Could not cancel old subscription ${old.stripe_subscription_id} for user ${userId} — please cancel in Stripe Dashboard. Reason: ${msg}`)
-            }
-          }
-        }
-      } else {
-        // Not an upgrade — fresh Pro purchase, nothing to cancel
-        console.log(`[webhook] No prior Journey subscription found for ${userId} — nothing to cancel`)
-      }
-    } catch (err) {
-      // Outer guard: any unexpected error must NEVER fail the new purchase
-      console.error('[webhook] Upgrade old-sub cleanup error (non-fatal):', err.message)
-    }
+    const { data: oldPurchases, error: oldError } = await supabase.from('purchases')
+      .select('stripe_subscription_id')
+      .eq('user_id', userId).in('tier', ['journey', 'individual', 'smb'])
+      .in('payment_status', COMPLETE_STATUSES).not('stripe_subscription_id', 'is', null)
+    if (oldError) console.warn('[webhook] Legacy subscription review lookup failed.')
+    else if (oldPurchases?.some(p => p.stripe_subscription_id !== order.subscriptionId))
+      console.warn('[webhook] Legacy Journey subscription may require billing review after Pro upgrade.')
   }
 
   // ── Send branded confirmation email (gracefully no-ops if RESEND_API_KEY missing) ──
@@ -230,89 +142,15 @@ async function handleCheckoutCompleted(session, supabase) {
 
 // ─── customer.subscription.deleted ───────────────────────────────────────────
 async function handleSubscriptionDeleted(subscription, supabase) {
-  // Find user by stripe_customer_id
-  const { data: profile } = await supabase
-    .from('users_profile')
-    .select('id')
-    .eq('stripe_customer_id', subscription.customer)
-    .maybeSingle()
-
-  if (!profile) {
-    console.warn(`[webhook] No profile found for customer ${subscription.customer}`)
-    return
-  }
-
-  // IMPORTANT: a Journey trial subscription is only ever "cancelled" for two
-  // very different reasons, and they must NOT be treated the same:
-  //   (a) cancelled DURING the trial, before the day-8 charge — genuinely
-  //       nothing was paid; access should be revoked.
-  //   (b) the subscription object cancelled AFTER the day-8 charge already
-  //       succeeded (either our own cancel_at_period_end housekeeping, or a
-  //       confused customer clicking "cancel" in the portal on what is now a
-  //       vestigial object) — they already paid and OWN Journey permanently;
-  //       revoking here would incorrectly take away something they bought.
-  // We distinguish by checking whether a completed purchase with amount > 0
-  // exists for this subscription.
-  const { data: paidPurchase } = await supabase
-    .from('purchases')
-    .select('id, amount')
-    .eq('stripe_subscription_id', subscription.id)
-    .eq('payment_status', 'completed')
-    .gt('amount', 0)
-    .maybeSingle()
-
-  if (paidPurchase) {
-    console.log(`[webhook] Subscription ${subscription.id} deleted, but it was already charged (purchase ${paidPurchase.id}) — access NOT revoked, this is expected post-charge housekeeping.`)
-    return
-  }
-
-  // Mark purchases as cancelled (only reaches here for genuinely-unpaid trials)
-  await supabase
-    .from('purchases')
-    .update({ payment_status: 'cancelled' })
-    .eq('stripe_subscription_id', subscription.id)
-
-  // Revoke entitlement — drop to the free 'parents' base, never null.
-  await supabase
-    .from('users_profile')
-    .update({ selected_tier: 'parents', user_type: 'parents' })
-    .eq('id', profile.id)
-
-  console.log(`[webhook] ✗ Trial cancelled before charge for ${profile.id} — reverted to parents`)
+  const revoked = await reconcileCancelledLegacySubscription(supabase, subscription)
+  if (revoked) console.log('[webhook] Identified legacy trial cancellation; reverted to Parents.')
+  else console.log('[webhook] Legacy cancellation does not revoke a verified current entitlement.')
 }
 
 // ─── customer.subscription.updated ───────────────────────────────────────────
 async function handleSubscriptionUpdated(subscription, supabase) {
-  console.log(`[webhook] Subscription updated for customer ${subscription.customer}, status: ${subscription.status}`)
-
-  // If status became 'active' after being 'past_due', re-confirm entitlement
-  if (subscription.status === 'active') {
-    const { data: profile } = await supabase
-      .from('users_profile')
-      .select('id, selected_tier')
-      .eq('stripe_customer_id', subscription.customer)
-      .maybeSingle()
-
-    if (profile && !profile.selected_tier) {
-      // Re-activate based on most recent purchase
-      const { data: lastPurchase } = await supabase
-        .from('purchases')
-        .select('tier')
-        .eq('stripe_customer_id', subscription.customer)
-        .eq('payment_status', 'completed')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-
-      if (lastPurchase) {
-        await supabase
-          .from('users_profile')
-          .update({ selected_tier: lastPurchase.tier, user_type: lastPurchase.tier })
-          .eq('id', profile.id)
-        console.log(`[webhook] Re-activated ${lastPurchase.tier} for ${profile.id}`)
-      }
-    }
-  }
+  const restored = await reconcileActiveLegacySubscription(supabase, subscription)
+  if (restored) console.log('[webhook] Verified legacy entitlement restored.')
 }
 
 // ─── invoice.payment_failed ──────────────────────────────────────────────────
