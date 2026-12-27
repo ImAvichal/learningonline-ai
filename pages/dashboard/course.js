@@ -7,6 +7,7 @@ import NoEnrolmentMessage from '../../components/NoEnrolmentMessage'
 import { useRouter } from 'next/router'
 import { MODULES } from '../../data/modules'
 import { JOURNEY_PRACTICE, JOURNEY_LESSON_PROMPTS } from '../../data/journey-practice'
+import { labsForModule } from '../../data/practical-toolkit.mjs'
 import Link from 'next/link'
 import { ProgressBar, TierBadge, Spinner, LessonFeedback, MobileLearnerNav } from '../../components/ui'
 import Icon from '../../components/Icon'
@@ -502,6 +503,7 @@ export default function CoursePage({ onTab } = {}) {
                 </div>
               )}
               {activeLessonId === 'm13-l3' && <MultimodalDiagram />}
+              {isLastLessonInModule && labsForModule(activeMod?.number).length>0 && <section className="my-6 rounded-2xl border border-teal-200 bg-teal-50 p-5" aria-label="Optional practical toolkit exercises"><h2 className="font-display font-bold text-lg text-slate-900">Apply this module to a real task</h2><p className="mt-1 text-sm text-slate-600">Choose an optional exercise. These activities do not change your completion or quiz score.</p><ul className="mt-3 space-y-2">{labsForModule(activeMod.number).map(l=><li key={l.id}><Link className="text-sm font-semibold text-[#27786e] underline" href={'/practical-toolkit?prompt='+l.promptId+'#lab-'+l.id}>{l.title}</Link></li>)}</ul></section>}
 
               {/* A single practical exercise per Journey module, on its final lesson.
                   Optional and non-persistent: existing progress and quiz scoring are unchanged. */}

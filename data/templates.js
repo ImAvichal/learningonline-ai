@@ -82,10 +82,16 @@ export const RESOURCES = [
   { id: 'ai-policy-framework',   moduleId: 'module-16', tier: 'pro', title: 'AI Policy Framework Template',    format: 'DOCX', icon: '🏛️', desc: 'Complete 14-section policy skeleton: scope, acceptable use, risk tiers, oversight, ethics, sustainability, incident response, and review cadence.' },
 ]
 
+// Match the application's existing legacy learner-tier migration. Unknown and
+// unauthenticated tiers must never match all resources by a -1 comparison.
+// This helper controls metadata display only; it is not download authorisation.
 export const getResourcesForTier = (tier) => {
-  const order = ['individual', 'smb', 'enterprise']
-  const level = order.indexOf(tier)
-  return RESOURCES.filter(r => order.indexOf(r.tier) <= level)
+  const aliases = { individual: 'journey', smb: 'journey', enterprise: 'pro' }
+  const activeTier = aliases[tier] || tier
+  const rank = { journey: 1, pro: 2 }
+  if (activeTier !== 'journey' && activeTier !== 'pro') return []
+  const level = rank[activeTier]
+  return RESOURCES.filter(r => !!rank[r.tier] && rank[r.tier] <= level)
 }
 
 export const getResourcesByModule = (moduleId, tier) => {
