@@ -7,16 +7,17 @@ export const LANDSCAPE_LAST_REVIEWED = '2026-11-12'
 export const LANDSCAPE_REVIEW_CADENCE =
   'Review weekly against primary vendor and regulator sources; publish material changes with a learner-facing change log.'
 
+// Model example refresh: 2026-12-27; historical landscape entries retain their original review date.
+export const MODEL_EXAMPLES_LAST_REVIEWED = '2026-12-27'
 export const MODEL_TIERS = [
   {
     id: 'frontier',
     label: 'Frontier / flagship',
     useWhen: 'Hardest reasoning, coding, research, multimodal and long-horizon agentic work. Use only when the quality gain clears the extra cost, latency and governance burden.',
     examples: [
-      'OpenAI GPT-6 Astra (verify availability)',
-      'OpenAI GPT-6.1 Sol',
+      'OpenAI GPT-6.2 Astra (announced 26 December 2026; verify availability)',
       'Anthropic Claude Fable 5.2 (check platform access)',
-      'Anthropic Claude Opus 5.5',
+      'Anthropic Claude Opus 5.6 (announced 21 December 2026; verify access)',
       'Google Gemini 4 Argon',
       'Google Gemini 4 Carbon (paid access; check task fit)',
     ],
@@ -26,7 +27,7 @@ export const MODEL_TIERS = [
     id: 'mid',
     label: 'Mid-tier / workhorse',
     useWhen: 'The default for most production workloads: strong quality, lower latency and lower unit cost than the flagship tier.',
-    examples: ['Anthropic Claude Sonnet 5.5', 'Google Gemini 3.8 Flash', 'OpenAI GPT-6.1 Sol (check task fit)'],
+    examples: ['Anthropic Claude Sonnet 5.6 (verify access)', 'Google Gemini 4 Neon in eligible Workspace experiences (check task fit and access)', 'OpenAI GPT-6.2 Sol (check task fit)'],
     indicativeCost: 'Treat cost per completed task — not cost per token alone — as the decision metric.',
   },
   {

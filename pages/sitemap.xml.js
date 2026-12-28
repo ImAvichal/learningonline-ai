@@ -19,6 +19,8 @@ const PAGES = [
   ['/playground', 'monthly', '0.8'],
   ['/preview', 'monthly', '0.8'],
   ['/prompt-lab', 'monthly', '0.8'],
+  ['/practical-toolkit', 'monthly', '0.8'],
+  ['/ai-model-guide', 'weekly', '0.7'],
   ['/enterprise', 'weekly', '0.9'],
   ['/alignment', 'weekly', '0.9'],
   ['/simulation-lab', 'monthly', '0.8'],

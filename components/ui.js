@@ -168,6 +168,7 @@ export function Nav({ transparent = false }) {
           <NavLink href="/#learning-tracks">Learning paths</NavLink>
           <NavLink href="/career-readiness">Career intelligence</NavLink>
           <NavLink href="/business-intelligence">Business intelligence</NavLink>
+          <NavLink href="/practical-toolkit">Practical tools</NavLink>
           <NavLink href="/enterprise">Enterprise</NavLink>
           <NavLink href="/pricing">Pricing</NavLink>
           <NavLink href="/about">{t("nav.about")}</NavLink>
@@ -203,6 +204,7 @@ export function Nav({ transparent = false }) {
           <MobileLink href="/#learning-tracks" onClick={() => setOpen(false)}>Learning paths</MobileLink>
           <MobileLink href="/career-readiness" onClick={() => setOpen(false)}>Career intelligence</MobileLink>
           <MobileLink href="/business-intelligence" onClick={() => setOpen(false)}>Business intelligence</MobileLink>
+          <MobileLink href="/practical-toolkit" onClick={() => setOpen(false)}>Practical tools</MobileLink>
           <MobileLink href="/enterprise" onClick={() => setOpen(false)}>Enterprise</MobileLink>
           <MobileLink href="/alignment" onClick={() => setOpen(false)}>AI alignment</MobileLink>
           <MobileLink href="/pricing" onClick={() => setOpen(false)}>Pricing</MobileLink>
@@ -262,6 +264,7 @@ export function Sidebar({ activeTab, onTab, user }) {
   const tabs = [
     { id: 'home',      icon: '⬛', label: 'Dashboard' },
     { id: 'course',    icon: '📚', label: 'My Course' },
+    { id: 'templates', icon: '📄', label: 'Learning resources' },
     { id: 'account',   icon: '👤', label: 'Account' },
   ]
   return (

@@ -1029,3 +1029,30 @@ html.light-mode .triad-def             { color: #6b7280; }
 #leo-academy summary{cursor:pointer;border-top:1px solid #dbe3ee;padding:17px 0;font-weight:650}
 #leo-academy pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 #leo-academy #work{scroll-margin-top:80px}
+
+
+/* Resource pages use fixed, paired foreground/background colours in both site themes.
+   Explicitly scope the overrides: the global light-mode rules recolour .text-white. */
+.leo-resource-surface { color: #13233d !important; color-scheme: light; }
+.leo-resource-surface .leo-resource-hero {
+  background: #13233d !important;
+  color: #fff !important;
+}
+.leo-resource-surface .leo-resource-hero h1 { color: #fff !important; }
+.leo-resource-surface .leo-resource-hero p { color: #dbe9ee !important; }
+.leo-resource-surface .leo-resource-primary {
+  background: #21675e !important;
+  color: #fff !important;
+}
+.leo-resource-surface .leo-resource-primary:hover { background: #194f48 !important; color: #fff !important; }
+.leo-resource-surface .leo-resource-hero-secondary {
+  color: #fff !important;
+  border-color: #a9b9d1;
+  background: #13233d;
+}
+.leo-resource-surface .leo-resource-hero-secondary:hover { background: #263c59; color: #fff !important; }
+.leo-resource-surface .leo-resource-secondary { color: #13233d !important; }
+.leo-resource-surface :is(input, textarea)::placeholder { color: #53647b !important; opacity: 1; }
+.leo-resource-surface .leo-resource-hero :is(a,button):focus-visible {
+  outline: 3px solid #f4bc4b; outline-offset: 3px;
+}

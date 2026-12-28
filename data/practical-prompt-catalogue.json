@@ -1,0 +1,487 @@
+{
+  "version": "0.1",
+  "reviewed": "2026-12-27",
+  "status": "draft; cross-provider verification and entitlement review pending",
+  "recipes": [
+    {
+      "id": "XL-01",
+      "category": "Excel & data",
+      "title": "Explain an unfamiliar formula",
+      "input": "Paste the formula, workbook version, sheet layout and three sample rows.",
+      "prompt": "Context and inputs: Paste the formula, workbook version, sheet layout and three sample rows.\n\nTask: Explain the formula from the inside out, name each referenced range and state the expected output for the three examples. Identify relative versus absolute references and any hidden assumptions. Return a plain-English explanation and annotated formula.\n\nReview: Check each sample manually; do not claim to have opened the workbook unless it was attached.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check each sample manually; do not claim to have opened the workbook unless it was attached."
+    },
+    {
+      "id": "XL-02",
+      "category": "Excel & data",
+      "title": "Fix a broken formula",
+      "input": "Paste the original formula, error message, expected result and a small masked sample.",
+      "prompt": "Context and inputs: Paste the original formula, error message, expected result and a small masked sample.\n\nTask: Diagnose the root cause before suggesting changes. Provide one minimal corrected formula, a compatible alternative if needed, and test blanks, zero, missing keys and duplicate keys. Explain why each correction works.\n\nReview: Run the test cases in a copy; do not overwrite the original or suppress errors indiscriminately.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Run the test cases in a copy; do not overwrite the original or suppress errors indiscriminately."
+    },
+    {
+      "id": "XL-03",
+      "category": "Excel & data",
+      "title": "SUMIFS with multiple conditions",
+      "input": "Supply Excel version, table name, amount, region, status and date columns, target region and dates.",
+      "prompt": "Context and inputs: Supply Excel version, table name, amount, region, status and date columns, target region and dates.\n\nTask: Write a SUMIFS formula for the chosen region, Paid status and inclusive start/exclusive end dates. Use anchored criteria or structured references. Explain how to handle blank and nonnumeric amounts separately, and provide five test rows and expected totals.\n\nReview: Manually reconcile the included amounts and confirm date boundary handling.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Manually reconcile the included amounts and confirm date boundary handling."
+    },
+    {
+      "id": "XL-04",
+      "category": "Excel & data",
+      "title": "XLOOKUP and legacy alternatives",
+      "input": "Provide lookup key, mapping table, return column, Excel version and duplicate policy.",
+      "prompt": "Context and inputs: Provide lookup key, mapping table, return column, Excel version and duplicate policy.\n\nTask: Give an exact-match lookup with a visible Unmapped result, and an INDEX/MATCH alternative for older Excel. Add a duplicate-key check and explain what happens if multiple matches exist. Do not select an arbitrary duplicate.\n\nReview: Check found, missing and duplicated keys; distinguish a matched zero from missing.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check found, missing and duplicated keys; distinguish a matched zero from missing."
+    },
+    {
+      "id": "XL-05",
+      "category": "Excel & data",
+      "title": "Multi-condition classification",
+      "input": "Supply a written rule table including threshold edges and example transactions.",
+      "prompt": "Context and inputs: Supply a written rule table including threshold edges and example transactions.\n\nTask: Convert the rules into a readable IF/IFS formula or a mapping-table approach. Preserve rule precedence and inclusive/exclusive limits. Return a formula and tests immediately below, at and above each boundary.\n\nReview: Verify every boundary and unknown category.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Verify every boundary and unknown category."
+    },
+    {
+      "id": "XL-06",
+      "category": "Excel & data",
+      "title": "Reconcile two lists",
+      "input": "Attach or paste anonymised source A and B with IDs, amount and currency; describe matching rules.",
+      "prompt": "Context and inputs: Attach or paste anonymised source A and B with IDs, amount and currency; describe matching rules.\n\nTask: Create a reconciliation plan, formulas and an exception table for missing IDs, duplicate IDs, amount mismatches and currency differences. Preserve source tabs and use exact matching unless a human approves another rule.\n\nReview: Opening row and amount controls must tie; duplicates cannot be silently eliminated.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Opening row and amount controls must tie; duplicates cannot be silently eliminated."
+    },
+    {
+      "id": "XL-07",
+      "category": "Excel & data",
+      "title": "Clean messy data",
+      "input": "Share a small de-identified extract with inconsistent dates, spacing and identifiers.",
+      "prompt": "Context and inputs: Share a small de-identified extract with inconsistent dates, spacing and identifiers.\n\nTask: Profile data issues, propose reversible transformations in a copy, preserve leading zeros and original values, and produce a before/after mapping plus a row-count and exception report. Suggest Power Query where supported.\n\nReview: Source count, distinct IDs and unresolved errors reconcile; no silent deletion.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Source count, distinct IDs and unresolved errors reconcile; no silent deletion."
+    },
+    {
+      "id": "XL-08",
+      "category": "Excel & data",
+      "title": "Dynamic lists and filters",
+      "input": "Give source headers, filter criteria, Excel or Sheets version and desired sort order.",
+      "prompt": "Context and inputs: Give source headers, filter criteria, Excel or Sheets version and desired sort order.\n\nTask: Propose FILTER, SORT and UNIQUE if supported; otherwise give a helper-column or table-filter alternative. Explain spill area and no-match handling. Keep the source untouched and include sample inputs/outputs.\n\nReview: Check empty, repeated and newly added records; verify syntax in the target app.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check empty, repeated and newly added records; verify syntax in the target app."
+    },
+    {
+      "id": "XL-09",
+      "category": "Excel & data",
+      "title": "Refactor a long formula",
+      "input": "Paste a long formula with its intended logic, version and test examples.",
+      "prompt": "Context and inputs: Paste a long formula with its intended logic, version and test examples.\n\nTask: Break it into meaningful intermediate steps first; then offer a LET version only if supported, or helper columns. Consider LAMBDA only after equivalent simpler formulas pass. Return both approaches with a comparison of maintainability.\n\nReview: Prove identical results against the supplied cases; no unsupported function claims.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Prove identical results against the supplied cases; no unsupported function claims."
+    },
+    {
+      "id": "XL-10",
+      "category": "Excel & data",
+      "title": "Dates, durations and working days",
+      "input": "Provide dates/timezone, workweek, holiday list and business rule.",
+      "prompt": "Context and inputs: Provide dates/timezone, workweek, holiday list and business rule.\n\nTask: Calculate due dates, days open or elapsed working days with documented start/end inclusion. Distinguish blank dates from invalid ones and describe regional date formats. Return formulas, example cases and checks.\n\nReview: Test weekends, holidays, same-day and reversed/blank dates.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Test weekends, holidays, same-day and reversed/blank dates."
+    },
+    {
+      "id": "XL-11",
+      "category": "Excel & data",
+      "title": "Pivot and summary report",
+      "input": "Provide a synthetic transaction extract, grouping, period and measures.",
+      "prompt": "Context and inputs: Provide a synthetic transaction extract, grouping, period and measures.\n\nTask: Recommend PivotTable or formula-summary layout, fields, filters and aggregation choices. Include count versus SUM versus weighted rate as appropriate; build a refresh checklist and readable table.\n\nReview: Validate totals to source, refresh after adding a row, confirm no subtotals are double-counted.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Validate totals to source, refresh after adding a row, confirm no subtotals are double-counted."
+    },
+    {
+      "id": "XL-12",
+      "category": "Excel & data",
+      "title": "Create a KPI dashboard",
+      "input": "Provide data dictionary, time grain, KPI definitions and targets.",
+      "prompt": "Context and inputs: Provide data dictionary, time grain, KPI definitions and targets.\n\nTask: Design an editable workbook with raw data, calculations and a concise dashboard. Use formula-linked metrics, relevant chart choices and a data-quality note. Create native XLSX only if supported, otherwise give a cell-by-cell specification.\n\nReview: Independently verify numerators, denominators, units, and period filters; charts update on input change.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Independently verify numerators, denominators, units, and period filters; charts update on input change."
+    },
+    {
+      "id": "XL-13",
+      "category": "Excel & data",
+      "title": "Variance analysis",
+      "input": "Supply actuals, plan, period, currency and definitions.",
+      "prompt": "Context and inputs: Supply actuals, plan, period, currency and definitions.\n\nTask: Calculate absolute and percentage variances at the same grain. Label undefined percentage when plan is zero. Identify evidence-based drivers and flag missing facts. Return ranked variances and action questions.\n\nReview: Tie totals to source; avoid treating a percentage from zero as 0%.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Tie totals to source; avoid treating a percentage from zero as 0%."
+    },
+    {
+      "id": "XL-14",
+      "category": "Excel & data",
+      "title": "Conditional formatting and validation",
+      "input": "Give a range, allowed statuses, thresholds and a sample.",
+      "prompt": "Context and inputs: Give a range, allowed statuses, thresholds and a sample.\n\nTask: Propose validation dropdowns and conditional formatting rules, including blanks and invalid inputs. Explain which cell references must be locked. Provide instructions for Excel and flag Sheets differences.\n\nReview: Test accepted/rejected entries and threshold transitions; no colour-only meaning.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Test accepted/rejected entries and threshold transitions; no colour-only meaning."
+    },
+    {
+      "id": "XL-15",
+      "category": "Excel & data",
+      "title": "Scenario comparison",
+      "input": "Supply input drivers, approved cases, assumptions and desired output.",
+      "prompt": "Context and inputs: Supply input drivers, approved cases, assumptions and desired output.\n\nTask: Create a transparent comparison using one shared calculation logic, named case inputs and visible assumptions. Show output sensitivity to each driver, not a forecast guarantee. Provide an editable workbook design and test values.\n\nReview: Change one driver on a copy and reconcile the affected result; note unverified assumptions.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Change one driver on a copy and reconcile the affected result; note unverified assumptions."
+    },
+    {
+      "id": "XL-16",
+      "category": "Excel & data",
+      "title": "Audit an AI-generated workbook",
+      "input": "Attach a copy or paste formulas, expected controls and workbook version.",
+      "prompt": "Context and inputs: Attach a copy or paste formulas, expected controls and workbook version.\n\nTask: Inspect formulas, source linkage, constants, references, blanks, errors, duplicates and dates. Identify high-risk errors and propose fixes with evidence. If you can create a corrected copy, preserve the original and report changes.\n\nReview: Recalculate and reopen; independently check key totals, formula propagation and error scan.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Recalculate and reopen; independently check key totals, formula propagation and error scan."
+    },
+    {
+      "id": "PP-01",
+      "category": "PowerPoint",
+      "title": "Build an executive presentation",
+      "input": "Provide objective, audience, decision, time available, source facts and brand guidelines.",
+      "prompt": "Context and inputs: Provide objective, audience, decision, time available, source facts and brand guidelines.\n\nTask: Create a 5–7 slide storyline: decision, context, evidence, options, recommendation, next steps. Write action headlines and speaker notes. Use only supplied facts, mark gaps and propose editable diagrams/charts. Generate PPTX only if supported.\n\nReview: Check source accuracy, slide legibility, editability and decision clarity.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check source accuracy, slide legibility, editability and decision clarity."
+    },
+    {
+      "id": "PP-02",
+      "category": "PowerPoint",
+      "title": "Turn a report into slides",
+      "input": "Attach a permitted report and specify audience and time.",
+      "prompt": "Context and inputs: Attach a permitted report and specify audience and time.\n\nTask: Extract the core claims with page or section references. Build a concise storyboard with one key message per slide; preserve qualifications, dates and units. Produce slide text and notes before file creation.\n\nReview: Cross-check each claim against the source; no source-free numbers.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Cross-check each claim against the source; no source-free numbers."
+    },
+    {
+      "id": "PP-03",
+      "category": "PowerPoint",
+      "title": "Weekly project status",
+      "input": "Provide dated status, milestones, scope, risks, dependencies and approved dates.",
+      "prompt": "Context and inputs: Provide dated status, milestones, scope, risks, dependencies and approved dates.\n\nTask: Draft a two-slide project update: delivery picture and decisions/actions. Show changed items, impact, owner and decision needed. Do not infer a green status or promise a date.\n\nReview: Verify each RAG criterion, owner and deadline against inputs.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Verify each RAG criterion, owner and deadline against inputs."
+    },
+    {
+      "id": "PP-04",
+      "category": "PowerPoint",
+      "title": "Business case deck",
+      "input": "Supply current problem, options, costs, benefits, uncertainty, constraints and decision.",
+      "prompt": "Context and inputs: Supply current problem, options, costs, benefits, uncertainty, constraints and decision.\n\nTask: Build a decision deck that compares options on consistent bases, shows assumptions and risks, and requests a specific next decision. Include a sensitivity slide if evidence supports it.\n\nReview: Tie all costs/benefits to source; label estimates and avoid guaranteed ROI.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Tie all costs/benefits to source; label estimates and avoid guaranteed ROI."
+    },
+    {
+      "id": "PP-05",
+      "category": "PowerPoint",
+      "title": "Visualise a process",
+      "input": "Provide real process steps, handoffs, roles, decision rules and exceptions.",
+      "prompt": "Context and inputs: Provide real process steps, handoffs, roles, decision rules and exceptions.\n\nTask: Design an editable process diagram with clear direction, role labels, decision branches and exception route. Use only supplied steps and highlight unknowns rather than inventing them.\n\nReview: Walk a normal case and exception through the diagram.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Walk a normal case and exception through the diagram."
+    },
+    {
+      "id": "PP-06",
+      "category": "PowerPoint",
+      "title": "Turn numbers into a chart",
+      "input": "Supply data table, units, period, source and message.",
+      "prompt": "Context and inputs: Supply data table, units, period, source and message.\n\nTask: Choose the chart that honestly represents the comparison or trend. Use editable chart data, label units and benchmark, preserve denominator and dates. Offer one alternative and explain the tradeoff.\n\nReview: Verify each plotted number, axis and legend against inputs.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Verify each plotted number, axis and legend against inputs."
+    },
+    {
+      "id": "PP-07",
+      "category": "PowerPoint",
+      "title": "Improve a cluttered slide",
+      "input": "Attach the slide or paste all content and intended message.",
+      "prompt": "Context and inputs: Attach the slide or paste all content and intended message.\n\nTask: Diagnose the reading order, hierarchy, redundant text, chart clarity and accessibility. Propose an editable layout preserving required facts and citations. Shorten text without removing caveats.\n\nReview: Render and check that nothing clips and all evidence remains.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Render and check that nothing clips and all evidence remains."
+    },
+    {
+      "id": "PP-08",
+      "category": "PowerPoint",
+      "title": "Customer or proposal pitch",
+      "input": "Provide customer needs, approved offer, proof and call to action.",
+      "prompt": "Context and inputs: Provide customer needs, approved offer, proof and call to action.\n\nTask: Create a proposal storyboard from customer problem to proposed approach, evidence, delivery scope and next step. Use only approved claims and prices and mark unconfirmed details.\n\nReview: Check commitments, claims, evidence and customer language; leave unknowns explicit.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check commitments, claims, evidence and customer language; leave unknowns explicit."
+    },
+    {
+      "id": "PP-09",
+      "category": "PowerPoint",
+      "title": "Speaker notes and Q&A preparation",
+      "input": "Provide the deck or slide text, audience and duration.",
+      "prompt": "Context and inputs: Provide the deck or slide text, audience and duration.\n\nTask: Write natural speaking notes, time allocations and likely audience questions tied to each slide. Distinguish proven answers from follow-ups. Keep notes complementary, not a script that repeats text.\n\nReview: Check total time, accuracy and no invented answers.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check total time, accuracy and no invented answers."
+    },
+    {
+      "id": "PP-10",
+      "category": "PowerPoint",
+      "title": "Quality-check a finished deck",
+      "input": "Attach original sources and final PPTX or screenshots.",
+      "prompt": "Context and inputs: Attach original sources and final PPTX or screenshots.\n\nTask: Audit each slide for factual fidelity, comparison, headings, layout, readable text, accessibility, source citations, notes and editable evidence. Return a prioritised defect log by slide with repair suggestions.\n\nReview: Render every slide and confirm fixed defects in the new version before sharing.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Render every slide and confirm fixed defects in the new version before sharing."
+    },
+    {
+      "id": "WR-01",
+      "category": "Writing & communications",
+      "title": "Draft a professional email",
+      "input": "Provide recipient, relationship, intent, facts, tone and deadline.",
+      "prompt": "Context and inputs: Provide recipient, relationship, intent, facts, tone and deadline.\n\nTask: Write a clear subject and concise message with purpose, necessary context and one action. Do not send it; do not invent promises or facts. Offer a shorter variant if useful.\n\nReview: Check names, dates, tone and ask.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check names, dates, tone and ask."
+    },
+    {
+      "id": "WR-02",
+      "category": "Writing & communications",
+      "title": "Reply to an upset customer",
+      "input": "Paste approved customer message and available facts; omit identifying details.",
+      "prompt": "Context and inputs: Paste approved customer message and available facts; omit identifying details.\n\nTask: Draft an empathetic response acknowledging the concern, explaining verified status and describing the next authorised step. Avoid promises or refunds not approved.\n\nReview: Confirm facts and policy; human approval before sending.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Confirm facts and policy; human approval before sending."
+    },
+    {
+      "id": "WR-03",
+      "category": "Writing & communications",
+      "title": "Summarise a long document",
+      "input": "Attach the permitted document; specify audience and decision.",
+      "prompt": "Context and inputs: Attach the permitted document; specify audience and decision.\n\nTask: Give a short executive summary, key findings, actions and unresolved questions, each traceable to a page or section. Separate conclusions from quotations and preserve qualifications.\n\nReview: Spot-check source passages; do not rely on unsupported citations.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Spot-check source passages; do not rely on unsupported citations."
+    },
+    {
+      "id": "WR-04",
+      "category": "Writing & communications",
+      "title": "Create an executive memo",
+      "input": "Provide issue, decision, options, evidence, constraints and date.",
+      "prompt": "Context and inputs: Provide issue, decision, options, evidence, constraints and date.\n\nTask: Draft a one-page decision memo with recommendation, alternatives, rationale, risks and next steps. Mark uncertainty and distinguish analysis from confirmed fact.\n\nReview: Verify evidence, approval authority and exact decision sought.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Verify evidence, approval authority and exact decision sought."
+    },
+    {
+      "id": "WR-05",
+      "category": "Writing & communications",
+      "title": "Write a standard operating procedure",
+      "input": "Provide task, actors, prerequisites, steps, exceptions and policy.",
+      "prompt": "Context and inputs: Provide task, actors, prerequisites, steps, exceptions and policy.\n\nTask: Write an SOP with purpose, roles, entry criteria, ordered actions, exception/escalation path and completion evidence. Highlight missing instructions.\n\nReview: Have an authorised person walk through one normal and one exception case.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Have an authorised person walk through one normal and one exception case."
+    },
+    {
+      "id": "WR-06",
+      "category": "Writing & communications",
+      "title": "Convert notes to a formal report",
+      "input": "Paste dated notes, purpose, source materials and audience.",
+      "prompt": "Context and inputs: Paste dated notes, purpose, source materials and audience.\n\nTask: Structure findings, evidence, impacts, options and actions. Flag conflicting entries; keep references and distinguish assertions from verified observations.\n\nReview: Confirm each material statement against the source and preserve ambiguities.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Confirm each material statement against the source and preserve ambiguities."
+    },
+    {
+      "id": "WR-07",
+      "category": "Writing & communications",
+      "title": "Rewrite for plain language",
+      "input": "Paste text, audience reading level and must-keep terminology.",
+      "prompt": "Context and inputs: Paste text, audience reading level and must-keep terminology.\n\nTask: Rewrite with shorter sentences and clear actions while preserving obligations, policy scope and meaning. Provide a change summary for sensitive wording.\n\nReview: Compare key facts and commitments to the original; get permission before publishing.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Compare key facts and commitments to the original; get permission before publishing."
+    },
+    {
+      "id": "WR-08",
+      "category": "Writing & communications",
+      "title": "Prepare a performance conversation",
+      "input": "Provide observable examples, role expectations and desired tone; omit personal details.",
+      "prompt": "Context and inputs: Provide observable examples, role expectations and desired tone; omit personal details.\n\nTask: Draft constructive questions, facts-versus-inferences and agreed action placeholders. Keep feedback specific, respectful and fair; do not assess protected traits or invent conduct.\n\nReview: Validate examples and use the organisation's HR process; draft only.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Validate examples and use the organisation's HR process; draft only."
+    },
+    {
+      "id": "WR-09",
+      "category": "Writing & communications",
+      "title": "Tailor a CV or cover letter",
+      "input": "Provide the job description and accurate, de-identified work history.",
+      "prompt": "Context and inputs: Provide the job description and accurate, de-identified work history.\n\nTask: Match actual experience to job criteria, strengthen evidence and mark missing details for confirmation. Do not fabricate achievements, titles, qualifications or metrics.\n\nReview: Verify every claim and confidentiality before applying.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Verify every claim and confidentiality before applying."
+    },
+    {
+      "id": "WR-10",
+      "category": "Writing & communications",
+      "title": "Compare two documents",
+      "input": "Provide two approved versions and the comparison goal.",
+      "prompt": "Context and inputs: Provide two approved versions and the comparison goal.\n\nTask: List material changes by section with before/after meaning, impact, ambiguities and questions. Distinguish wording changes from obligations; do not claim legal advice.\n\nReview: Verify important clauses manually and seek appropriate specialist review where needed.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Verify important clauses manually and seek appropriate specialist review where needed."
+    },
+    {
+      "id": "PM-01",
+      "category": "Meetings & project work",
+      "title": "Prepare meeting agenda",
+      "input": "Provide objective, attendees, time available and necessary decisions.",
+      "prompt": "Context and inputs: Provide objective, attendees, time available and necessary decisions.\n\nTask: Create a timeboxed agenda matching decision owners and required pre-read. Identify missing information and deliverables; avoid arbitrary commitments.\n\nReview: Sum agenda time and confirm intended decision and participants.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Sum agenda time and confirm intended decision and participants."
+    },
+    {
+      "id": "PM-02",
+      "category": "Meetings & project work",
+      "title": "Meeting notes to actions",
+      "input": "Paste consented notes or an authorised transcript.",
+      "prompt": "Context and inputs: Paste consented notes or an authorised transcript.\n\nTask: Extract decisions, actions, owners and due dates into separate tables. Quote short evidence if required. Use Not agreed for missing details; distinguish proposals from decisions.\n\nReview: Each owner/date must trace to notes; review before circulation.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Each owner/date must trace to notes; review before circulation."
+    },
+    {
+      "id": "PM-03",
+      "category": "Meetings & project work",
+      "title": "Plan a project",
+      "input": "Provide desired outcome, scope/exclusions, milestones, team, constraints and dependencies.",
+      "prompt": "Context and inputs: Provide desired outcome, scope/exclusions, milestones, team, constraints and dependencies.\n\nTask: Draft work breakdown, sequencing, milestones, dependencies, risk and acceptance criteria. Mark unassigned tasks and estimates; do not commit to unauthorised dates.\n\nReview: Check critical dependencies, owner availability and realistic sequencing.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check critical dependencies, owner availability and realistic sequencing."
+    },
+    {
+      "id": "PM-04",
+      "category": "Meetings & project work",
+      "title": "Build a RAID log",
+      "input": "Provide known risks, assumptions, issues and dependencies.",
+      "prompt": "Context and inputs: Provide known risks, assumptions, issues and dependencies.\n\nTask: Classify each item with description, evidence, impact, owner, response, due date and status. Flag uncertain entries rather than invent likelihood or severity.\n\nReview: Confirm risk vs issue and ensure each open item has a next action or gap.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Confirm risk vs issue and ensure each open item has a next action or gap."
+    },
+    {
+      "id": "PM-05",
+      "category": "Meetings & project work",
+      "title": "Requirements and acceptance criteria",
+      "input": "Supply process context, user need, constraints and examples.",
+      "prompt": "Context and inputs: Supply process context, user need, constraints and examples.\n\nTask: Draft user stories or requirements plus testable acceptance criteria, including negative cases. Separate confirmed from proposed requirements; identify tradeoffs and dependencies.\n\nReview: Review with actual stakeholder; prove each criterion measurable.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Review with actual stakeholder; prove each criterion measurable."
+    },
+    {
+      "id": "PM-06",
+      "category": "Meetings & project work",
+      "title": "Generate a test plan",
+      "input": "Provide approved requirements, scope, data policy and target environment.",
+      "prompt": "Context and inputs: Provide approved requirements, scope, data policy and target environment.\n\nTask: Generate positive, negative, boundary and regression tests with preconditions, steps, expected results and traceability. Use synthetic data; no production execution.\n\nReview: Map each requirement to at least one applicable test; execute safely and capture evidence.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Map each requirement to at least one applicable test; execute safely and capture evidence."
+    },
+    {
+      "id": "PM-07",
+      "category": "Meetings & project work",
+      "title": "Prioritise a backlog",
+      "input": "Provide candidate tasks, impact criteria, effort assumptions and constraints.",
+      "prompt": "Context and inputs: Provide candidate tasks, impact criteria, effort assumptions and constraints.\n\nTask: Create a transparent ranking with user-defined weights, rationale, dependency ordering and uncertainty. Keep mandatory safety/compliance work separate from discretionary ranking.\n\nReview: Challenge rankings under alternative weights; validate inputs with owners.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Challenge rankings under alternative weights; validate inputs with owners."
+    },
+    {
+      "id": "PM-08",
+      "category": "Meetings & project work",
+      "title": "Weekly review and next actions",
+      "input": "Provide open commitments, completed work, deadlines and available hours.",
+      "prompt": "Context and inputs: Provide open commitments, completed work, deadlines and available hours.\n\nTask: Summarise completed work, overdue actions, dependencies and three next priorities. Create a realistic sequence within capacity and identify what to defer or clarify.\n\nReview: Reconcile all action items; do not mark incomplete tasks done.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Reconcile all action items; do not mark incomplete tasks done."
+    },
+    {
+      "id": "LIFE-01",
+      "category": "Everyday life",
+      "title": "Plan the week",
+      "input": "Provide working hours, appointments, priorities, travel buffers and personal commitments without sensitive details.",
+      "prompt": "Context and inputs: Provide working hours, appointments, priorities, travel buffers and personal commitments without sensitive details.\n\nTask: Make a realistic weekly plan with fixed events, focused work, errands, breaks and buffers. Show conflicts and an editable fallback plan. Draft calendar entries only; never modify my calendar.\n\nReview: Confirm time zone, dates and feasibility; keep human review.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Confirm time zone, dates and feasibility; keep human review."
+    },
+    {
+      "id": "LIFE-02",
+      "category": "Everyday life",
+      "title": "Organise household administration",
+      "input": "List renewals, maintenance, accounts and tasks without account numbers or passwords.",
+      "prompt": "Context and inputs: List renewals, maintenance, accounts and tasks without account numbers or passwords.\n\nTask: Build an owner/date checklist with urgent and recurring items, reminders to verify inputs, and a weekly review. Mark unknown deadlines rather than guessing.\n\nReview: Validate dates from actual notices; no automatic payment or booking.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Validate dates from actual notices; no automatic payment or booking."
+    },
+    {
+      "id": "LIFE-03",
+      "category": "Everyday life",
+      "title": "Create a shopping and meal plan",
+      "input": "Provide dietary needs, allergies, servings, ingredients and time available.",
+      "prompt": "Context and inputs: Provide dietary needs, allergies, servings, ingredients and time available.\n\nTask: Suggest meals, quantities and a consolidated grocery list that honour dietary constraints. Use available ingredients first and label substitutions. Avoid extreme restriction or medical nutrition claims.\n\nReview: Check every ingredient for dietary/allergy fit; adjust portions to household needs.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check every ingredient for dietary/allergy fit; adjust portions to household needs."
+    },
+    {
+      "id": "LIFE-04",
+      "category": "Everyday life",
+      "title": "Plan a trip",
+      "input": "Provide dates, origin/destination, party, preferences, travel constraints and budget.",
+      "prompt": "Context and inputs: Provide dates, origin/destination, party, preferences, travel constraints and budget.\n\nTask: Propose a day-by-day itinerary with activity timing, transit buffers and alternatives. Verify current opening hours, transport and entry conditions if browsing is available; label unknowns and estimate costs separately.\n\nReview: Confirm current booking terms, accessibility and entry requirements; no booking without approval.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Confirm current booking terms, accessibility and entry requirements; no booking without approval."
+    },
+    {
+      "id": "LIFE-05",
+      "category": "Everyday life",
+      "title": "Compare purchases",
+      "input": "Provide needs, budget, dimensions, must-haves and candidate products.",
+      "prompt": "Context and inputs: Provide needs, budget, dimensions, must-haves and candidate products.\n\nTask: Make a comparison table of verified specs, total cost, return/warranty details and tradeoffs. Research current prices only if browsing is available; cite sources and dates. Do not purchase.\n\nReview: Verify actual seller, availability, suitability and terms independently.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Verify actual seller, availability, suitability and terms independently."
+    },
+    {
+      "id": "LIFE-06",
+      "category": "Everyday life",
+      "title": "Organise household spending",
+      "input": "Provide anonymised categories, actual amounts, frequency and currency.",
+      "prompt": "Context and inputs: Provide anonymised categories, actual amounts, frequency and currency.\n\nTask: Create an editable income and expense tracker with monthly conversions, actual versus planned, missing data indicators and a reconciliation. Do not recommend investments, tax or credit decisions.\n\nReview: Check period conversions and totals; confirm all entries; seek qualified advice for material decisions.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check period conversions and totals; confirm all entries; seek qualified advice for material decisions."
+    },
+    {
+      "id": "LIFE-07",
+      "category": "Everyday life",
+      "title": "Summarise a letter or instruction",
+      "input": "Paste a redacted letter, notice or manual and the question you need answered.",
+      "prompt": "Context and inputs: Paste a redacted letter, notice or manual and the question you need answered.\n\nTask: Explain what it says in plain English, list required actions and deadlines exactly as stated, and flag uncertain or high-stakes items for verification. Do not infer legal or medical outcomes.\n\nReview: Check date, sender and required action against the original.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check date, sender and required action against the original."
+    },
+    {
+      "id": "LIFE-08",
+      "category": "Everyday life",
+      "title": "Create a family routine",
+      "input": "Provide ages broadly, school/work commitments, preferences and available time.",
+      "prompt": "Context and inputs: Provide ages broadly, school/work commitments, preferences and available time.\n\nTask: Propose age-appropriate routines, shared responsibilities and flexible checklists. Respect privacy and involve parents; avoid surveillance or collecting children's sensitive data.\n\nReview: Check schedule with family; include downtime and adapt as appropriate.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check schedule with family; include downtime and adapt as appropriate."
+    },
+    {
+      "id": "LIFE-09",
+      "category": "Everyday life",
+      "title": "Learn something new",
+      "input": "Name the skill, current level, goal, time available and preferred examples.",
+      "prompt": "Context and inputs: Name the skill, current level, goal, time available and preferred examples.\n\nTask: Create a short practice plan with worked examples, active recall, progressive exercises and answer checks. Ask me to explain reasoning; offer feedback without doing graded work for me.\n\nReview: Use reliable sources when facts matter; check understanding with practice.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Use reliable sources when facts matter; check understanding with practice."
+    },
+    {
+      "id": "LIFE-10",
+      "category": "Everyday life",
+      "title": "Make a personal decision",
+      "input": "Provide options, needs, non-negotiables, time and constraints.",
+      "prompt": "Context and inputs: Provide options, needs, non-negotiables, time and constraints.\n\nTask: Build a decision matrix with transparent criteria and tradeoffs, identify unknowns and suggest low-risk next steps. Keep my choice final; avoid pretending subjective scores are objective truth.\n\nReview: Check weights and assumptions, compare scenarios; consult professionals for high-stakes cases.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check weights and assumptions, compare scenarios; consult professionals for high-stakes cases."
+    },
+    {
+      "id": "RAI-01",
+      "category": "Research & responsible AI",
+      "title": "Research a topic with sources",
+      "input": "Provide question, location, timeframe, intended decision and source preferences.",
+      "prompt": "Context and inputs: Provide question, location, timeframe, intended decision and source preferences.\n\nTask: Find current authoritative sources if tools are available. Separate facts, interpretation and unknowns, give direct citations and dates; otherwise explicitly say you cannot verify current claims.\n\nReview: Open original sources and check that each claim matches scope and date.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Open original sources and check that each claim matches scope and date."
+    },
+    {
+      "id": "RAI-02",
+      "category": "Research & responsible AI",
+      "title": "Compare products or AI tools",
+      "input": "Provide tasks, required input/output formats, access, region, privacy needs and budget.",
+      "prompt": "Context and inputs: Provide tasks, required input/output formats, access, region, privacy needs and budget.\n\nTask: Compare capability, availability, limitations, licensing and costs using official dated documentation. Distinguish chat app versus API and free versus paid features. Do not invent rankings or guarantee access.\n\nReview: Check entitlement and actual task in my environment; use a dated test.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Check entitlement and actual task in my environment; use a dated test."
+    },
+    {
+      "id": "RAI-03",
+      "category": "Research & responsible AI",
+      "title": "Verify an AI answer",
+      "input": "Paste the answer and relevant source or question.",
+      "prompt": "Context and inputs: Paste the answer and relevant source or question.\n\nTask: Break the answer into checkable claims; mark supported, contradicted or unverified. Recalculate numbers and trace citations. Suggest a corrected answer without hiding uncertainty.\n\nReview: Inspect source documents and independently verify important facts before relying on them.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Inspect source documents and independently verify important facts before relying on them."
+    },
+    {
+      "id": "RAI-04",
+      "category": "Research & responsible AI",
+      "title": "Interpret a screenshot or chart",
+      "input": "Attach a permitted redacted screenshot and describe the task.",
+      "prompt": "Context and inputs: Attach a permitted redacted screenshot and describe the task.\n\nTask: Describe visible labels and values, distinguishing observation from inference. Flag illegible details, extract a small table where appropriate and suggest a human check. Do not infer personal attributes.\n\nReview: Compare against the original image and validate units; avoid claiming unseen content.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Compare against the original image and validate units; avoid claiming unseen content."
+    },
+    {
+      "id": "RAI-05",
+      "category": "Research & responsible AI",
+      "title": "Design a repeatable AI workflow",
+      "input": "Describe recurring task, allowed inputs, tools, approvals, expected output and failure risks.",
+      "prompt": "Context and inputs: Describe recurring task, allowed inputs, tools, approvals, expected output and failure risks.\n\nTask: Map trigger, input validation, processing, human approval, output and exception path. Suggest low-risk automation only with explicit permission and cost limits. Provide a small synthetic test plan.\n\nReview: Test happy path, missing input, wrong recipient and failure; no external side effects in practice.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Test happy path, missing input, wrong recipient and failure; no external side effects in practice."
+    },
+    {
+      "id": "RAI-06",
+      "category": "Research & responsible AI",
+      "title": "Sanitise information before AI use",
+      "input": "Provide categories of data, approved tools and relevant company rules without sharing raw secrets.",
+      "prompt": "Context and inputs: Provide categories of data, approved tools and relevant company rules without sharing raw secrets.\n\nTask: Create a redaction checklist: personal identifiers, financial data, credentials, customer details, proprietary text and regulated information. Propose synthetic examples and allowed alternatives; flag policy decisions for the owner.\n\nReview: Independently inspect the sanitised copy; use approved enterprise tools and do not upload confidential data without permission.\n\nIf necessary information, file access, model capability or permission is missing, say so and ask a focused question rather than guessing. Use authorised data only.",
+      "check": "Independently inspect the sanitised copy; use approved enterprise tools and do not upload confidential data without permission."
+    }
+  ]
+}

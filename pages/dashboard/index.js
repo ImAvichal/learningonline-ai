@@ -13,6 +13,7 @@ import Icon from '../../components/Icon'
 // Sub-pages (lazy-loaded as components)
 import CoursePage    from './course'
 import AccountPage   from './account'
+import { TemplatesPage } from './templates'
 
 function Dashboard() {
   const { user } = useAuth()
@@ -23,7 +24,7 @@ function Dashboard() {
   useEffect(() => {
     const syncTab = () => {
       const hash = window.location.hash.replace('#','')
-      setTab(['home','course','account'].includes(hash) ? hash : 'home')
+      setTab(['home','course','templates','account'].includes(hash) ? hash : 'home')
     }
     syncTab()
     window.addEventListener('hashchange', syncTab)
@@ -70,6 +71,7 @@ function Dashboard() {
           {tab !== 'course' && <MobileLearnerNav onTab={switchTab} activeTab={tab} className="lg:hidden sticky top-0 z-20"/>}
           {tab === 'home'      && <HomeTab user={user} totalPct={totalPct} completedMods={completedMods} nextLesson={nextLesson} visibleModules={visibleModules} completedModules={visibleModules.length} switchTab={switchTab} goToLesson={goToLesson} getModuleProgress={getModuleProgress} isCompleted={isCompleted} />}
           {tab === 'course'    && <CoursePage onTab={switchTab} />}
+          {tab === 'templates' && <TemplatesPage />}
           {tab === 'account'   && <AccountPage />}
         </main>
       </div>
@@ -94,6 +96,11 @@ function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, co
         <p className="text-gray-500">{totalPct === 0 ? "Let's get you started — one focused lesson at a time." : totalPct === 100 ? "You've completed the pathway. Revisit anything any time." : "You're making real progress. Pick up where you left off."}</p>
       </div>
 
+      <Card light className="p-4 sm:p-5 mb-5 border-teal-200">
+        <h2 className="font-display font-bold text-lg">Practical AI Toolkit</h2>
+        <p className="text-sm text-gray-600 mt-1">Practise real tasks with editable prompts, guided labs and downloadable worksheets.</p>
+        <button type="button" onClick={()=>switchTab('templates')} className="mt-3 min-h-[44px] text-sm font-bold text-[#27786e] underline">Open learning resources</button>
+      </Card>
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
         {[

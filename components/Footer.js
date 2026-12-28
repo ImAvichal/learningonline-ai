@@ -81,6 +81,8 @@ export default function Footer({ variant = 'light' }) {
                 <Link href="/enterprise" className={`block text-sm ${tokens.link}`}>AI Agent Training Packs</Link>
                 <Link href="/alignment" className={`block text-sm ${tokens.link}`}>AI Alignment Practice</Link>
 <Link href="/choose-ai" className={`block text-sm ${tokens.link}`}>Choose the Right AI</Link>
+                <Link href="/practical-toolkit" className={`block text-sm ${tokens.link}`}>Practical AI Toolkit</Link>
+                <Link href="/ai-model-guide" className={`block text-sm ${tokens.link}`}>Current model and tool guide</Link>
                 <Link href="/model-selection" className={`block text-sm ${tokens.link}`}>Model Selection Guide</Link>
                 <Link href="/mindset"         className={`block text-sm ${tokens.link}`}>Mindset</Link>
                 <Link href="/glossary"        className={`block text-sm ${tokens.link}`}>Jargon Buster</Link>
