@@ -10,6 +10,9 @@ import { JOURNEY_PRACTICE, JOURNEY_LESSON_PROMPTS } from '../../data/journey-pra
 import Link from 'next/link'
 import { ProgressBar, TierBadge, Spinner, LessonFeedback, MobileLearnerNav } from '../../components/ui'
 import Icon from '../../components/Icon'
+import { ModuleOverview, ReadingOutline, LearningOutcomes, LearningRecap, LearningResources } from '../../components/LearningEnhancements'
+import { prepareLesson } from '../../lib/lesson-navigation.mjs'
+import learningStyles from '../../styles/LearningEnhancements.module.css'
 
 // ── Quiz Component ────────────────────────────────────────────────────────────
 const SIMULATION_LINKS = {"2":["workforce","Map a human–AI team and identify the accountable decision owner."],"4":["strategy","Compare the investment options against value, feasibility and risk."],"9":["strategy","Translate the budget choices into a benefit baseline and stage gates."],"10":["cyber","Review how approval, oversight and incident escalation protect stakeholders."],"14":["strategy","Convert your strategic investment decisions into a staged execution roadmap."],"15":["cyber","Apply the layered controls from this module in a fictional incident."],"16":["cyber","Translate the incident decisions into policy requirements and named owners."]}
@@ -286,6 +289,8 @@ export default function CoursePage({ onTab } = {}) {
 
   const activeLesson = accessible.find(l => l.id === activeLessonId)
   const activeMod    = MODULES[activeModIdx]
+  const visibleModuleLessons = accessible.filter(l => l.moduleIdx === activeModIdx)
+  const presentation = prepareLesson(activeLesson?.content, activeLesson?.id)
   const curIdx       = accessible.findIndex(l => l.id === activeLessonId)
   const prevLesson   = curIdx > 0 ? accessible[curIdx - 1] : null
   const nextLesson   = curIdx < accessible.length - 1 ? accessible[curIdx + 1] : null
@@ -381,12 +386,12 @@ export default function CoursePage({ onTab } = {}) {
 
             return (
               <div key={mod.id}>
-                <button onClick={() => setExpanded(p => ({ ...p, [mi]: !p[mi] }))}
+                <button type="button" aria-expanded={isExpanded} onClick={() => setExpanded(p => ({ ...p, [mi]: !p[mi] }))}
                   className={`w-full flex items-center gap-3 px-4 py-3 border-b border-gray-100 transition-colors ${isActiveMod ? 'bg-blue/10' : 'hover:bg-gray-50'}`}>
                   <span className="flex-shrink-0 text-blue-bright"><Icon name={mod.icon} size={16} /></span>
                   <div className="flex-1 min-w-0 text-left">
                     <div className="text-[10px] text-gray-500 font-display">M{mod.number}</div>
-                    <div className="text-xs font-display font-bold text-gray-900 break-words">{mod.title}</div>
+                    <div className="text-sm font-display font-bold text-gray-900 break-words">{mod.title}</div>
                     <ProgressBar light value={modProg} className="mt-1.5" />
                   </div>
                   <div className="flex flex-col items-end gap-1 flex-shrink-0">
@@ -409,13 +414,14 @@ export default function CoursePage({ onTab } = {}) {
                       const active = lesson.id === activeLessonId
                       const al     = accessible.find(a => a.id === lesson.id)
                       return (
-                        <button key={lesson.id} onClick={() => al && goTo(al)}
-                          className={`w-full flex items-start gap-3 px-4 py-2.5 pl-10 border-b border-gray-100 transition-colors text-left ${active ? 'bg-blue/15' : 'hover:bg-gray-50'}`}>
+                        <button key={lesson.id} type="button" aria-current={active ? "step" : undefined} onClick={() => al && goTo(al)}
+                          className={`min-h-[48px] w-full flex items-start gap-3 px-4 py-3 pl-7 border-b border-gray-100 transition-colors text-left ${active ? 'bg-emerald-50 border-l-4 border-l-emerald-700' : 'hover:bg-gray-50'}`}>
                           <div className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] ${done ? 'bg-success border-success text-navy font-bold' : active ? 'border-blue bg-blue/20' : 'border-gray-300'}`}>
                             {done ? '✓' : <span className="text-gray-500">{li + 1}</span>}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className={`text-[11px] leading-snug ${active ? 'text-gray-900 font-display font-bold' : 'text-gray-700'}`}>{lesson.title}</div>
+                            <div className={`text-sm leading-snug ${active ? 'text-gray-900 font-display font-bold' : 'text-gray-700'}`}>{lesson.title}</div>
+                            <div className="text-xs text-slate-600 mt-1">{active?'Current lesson':done?'Completed':'Not started'}{lesson.duration?' · '+lesson.duration:''}</div>
                             {lesson.tier && lesson.tier !== 'individual' && <TierBadge tier={lesson.tier} label={lesson.tier === 'smb' ? 'Journey' : 'Pro'} className="mt-1 text-[9px] py-0.5 px-2" />}
                           </div>
                         </button>
@@ -455,7 +461,7 @@ export default function CoursePage({ onTab } = {}) {
           </div>
         </div>
 
-        <div className="w-full min-w-0 max-w-3xl mx-auto px-3 sm:px-4 py-6 lg:px-6 lg:py-10">
+        <div className={learningStyles.professionalReading}>
           {showQuiz && activeQuiz ? (
             <>
               <div className="mb-8">
@@ -478,6 +484,9 @@ export default function CoursePage({ onTab } = {}) {
             </>
           ) : activeLesson ? (
             <>
+              <ModuleOverview title={activeMod.title} description={activeMod.description} lessons={visibleModuleLessons} currentId={activeLessonId} isDone={isCompleted} goTo={goTo}/>
+              <div className={learningStyles.readingGrid}>
+               <div className={learningStyles.readingColumn}>
               <div className="mb-8">
                 <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -491,7 +500,9 @@ export default function CoursePage({ onTab } = {}) {
                 <p className="text-gray-500">{activeLesson.moduleTitle}</p>
               </div>
 
-              <LessonContent content={activeLesson.content} />
+              <ReadingOutline key={activeLessonId} topics={presentation.topics}/>
+              <LearningOutcomes topics={presentation.topics}/>
+              <LessonContent content={presentation.html} />
               {activeLesson && JOURNEY_LESSON_PROMPTS[activeLesson.id] && (
                 <div className="my-5 flex gap-3 rounded-xl border border-blue/20 bg-blue/5 p-4" data-testid="journey-lesson-practice">
                   <span aria-hidden="true" className="text-xl">✍️</span>
@@ -555,6 +566,8 @@ export default function CoursePage({ onTab } = {}) {
                 </div>
               )}
 
+              <LearningRecap lesson={activeLesson} lessons={visibleModuleLessons} isDone={isCompleted} goTo={goTo}/>
+              <LearningResources key={activeMod.id} lesson={activeLesson} lessons={visibleModuleLessons} allLessons={accessible} scope={activeMod.id} prompts={JOURNEY_LESSON_PROMPTS}/>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-gray-200">
                 <button onClick={() => prevLesson && goTo(prevLesson)}
                   className={`flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 transition-colors ${!prevLesson ? 'invisible' : ''}`}>
@@ -564,7 +577,7 @@ export default function CoursePage({ onTab } = {}) {
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   {!isCompleted(activeLessonId) ? (
                     <button onClick={handleComplete} disabled={completing}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-success/10 border border-success/30 text-success font-display font-bold text-sm rounded-lg hover:bg-success/20 transition-all disabled:opacity-50">
+                      className="flex items-center gap-2 px-5 py-2.5 bg-[#176b5d] border border-[#176b5d] text-[#ffffff] font-display font-bold text-sm rounded-lg hover:bg-[#0c5347] transition-all disabled:opacity-50">
                       {completing ? <Spinner size="sm"/> : '✓'} Mark Complete
                     </button>
                   ) : (
@@ -598,6 +611,9 @@ export default function CoursePage({ onTab } = {}) {
                   )}
                 </div>
               )}
+               </div>
+               <ReadingOutline desktop topics={presentation.topics}/>
+              </div>
             </>
           ) : (
             <div className="text-center text-gray-500 py-20">Select a lesson from the sidebar to begin.</div>
