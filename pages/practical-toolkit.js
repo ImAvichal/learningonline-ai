@@ -8,8 +8,8 @@ import { nativeResourceFor } from '../data/practical-native-resources.mjs'
 import { STARTER_PROMPTS, STARTER_RESOURCES, PRACTICAL_LABS, PRACTICAL_CATEGORIES, findStarterPrompts, buildPracticalPrompt } from '../data/practical-toolkit.mjs'
 
 const panel = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 min-w-0'
-const action = 'inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#27786e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1d6259] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#27786e]'
-const secondary = 'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-[#13233d] hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#27786e]'
+const action = 'leo-resource-primary inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#27786e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1d6259] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#27786e]'
+const secondary = 'leo-resource-secondary inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-[#13233d] hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#27786e]'
 
 export default function PracticalToolkit(){
  const router=useRouter()
@@ -52,13 +52,13 @@ export default function PracticalToolkit(){
  return <>
   <PublicPageMeta title="Practical AI Toolkit: Prompts and Worksheets | LeO AI" description="Practise AI for Excel formulas, presentations, email, projects and everyday life with downloadable starter worksheets and an editable prompt builder." path="/practical-toolkit"/>
   <Nav/>
-  <main className="min-h-screen bg-slate-50 pt-24 pb-16 text-[#13233d]">
+  <main className="leo-resource-surface min-h-screen bg-slate-50 pt-24 pb-16 text-[#13233d]">
    <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-7">
-    <header className="rounded-3xl bg-[#13233d] p-6 sm:p-9 text-white border-b-4 border-[#F4BC4B]">
+    <header className="leo-resource-hero rounded-3xl bg-[#13233d] p-6 sm:p-9 text-white border-b-4 border-[#F4BC4B]">
      <p className="text-sm font-semibold text-[#c5e4de]">LearningOnline.ai · Practical Toolkit</p>
      <h1 className="mt-2 text-3xl sm:text-5xl font-display font-bold tracking-tight">Get things done with AI</h1>
      <p className="mt-3 text-base sm:text-lg text-slate-200 max-w-2xl">Find a task, customise a prompt, practise with fictional data and check your work. Free starter resources; no account required.</p>
-     <div className="mt-5 flex flex-wrap gap-3"><a className={action} href="#builder">Build a prompt</a><a className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-400 px-4 py-2 text-white text-sm font-semibold" href="#worksheets">Download Office templates</a></div>
+     <div className="mt-5 flex flex-wrap gap-3"><a className={action} href="#builder">Build a prompt</a><a className="leo-resource-hero-secondary inline-flex min-h-[44px] items-center rounded-lg border border-slate-400 px-4 py-2 text-white text-sm font-semibold" href="#worksheets">Download Office templates</a></div>
     </header>
     <section id="builder" className="scroll-mt-24" aria-label="Prompt builder">
      <div className="grid gap-4 lg:grid-cols-[minmax(230px,1fr)_minmax(0,2fr)]">

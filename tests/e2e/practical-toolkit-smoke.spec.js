@@ -74,3 +74,50 @@ test('Native Office companions download exact verified content for each of the 1
  expect((await request.get('/practical-toolkit/native/unverified-private.xlsx')).status()).toBe(404)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy()
 })
+
+// Visibility alone does not establish readable text. Test the rendered colour
+// pair, including inherited backgrounds, for both light and dark themes.
+async function expectReadable(locator) {
+ await expect(locator).toBeVisible()
+ const contrast=await locator.evaluate(el=>{
+  const channels=v=>v.match(/[\d.]+/g).map(Number)
+  const fg=channels(getComputedStyle(el).color)
+  let current=el,bg
+  while(current){
+   const candidate=channels(getComputedStyle(current).backgroundColor)
+   if(candidate.length===3||candidate[3]===1){bg=candidate;break}
+   if(candidate[3]>0)throw new Error('Contrast sample needs an opaque background')
+   current=current.parentElement
+  }
+  if(!bg||(fg.length===4&&fg[3]!==1))throw new Error('Contrast colours unavailable')
+  const lum=rgb=>rgb.slice(0,3).map(c=>{const n=c/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4}).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0)
+  const l=[lum(fg),lum(bg)].sort((a,b)=>b-a)
+  return (l[0]+.05)/(l[1]+.05)
+ })
+ expect(contrast).toBeGreaterThanOrEqual(4.5)
+}
+
+for(const theme of ['light','dark']){
+ test('Resource text has 4.5:1 contrast in '+theme+' theme',async({page})=>{
+  await page.goto('/practical-toolkit')
+  await page.locator('html').evaluate((el,t)=>{el.dataset.theme=t},theme)
+  const hero=page.locator('.leo-resource-hero')
+  await expectReadable(hero.locator('h1'))
+  for(const p of await hero.locator('p').all())await expectReadable(p)
+  for(const link of await hero.getByRole('link').all())await expectReadable(link)
+  await expectReadable(page.getByRole('button',{name:'Copy prompt',exact:true}))
+  await expectReadable(page.getByRole('link',{name:'Download XLSX',exact:true}).first())
+  await expectReadable(page.getByRole('button',{name:'Download prompt (TXT)'}))
+  // Hover and keyboard-focus states must remain legible as well.
+  await hero.getByRole('link',{name:'Build a prompt'}).hover()
+  await expectReadable(hero.getByRole('link',{name:'Build a prompt'}))
+  await hero.getByRole('link',{name:'Download Office templates'}).focus()
+  await expectReadable(hero.getByRole('link',{name:'Download Office templates'}))
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()
+  await page.goto('/ai-model-guide')
+  await page.locator('html').evaluate((el,t)=>{el.dataset.theme=t},theme)
+  await expectReadable(page.locator('.leo-resource-hero h1'))
+  await expectReadable(page.getByRole('link',{name:'Try a practical exercise'}))
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()
+ })
+}
