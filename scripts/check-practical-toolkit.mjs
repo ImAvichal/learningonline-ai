@@ -38,10 +38,13 @@ assert.equal(PROVIDERS.length,4)
 assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(GUIDE_REVIEWED))
 assert.ok(PROVIDERS.every(r=>r.source.startsWith('https://')&&r.try&&r.date))
 assert.equal(TASK_CHECKS.length,5)
-// This public-only release leaves authenticated routes and access logic byte-identical to the tested production baseline.
+// Approved 29 Dec course UI release: re-pin only the authorised layout change.
+// All original commercial/authentication locks remain. Also pin parent presentation and professional curriculum.
 const unchanged={
   "pages/dashboard/index.js": "d90ea2e3648cbe83cea29c39438ef3a6c58a393d",
-  "pages/dashboard/course.js": "76417a64933d5730d4fa2d90b143fe3e6544f518",
+  "pages/dashboard/course.js": "5a8668469b3f6b6437b45861a23c98298245a0de",
+  "pages/parents.js": "dc6d2377c9b3830622c54257ffe753ac6fa446c6",
+  "data/modules.js": "30c6a4104215718df48e408ef704adfe194f7f40",
   "pages/dashboard/templates.js": "8562ea514604f4a56c2bb06be6f13981d0d8118f",
   "data/templates.js": "baae76ec2fe8918c31b89f1cd041643c5dca1b4e",
   "lib/auth.js": "11950b7e09c6fb9ba85df4f74af2e91a731ae2d6",
@@ -54,13 +57,23 @@ const unchanged={
 }
 function gitBlobHash(bytes){return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}
 for(const [file,sha] of Object.entries(unchanged)) assert.equal(gitBlobHash(fs.readFileSync(file)),sha,'Protected baseline changed: '+file)
+
+// Independently lock the previous access, completion and curriculum blocks.
+function protectedBlock(file,start,end){const s=fs.readFileSync(file,'utf8');const a=s.indexOf(start),b=s.indexOf(end,a);assert.ok(a>=0&&b>a,'Missing protected block: '+file);return createHash('sha256').update(s.slice(a,b)).digest('hex')}
+assert.equal(protectedBlock("pages/dashboard/course.js","function ModuleQuiz(","// ── Lesson Content Renderer"),"bb5c0e862f5273eb7da2d161ff4744df0c32daec65f3ad14e140f345717fde14","Module quiz changed")
+assert.equal(protectedBlock("pages/dashboard/course.js","  const LESSON_TIER_RANK","  // ── Determine initial lesson"),"f1025b2ed125051cdb1498038bc10fb0edcdeec74625c0ae794467a805e226e2","Tier filtering changed")
+assert.equal(protectedBlock("pages/dashboard/course.js","  const handleComplete = async () => {","  const totalPct = getTotalProgress()"),"9bde36b3919f897587f0f6799d875ac361f0a0a1c0d969c74d1c3f37c335f28f","Completion and progression changed")
+assert.equal(protectedBlock("pages/dashboard/course.js","  if (loading || !user) return null","  return (\n    <div className=\"flex min-h-screen"),"0fa2512f599cc33a9884cede6d4e34077b40a49dba71201e8398df3434f846ee","Course access gates changed")
+assert.equal(protectedBlock("pages/parents.js","const LESSONS = [","const DOWNLOADABLE ="),"814c47dcbc7ad6437441727b1df1ad9ba8fd93d3540d2fd6db6a3303c3c54380","Authored parent lesson content changed")
+assert.equal(protectedBlock("pages/parents.js","  const markDone = async () => {","\n  return (\n    <>"),"21e48a37b3fb89191ce105848e2089452bce32bec8ca1c86c4e70d5f856529b0","Parent completion changed")
+assert.equal(protectedBlock("pages/parents.js","  // Gate: requires login.","  const lesson = LESSONS[activeLesson]"),"f69c24529f499d680f3777723c53b0d6e0d7904e46348dbd8f553f94e075ccc7","Parent access gates changed")
 const navigation=fs.readFileSync('components/ui.js','utf8')
 assert.equal(gitBlobHash(Buffer.from(navigation.replace("          <NavLink href=\"/practical-toolkit\">Practical tools</NavLink>\n",'').replace("          <MobileLink href=\"/practical-toolkit\" onClick={() => setOpen(false)}>Practical tools</MobileLink>\n",''))),"38c94210fd53e3d71f80712ae4be1f10a4e8fd15",'Shared UI changes outside public navigation')
 const publicPage=fs.readFileSync('pages/practical-toolkit.js','utf8')
 assert.ok(!publicPage.includes('practical-prompt-catalogue.json'))
 assert.ok(!fs.existsSync('public/practical-prompt-catalogue.json'))
 assert.ok(!fs.existsSync('data/practical-prompt-catalogue.json'))
-console.log('PASS: 19 public starters, 12 downloadable worksheets, 12 guided labs, 4 provider examples; protected production code unchanged')
+console.log('PASS: 19 public starters, 12 downloadable worksheets, 12 guided labs, 4 provider examples; protected production access/commercial code unchanged; approved course UI pinned')
 
 
 assert.equal(NATIVE_RESOURCES.length,12)
