@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 import fs from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { NATIVE_RESOURCES } from '../../data/practical-native-resources.mjs'
 
 test('Practical Toolkit: free prompt search, copy fallback and actual file downloads', async ({page,request})=>{
  await page.goto('/practical-toolkit')
@@ -46,5 +48,29 @@ test('Toolkit linked from existing Prompt Lab; dated model guide is available',a
  await expect(page.getByText('Claude Sonnet 5.6 and Opus 5.6')).toBeVisible()
  await expect(page.getByRole('link',{name:'Official provider source'})).toHaveCount(4)
  expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://www.learningonline.ai/ai-model-guide')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy()
+})
+
+
+
+test('Native Office companions download exact verified content for each of the 12 public starter topics',async({page,request})=>{
+ await page.goto('/practical-toolkit')
+ for(const r of NATIVE_RESOURCES){
+  const link=page.locator('article a[href="'+r.file+'"]')
+  await expect(link).toHaveText('Download '+r.format)
+  const response=await request.get(r.file)
+  expect(response.status()).toBe(200)
+  const bytes=await response.body()
+  expect(bytes.length).toBe(r.bytes)
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(r.sha256)
+  expect(response.headers()['content-type']).toContain(r.mime)
+ }
+ const formula=page.locator('article a[href="/practical-toolkit/native/formula-lab.xlsx"]')
+ const promise=page.waitForEvent('download')
+ await formula.click()
+ const d=await promise
+ expect(d.suggestedFilename()).toBe('formula-lab.xlsx')
+ expect((await fs.readFile(await d.path())).subarray(0,4).toString('hex')).toBe('504b0304')
+ expect((await request.get('/practical-toolkit/native/unverified-private.xlsx')).status()).toBe(404)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy()
 })

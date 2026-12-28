@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { NATIVE_RESOURCES, nativeResourceFor } from '../data/practical-native-resources.mjs'
 import { STARTER_PROMPTS, STARTER_RESOURCES, PRACTICAL_LABS, PRACTICAL_CATEGORIES, findStarterPrompts, buildPracticalPrompt, labsForModule } from '../data/practical-toolkit.mjs'
 import { GUIDE_REVIEWED, PROVIDERS, TASK_CHECKS } from '../data/practical-model-guide.mjs'
 const full=JSON.parse(fs.readFileSync('data/practical-prompt-catalogue.json','utf8')).recipes
@@ -53,3 +55,24 @@ assert.ok(!publicPage.includes('practical-prompt-catalogue.json'))
 assert.ok(!fs.existsSync('public/practical-prompt-catalogue.json'))
 assert.ok(fs.readFileSync('pages/dashboard/templates.js','utf8').includes('download not yet verified'))
 console.log('PASS: 60 recipes, 19 public starters, 12 downloadable worksheets, 12 linked labs, 4 provider examples, fail-closed legacy-tier mapping, source-only full catalogue')
+
+
+assert.equal(NATIVE_RESOURCES.length,12)
+assert.equal(new Set(NATIVE_RESOURCES.map(r=>r.id)).size,12)
+assert.deepEqual(NATIVE_RESOURCES.map(r=>r.id).sort(),STARTER_RESOURCES.map(r=>r.id).sort())
+assert.equal(NATIVE_RESOURCES.filter(r=>r.format==='XLSX').length,5)
+assert.equal(NATIVE_RESOURCES.filter(r=>r.format==='PPTX').length,2)
+assert.equal(NATIVE_RESOURCES.filter(r=>r.format==='DOCX').length,5)
+for(const r of NATIVE_RESOURCES){
+ assert.equal(r.access,'public-starter')
+ assert.match(r.file,/^\/practical-toolkit\/native\/[a-z0-9-]+\.(xlsx|pptx|docx)$/)
+ assert.equal(r.file,'/practical-toolkit/native/'+r.filename)
+ assert.equal(nativeResourceFor(r.id),r)
+ const b=fs.readFileSync(path.join('public',r.file))
+ assert.equal(b.length,r.bytes)
+ assert.equal(b.subarray(0,4).toString('hex'),'504b0304')
+ assert.equal(createHash('sha256').update(b).digest('hex'),r.sha256)
+}
+assert.deepEqual(fs.readdirSync('public/practical-toolkit/native').sort(),NATIVE_RESOURCES.map(r=>r.filename).sort())
+assert.equal(nativeResourceFor('unverified-private'),null)
+console.log('PASS: 12 native Office companions with exact byte lengths and SHA-256, deliberately public starter mapping only')

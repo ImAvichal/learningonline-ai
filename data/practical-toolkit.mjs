@@ -173,7 +173,7 @@ export const PRACTICAL_LABS = [
       "Use a counted duplicate rule and a missing-amount check, not blanket IFERROR(...,0).",
       "Check the formula on valid zero, blank, two repeated IDs and an out-of-region order."
     ],
-    "expected": "Verified NSW Paid total 250; 2 duplicate rows; 1 missing amount. Change A01 to 125 => 275; restore 100. The practice text is not a prebuilt XLSX."
+    "expected": "Verified NSW Paid total 250; 2 duplicate rows; 1 missing amount. Change A01 to 125 => 275; restore 100. The companion XLSX has practice and solution sheets."
   },
   {
     "id": "lookup-reconciliation",
@@ -528,3 +528,4 @@ export function buildPracticalPrompt(id, context = '') {
  return recipe.prompt + '\n\nMy supplied context:\n' + (supplied || '[Replace with approved details.]')
 }
 export const labsForModule = number => PRACTICAL_LABS.filter(l => l.modules.includes(number))
+
