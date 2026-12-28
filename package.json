@@ -14,7 +14,8 @@
     "test:headed": "playwright test --headed",
     "check:release": "node scripts/release-check.mjs",
     "content:refresh": "node scripts/content-refresh.mjs",
-    "check:journey": "node scripts/check-journey.mjs"
+    "check:journey": "node scripts/check-journey.mjs",
+    "check:practical-toolkit": "node scripts/check-practical-toolkit.mjs"
   },
   "dependencies": {
     "@stripe/stripe-js": "^4.1.0",

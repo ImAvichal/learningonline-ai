@@ -12,10 +12,10 @@ const COMPLEXITY = {
 }
 
 const MODELS = [
-  { label:'GPT-4o-mini / Claude Haiku (efficient)',   value:0.00000015 },
-  { label:'GPT-4o / Claude Sonnet (frontier)',        value:0.0000025  },
-  { label:'Gemini 1.5 Flash (fastest)',               value:0.000000075},
-  { label:'Mixed model strategy (recommended)',        value:0.0000005  },
+  { label:'Illustrative AUD $0.15 per million tokens', value:0.00000015 },
+  { label:'Illustrative AUD $2.50 per million tokens', value:0.0000025 },
+  { label:'Illustrative AUD $0.075 per million tokens', value:0.000000075 },
+  { label:'Illustrative AUD $0.50 per million tokens (default)', value:0.0000005 },
 ]
 
 const fmtAUD = (n) => {
@@ -183,11 +183,12 @@ export default function ROICalculator() {
 
               <Card className="p-7">
                 <h3 className="font-display font-bold text-base mb-4">AI Model Cost</h3>
-                <label className="block text-xs font-display font-bold text-muted uppercase tracking-wider mb-2">Model tier selection</label>
+                <label className="block text-xs font-display font-bold text-muted uppercase tracking-wider mb-2">Illustrative blended token cost assumption</label>
                 <select value={inputs.costPerToken} onChange={set('costPerToken')}
                   className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-4 py-3 text-white text-sm outline-none focus:border-blue mb-3">
                   {MODELS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                 </select>
+                <p className="text-xs text-muted mb-2">Scenario assumptions only, not verified current provider prices. Actual input/output rates, tools and fees vary. <Link href="/ai-model-guide" className="underline">Check current model guidance.</Link></p>
                 <p className="text-xs text-muted">
                   Token assumption: {COMPLEXITY[inputs.complexity].tokens.toLocaleString()} tokens/month ({inputs.complexity} complexity)
                 </p>

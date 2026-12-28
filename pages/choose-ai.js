@@ -20,6 +20,7 @@
 // pairings) is additive. No heavy libraries; pure React state + SVG + CSS.
 
 import Head from 'next/head'
+import Link from 'next/link'
 import { useState } from 'react'
 import Footer from '../components/Footer'
 import { Nav } from '../components/ui'
@@ -81,7 +82,7 @@ const CATEGORIES = [
     note: 'Check usage rights for commercial work, and be mindful of generating images of real people or brands.',
     tools: [
       { name: 'Midjourney', why: 'Best-in-class aesthetic quality and artistic control.', badge: 'versatile' },
-      { name: 'DALL·E (ChatGPT)', why: 'Easy conversational image creation — good for quick iterations.', badge: 'beginner' },
+      { name: 'ChatGPT image tools', why: 'Conversational image creation where enabled; check current access and usage rights.', badge: 'beginner' },
       { name: 'Adobe Firefly', why: 'Trained on licensed content; integrates with Adobe tools for commercial work.', badge: 'enterprise' },
     ],
   },
@@ -107,7 +108,7 @@ const CATEGORIES = [
     note: 'Voice cloning has clear ethical and consent implications — only clone voices you have permission to use.',
     tools: [
       { name: 'ElevenLabs', why: 'Highly natural voice generation and cloning across many languages.', badge: 'versatile' },
-      { name: 'Whisper (OpenAI)', why: 'Accurate, free transcription — strong with accents and noise.', badge: 'free' },
+      { name: 'OpenAI transcription tools', why: 'Speech transcription where supported; check current access, consent and costs.' },
       { name: 'Descript', why: 'Combined transcription, editing, and voice tools in one workflow.' },
     ],
   },
@@ -120,7 +121,7 @@ const CATEGORIES = [
     note: 'AI decks are a strong starting point but usually need a human pass for narrative flow and polish.',
     tools: [
       { name: 'Gamma', why: 'Generates clean, modern decks from a prompt or outline.', badge: 'versatile' },
-      { name: 'Tome', why: 'Narrative-led presentations with built-in visuals.' },
+      { name: 'Microsoft 365 Copilot', why: 'Presentation assistance in eligible Office plans; verify native editability and access.' },
       { name: 'Copilot (PowerPoint)', why: 'Builds decks inside PowerPoint if you live in Microsoft 365.', badge: 'enterprise' },
     ],
   },
@@ -256,7 +257,7 @@ export default function ChooseAI() {
           />
 
           <p className="text-center text-xs text-muted max-w-lg mx-auto leading-relaxed mt-6">
-            Different AI tools serve different purposes. The goal isn&rsquo;t one winner — it&rsquo;s matching the right capability to the task in front of you.
+            Different AI tools serve different purposes. The goal isn&rsquo;t one winner — it&rsquo;s matching the right capability to the task in front of you. <Link href="/ai-model-guide" className="underline font-semibold">See dated model and tool guidance.</Link>
           </p>
         </div>
 
