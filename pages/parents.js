@@ -5,7 +5,7 @@
 
 import Head from 'next/head'
 import Footer from '../components/Footer'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import { Nav, Card, SectionLabel, Reveal, Button, Spinner, LessonFeedback } from '../components/ui'
@@ -14,6 +14,9 @@ import { useAuth } from '../lib/auth'
 import { trackFunnelStep } from '../lib/gtm'
 import { PARENT_REFRESH_BY_ID } from '../data/parent-lesson-refresh'
 import { LessonFamilyActivity } from '../components/FamilyActivities'
+import { ModuleOverview, ReadingOutline, LearningOutcomes, LearningRecap, LearningResources } from '../components/LearningEnhancements'
+import { prepareLesson } from '../lib/lesson-navigation.mjs'
+import learningStyles from '../styles/LearningEnhancements.module.css'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MODULE CONTENT
@@ -704,6 +707,15 @@ export default function ParentsModule() {
       setCompleted(next)
     }
   }, [user?.progress])
+  const seededForAccount = useRef(null)
+  useEffect(() => {
+    if (loading || !user?.id || !user.progress || seededForAccount.current === user.id) return
+    seededForAccount.current = user.id
+    const explicit = new URLSearchParams(window.location.search).get('lesson')
+    const target = explicit ? LESSONS.findIndex(l => l.id === explicit) : -1
+    const resume = LESSONS.findIndex(l => !user.progress[l.id])
+    setActiveLesson(target >= 0 ? target : resume >= 0 ? resume : 0)
+  }, [loading, user?.id, user?.progress])
   const [showGuide,    setShowGuide]    = useState(false)
   const [signingOut, setSigningOut] = useState(false)
 
@@ -726,6 +738,10 @@ export default function ParentsModule() {
   if (!user) return null
 
   const lesson = LESSONS[activeLesson]
+  const parentLessons = LESSONS.map(l=>({...l,content:l.content+(PARENT_REFRESH_BY_ID[l.id]||'')}))
+  const presentation = prepareLesson(wrapParentTables(parentLessons[activeLesson].content),lesson.id)
+  const isDone = id=>!!completed[id]
+  const goTo = target=>{const idx=LESSONS.findIndex(l=>l.id===target.id);if(idx>=0){setActiveLesson(idx);window.scrollTo({top:0,behavior:'smooth'})}}
   const pct    = Math.round((Object.keys(completed).length / LESSONS.length) * 100)
 
   const markDone = async () => {
@@ -793,7 +809,7 @@ export default function ParentsModule() {
           <Link href="/parent-guide?from=parents" className="parent-nav-item">Parent guide</Link>
           <button type="button" disabled={signingOut} className="parent-nav-item parent-sign-out" onClick={async()=>{setSigningOut(true);try{await logout()}finally{setSigningOut(false)}}}>{signingOut?'Signing out…':'Sign out'}</button>
         </nav>
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 min-w-0">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 min-w-0">
 
           {/* Header */}
           <div className="mb-5 sm:mb-8 pt-4 sm:pt-6">
@@ -817,7 +833,7 @@ export default function ParentsModule() {
             </div>
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] gap-4 lg:gap-8">
+          <div className={learningStyles.parentLayout}>
 
             {/* Mobile lesson selector */}
             <div className="lg:hidden min-w-0 mb-1">
@@ -839,27 +855,12 @@ export default function ParentsModule() {
               </select>
             </div>
 
-            {/* Sidebar — lesson list (hidden on mobile) */}
-            <div className="hidden lg:block space-y-1.5">
-              {LESSONS.map((l, i) => (
-                <button key={l.id} onClick={() => { setActiveLesson(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${
-                    activeLesson === i
-                      ? 'border-blue/40 bg-blue/10'
-                      : 'border-white/5 bg-white/[0.02] hover:border-white/10'
-                  }`}>
-                  <span className="text-lg flex-shrink-0 mt-0.5">
-                    {completed[l.id] ? <Icon name="✅" size={16} className="text-success" /> : <Icon name={l.icon} size={16} className="text-blue-bright" />}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[10px] text-muted font-display mb-0.5">Lesson {l.number}</div>
-                    <div className={`text-xs font-display font-bold leading-snug ${activeLesson === i ? 'text-white' : 'text-white/75'}`}>
-                      {l.title}
-                    </div>
-                    <div className="text-[10px] text-muted mt-0.5">{l.duration}</div>
-                  </div>
-                </button>
-              ))}
+            {/* Desktop map retains all nine lessons and visible status. */}
+            <aside className={learningStyles.parentSidebar} aria-label="Parent module lessons">
+              {LESSONS.map((l,i)=><button type="button" key={l.id} aria-current={activeLesson===i?'step':undefined} onClick={()=>goTo(l)} className={learningStyles.parentMapButton}>
+                <span className={learningStyles.parentStep}>{completed[l.id]?'✓':i+1}</span>
+                <span><strong>{l.title}</strong><small>{activeLesson===i?'Current lesson':completed[l.id]?'Completed':'Not started'} · {l.duration}</small></span>
+              </button>)}
 
               {/* Download guide */}
               <button onClick={() => setShowGuide(true)}
@@ -886,10 +887,13 @@ export default function ParentsModule() {
                   </Link>
                 </div>
               )}
-            </div>
+            </aside>
 
             {/* Lesson content */}
             <div className="min-w-0 max-w-full" data-testid="parent-reading-pane">
+              <ModuleOverview title="Parents & Caregivers" description="Practical AI guidance for your family." lessons={parentLessons} currentId={lesson.id} isDone={isDone} goTo={goTo}/>
+              <div className={learningStyles.readingGrid}>
+               <div className={learningStyles.readingColumn}>
               <article className="parent-lesson-card bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 lg:p-8 prose-lesson mb-5 min-w-0 max-w-full">
                 <div className="flex items-start justify-between gap-3 mb-4 sm:mb-6 flex-wrap">
                   <div className="min-w-0 max-w-full">
@@ -905,13 +909,17 @@ export default function ParentsModule() {
                     <h2 className="font-display font-bold text-xl sm:text-2xl break-words" data-testid="parent-lesson-title">{lesson.title}</h2>
                   </div>
                 </div>
-                <div className="parent-lesson-body min-w-0 max-w-full" dangerouslySetInnerHTML={{ __html: wrapParentTables(lesson.content + (PARENT_REFRESH_BY_ID[lesson.id] || '')) }} />
+                <ReadingOutline key={lesson.id} topics={presentation.topics}/>
+                <LearningOutcomes topics={presentation.topics}/>
+                <div className="parent-lesson-body min-w-0 max-w-full" dangerouslySetInnerHTML={{ __html: presentation.html }} />
                   <LessonFeedback user={user} moduleId="parents" lessonId={lesson.id} />
               </article>
 
               <LessonFamilyActivity key={lesson.id} lessonId={lesson.id} />
               {lesson.number === 9 && <div className="mb-5 text-sm"><Link href="/playground#family-agreement" className="font-semibold text-blue-bright">Build your Family AI Agreement →</Link></div>}
 
+              <LearningRecap lesson={lesson} lessons={parentLessons} isDone={isDone} goTo={goTo}/>
+              <LearningResources lesson={parentLessons[activeLesson]} lessons={parentLessons} scope="parents" parents/>
               {/* Navigation */}
               <div className="grid grid-cols-1 sm:flex sm:items-center sm:justify-between gap-3">
                 <button
@@ -933,6 +941,9 @@ export default function ParentsModule() {
                     : 'Mark Complete & Next →'
                   }
                 </button>
+              </div>
+               </div>
+               <ReadingOutline desktop topics={presentation.topics}/>
               </div>
             </div>
           </div>
