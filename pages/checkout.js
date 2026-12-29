@@ -22,7 +22,7 @@ import { useRegion } from '../lib/region'
 import { REGIONAL_PRICING } from '../data/tiers'
 import { Card, Spinner, TierBadge, Input, Logo } from '../components/ui'
 import { TIERS, getPriceLabel } from '../data/tiers'
-import { trackBeginCheckout } from '../lib/gtm'
+import { trackBeginCheckout, trackSignUp } from '../lib/gtm'
 
 // ── In-page auth panel (left column when not signed in) ──────────────────────
 // Sign-up and sign-in complete IN PLACE — no navigation. Supabase email
@@ -61,6 +61,7 @@ function CheckoutAuthPanel({ returnUrl }) {
       setSubmitting(true)
       const res = await signup(form.email, form.password, form.name)
       if (res.success) {
+        trackSignUp({method:'email'})
         // Hard-navigate to the same checkout URL so a fresh mount re-reads the
         // persisted session via init(). This avoids relying on the
         // onAuthStateChange listener to propagate `user` in place, which is
@@ -173,7 +174,7 @@ function CheckoutAuthPanel({ returnUrl }) {
 }
 
 export default function Checkout() {
-  const { user, loading: authLoading, updateUser } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const router  = useRouter()
   const { tier: tierId = 'journey', interval = 'monthly', payment_success, cancelled } = router.query
   const tier    = TIERS[tierId] || TIERS.journey
@@ -189,7 +190,6 @@ export default function Checkout() {
   const isFreeTier = tierId === 'parents' || tier.free === true
 
   const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
   const [error,   setError]   = useState('')
 
   // Where OAuth returns to (survives the provider round-trip via /auth/callback)
@@ -200,14 +200,17 @@ export default function Checkout() {
   const userRank   = user?.tier && user.tier !== 'parents' ? (TIER_RANK[user.tier] ?? 0) : -1
   const targetRank = TIER_RANK[tierId] ?? 0
   const isUpgrade  = userRank >= 0 && userRank < targetRank
-  const alreadyHas = userRank >= targetRank && user?.tier !== 'parents' && !isFreeTier
+  // A complimentary Journey trial is access, not an already-paid entitlement.
+  const isJourneyTrial = user?.tier === 'journey' && Boolean(user.journeyExpiresAt)
+  const alreadyHas = userRank >= targetRank && user?.tier !== 'parents' && !isFreeTier && !(tierId === 'journey' && isJourneyTrial)
+  const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  const paymentsConfigured = Boolean(stripeKey && !stripeKey.includes('YOUR_KEY') && stripeKey.startsWith('pk_'))
 
-  // Demo-mode / legacy success handling (kept — harmless, supports no-Stripe preview)
+  // A browser query string must never grant access or confirm payment.
   useEffect(() => {
-    if (payment_success === 'true' && user && !success) grantAccess()
-    if (cancelled === 'true') setError('Payment was cancelled. You can try again below.')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payment_success, cancelled, user])
+    if (payment_success === 'true') setError('Payment must be verified through Stripe. If you have paid, please contact support.')
+    else if (cancelled === 'true') setError('Payment was cancelled. You can try again below.')
+  }, [payment_success, cancelled])
 
   // begin_checkout — fire once for an authenticated user viewing a paid tier they don't own
   useEffect(() => {
@@ -222,32 +225,15 @@ export default function Checkout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.isReady, user, tierId, interval, alreadyHas, isFreeTier])
 
-  const grantAccess = () => {
-    updateUser({ tier: tierId, user_type: tierId, enrolledAt: new Date().toISOString() })
-    setSuccess(true)
-    setTimeout(() => router.push('/dashboard'), 2500)
-  }
-
-  // Free Parents path: auth is already enforced by render; skip payment, enrol, go to dashboard
-  const handleFreeEnrol = async () => {
-    setLoading(true); setError('')
-    try {
-      await updateUser({ tier: tierId, user_type: tierId, enrolledAt: new Date().toISOString() })
-      router.push('/dashboard')
-    } catch (err) {
-      setError('Could not complete enrolment. Please try again.')
-      setLoading(false)
-    }
-  }
+  // Parents lessons are freely accessible to authenticated learners of every tier.
+  // Do not overwrite a paid or trial entitlement when opening them.
+  const handleFreeEnrol = () => router.push('/parents')
 
   const handlePay = async () => {
     setLoading(true); setError('')
     console.log('[Checkout] Plan:', tierId, '| Interval:', interval, '| Region:', region, '| Price:', priceLabel)
     try {
-      const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-      const isConfigured = stripeKey && !stripeKey.includes('YOUR_KEY') && stripeKey.startsWith('pk_')
-
-      if (isConfigured) {
+      if (paymentsConfigured) {
         const { data: { session } } = await supabase.auth.getSession()
         if (!session?.access_token) throw new Error('Your session has expired. Please sign in again.')
         const res = await fetch('/api/create-checkout-session', {
@@ -259,10 +245,7 @@ export default function Checkout() {
         const { url } = await res.json()
         window.location.href = url
       } else {
-        const isLocal = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
-        if (!isLocal) throw new Error('Payments are temporarily unavailable. Please contact hello@learningonline.ai.')
-        await new Promise(r => setTimeout(r, 500))
-        grantAccess()
+        throw new Error('Payments are temporarily unavailable. Please contact hello@learningonline.ai.')
       }
     } catch (err) {
       setError(err.message || 'Payment failed. Please try again or contact hello@learningonline.ai')
@@ -281,21 +264,6 @@ export default function Checkout() {
       </div>
     )
   }
-
-  // ── Success screen (demo / legacy grant) ──
-  if (success) return (
-    <div className="min-h-screen bg-navy flex items-center justify-center">
-      <div className="text-center max-w-md mx-auto px-6">
-        <div className="text-7xl mb-6">🎉</div>
-        <h1 className="font-display font-black text-3xl mb-3">Welcome to LeO AI!</h1>
-        <p className="text-muted mb-2">Payment confirmed. Your account has been upgraded.</p>
-        <p className="text-sm text-muted">Redirecting to your dashboard...</p>
-        <div className="mt-6">
-          <Link href="/dashboard" className="text-blue-bright hover:underline text-sm font-display font-bold">Go now →</Link>
-        </div>
-      </div>
-    </div>
-  )
 
   // ── Already-owns guard: friendly panel, never a duplicate purchase ──
   if (user && alreadyHas) return (
@@ -319,19 +287,16 @@ export default function Checkout() {
     </div>
   )
 
-  const isDemo = !process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.includes('YOUR_KEY')
-
   const headingText = !user
     ? `You're enrolling in ${tier.name}`
-    : isUpgrade   ? 'Upgrade your subscription'
+    : isUpgrade   ? 'Upgrade your access'
     : isFreeTier  ? `Enrol in ${tier.name}`
     : 'Complete your enrolment'
 
   const primaryLabel = loading
     ? 'Processing…'
     : isFreeTier ? 'Enrol for free →'
-    : isDemo     ? `Simulate Payment — ${priceLabel}`
+    : !paymentsConfigured ? 'Payments temporarily unavailable'
     : `🔒 Pay ${priceLabel} Securely`
 
   const onPrimary = isFreeTier ? handleFreeEnrol : handlePay
@@ -370,7 +335,7 @@ export default function Checkout() {
                             You'll unlock the remaining modules: <strong>Responsible AI</strong>, <strong>Sustainability</strong>, <strong>Multimodal AI & Orchestration</strong>, and the <strong>90-Day Execution Plan</strong> — plus all Pro deliverables and frameworks.
                           </p>
                           <div className="text-xs text-muted leading-relaxed">
-                            <strong className="text-gray-700">Billing:</strong> You've already paid for Journey, so you'll only be charged the difference to Pro — not the full {priceLabel}. The exact amount is confirmed on the next page. One payment, yours for good, including 12 months of content updates. No subscription, nothing recurring.
+                            <strong className="text-gray-700">Billing:</strong> Any eligible completed Journey payment in the same currency is credited towards Pro. Complimentary trial access does not provide a payment credit. Stripe confirms the final amount before you pay. One payment, including 12 months of content updates; no recurring subscription.
                           </div>
                         </div>
                       </div>
@@ -407,9 +372,9 @@ export default function Checkout() {
                           </div>
                         </div>
                       </div>
-                    ) : isDemo ? (
+                    ) : !paymentsConfigured ? (
                       <div className="p-3 rounded-lg bg-amber-400/10 border border-amber-400/20 text-xs text-amber-400">
-                        ⚠️ Demo mode — Stripe keys not configured. Click Pay to simulate enrolment.
+                        Payments are temporarily unavailable. Please contact support instead of attempting payment.
                       </div>
                     ) : (
                       <div className="p-4 rounded-lg bg-blue/8 border border-blue/20">
@@ -429,7 +394,7 @@ export default function Checkout() {
                     )}
                   </Card>
 
-                  <button onClick={onPrimary} disabled={loading}
+                  <button onClick={onPrimary} disabled={loading || (!isFreeTier && !paymentsConfigured)}
                     className="w-full py-4 bg-blue hover:bg-blue-bright text-white font-display font-bold text-base rounded-xl transition-all shadow-[0_0_30px_rgba(26,110,255,0.4)] disabled:opacity-50 flex items-center justify-center gap-3">
                     {loading ? <><Spinner size="md" /> Processing...</> : primaryLabel}
                   </button>

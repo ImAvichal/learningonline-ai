@@ -29,7 +29,7 @@ const PRICING_FAQS = [
   },
   {
     q: 'Can I upgrade from Journey to Pro later?',
-    a: 'Yes, any time from your dashboard. You only pay the difference between what you already paid for Journey and the price of Pro — never the full Pro price again.',
+    a: 'Yes, from your dashboard or this pricing page. An eligible completed Journey payment in the same currency is credited towards Pro. A complimentary trial is not a payment. Stripe confirms the final amount before you purchase.',
   },
   {
     q: 'What is your refund policy?',
@@ -99,7 +99,8 @@ export default function Pricing() {
               const tierRank = { parents: 0, journey: 1, pro: 2 }
               const userRank = user?.tier ? (tierRank[user.tier] ?? 0) : -1
               const cardRank = tierRank[tid] ?? 0
-              const owned = user?.tier === tid
+              const trialJourney = tid === 'journey' && user?.tier === 'journey' && Boolean(user.journeyExpiresAt)
+              const owned = user?.tier === tid && !trialJourney
               const accessibleViaHigher = user?.tier && userRank > cardRank  // e.g. user is 'pro', card is 'journey'
               const upgradeAvailable = user?.tier && userRank < cardRank   // e.g. user is 'journey', card is 'pro'
               return (
@@ -262,7 +263,7 @@ export default function Pricing() {
                 ['Is this self-paced?', 'Yes — fully self-paced with no live sessions. Learn on your schedule and access everything forever.'],
                 ['Do I need technical knowledge?', 'No. Designed for business professionals and leaders. Zero coding required.'],
                 ['What\'s the difference between the tiers?', 'Starting the Journey provides foundational AI learning, practical implementation guidance, and operational workflows. The Pro adds enterprise orchestration, governance, operating models, and the full transformation roadmap.'],
-                ['Can I upgrade later?', 'Yes — email us and we\'ll apply your previous payment as credit toward the higher tier.'],
+                ['Can I upgrade later?', 'Yes — choose Pro from your dashboard or pricing. Eligible completed Journey payments in the same currency are credited automatically; complimentary access is not a payment.'],
                 ['Are payments secure?', 'Yes. All payments are processed by Stripe. We never see or store your card details.'],
                 ['Can I expense this?', 'Yes. We provide a tax invoice for professional development expenses on request.'],
               ].map(([q, a]) => (
