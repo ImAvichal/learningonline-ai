@@ -60,7 +60,7 @@ export default function Terms() {
               </p>
               <ul className="space-y-2.5 text-gray-700 text-[15px]">
                 <li className="flex gap-2.5"><span className="text-blue flex-shrink-0">→</span><span>LeO AI is a learning platform. You pay for access to the modules in your tier.</span></li>
-                <li className="flex gap-2.5"><span className="text-blue flex-shrink-0">→</span><span>Paid tiers are a one-time payment — pay once and it&apos;s yours for good, including 12 months of content updates.</span></li>
+                <li className="flex gap-2.5"><span className="text-blue flex-shrink-0">→</span><span>New Professionals enrolments are a one-time payment — pay once and it&apos;s yours for good, including 12 months of content updates.</span></li>
                 <li className="flex gap-2.5"><span className="text-blue flex-shrink-0">→</span><span><strong>7-day refund window</strong> — request a refund within 7 days of purchase.</span></li>
                 <li className="flex gap-2.5"><span className="text-blue flex-shrink-0">→</span><span>Approved refunds are processed in 3–5 business days.</span></li>
                 <li className="flex gap-2.5"><span className="text-blue flex-shrink-0">→</span><span>Request refunds via the <Link href="/contact" className="text-blue hover:underline font-bold">Contact page</Link> &mdash; select &ldquo;Refund Request&rdquo;.</span></li>
@@ -86,9 +86,8 @@ export default function Terms() {
                 Access depends on the tier you&apos;re enrolled in:
               </p>
               <ul className="space-y-2 list-disc pl-5">
-                <li><strong>Parents &amp; Caregivers</strong> &mdash; a free module covering AI fundamentals for families. Sign-in required.</li>
-                <li><strong>Starting the Journey</strong> &mdash; a one-time purchase covering practical AI capability for professionals, including 12 months of content updates.</li>
-                <li><strong>The Pro</strong> &mdash; a one-time purchase including everything in Starting the Journey, plus enterprise-scale leadership content and 12 months of content updates.</li>
+                <li><strong>Free</strong> &mdash; Parents &amp; Caregivers and public starter resources. Sign-in is required for the parent lessons.</li>
+                <li><strong>Professionals</strong> &mdash; a one-time purchase covering the complete 20-module professional curriculum and 12 months of content updates.</li>
               </ul>
               <p>
                 Your access starts immediately after successful payment. Your progress is saved automatically.
@@ -97,10 +96,10 @@ export default function Terms() {
 
             <Section id="payment" title="3. Payment and billing">
               <p>
-                Starting the Journey and The Pro are both one-time payments, made once at checkout. Payments are processed securely by Stripe; we don&apos;t see or store your card details. There is no subscription and nothing bills you again after your purchase.
+                New Professionals enrolments are one-time payments, made once at checkout. Payments are processed securely by Stripe; we don&apos;t see or store your card details. There is no new recurring subscription for this purchase. Existing enrolments and subscription agreements remain unchanged.
               </p>
               <p>
-                If you upgrade from Starting the Journey to The Pro, you only pay the difference between what you already paid and the price of The Pro &mdash; never the full Pro price twice.
+                If you previously purchased Starting the Journey, your eligible completed purchase in the same currency is credited towards Professionals. If your purchase was in a different currency, contact support before upgrading. Existing Journey access is preserved.
               </p>
               <p>
                 Prices are shown in your local currency where supported (AUD, INR, PHP, USD). Local taxes may apply where required by law.
