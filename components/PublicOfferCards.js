@@ -1,8 +1,51 @@
 import Link from 'next/link'
+import { useState } from 'react'
+import { ArrowRight, Check, ChevronDown, Compass, UsersRound, BriefcaseBusiness, ClipboardCheck, FileSpreadsheet, BookOpen } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useRegion } from '../lib/region'
 import { REGIONAL_PRICING, getPriceLabel } from '../data/tiers'
 import { useTranslation } from '../lib/i18n'
+import styles from '../styles/PublicOffers.module.css'
+
+function PathGuide({ t }) {
+  const [open, setOpen] = useState(false)
+  const [goal, setGoal] = useState(null)
+  const [depth, setDepth] = useState(null)
+  const result = goal === 'family' ? 'family' : goal === 'explore' ? 'explore' :
+    goal === 'work' && depth ? (depth === 'structured' ? 'pro' : 'explore') : null
+  const reset = () => { setGoal(null); setDepth(null) }
+  const goTo = result === 'pro' ? '#professional-course' : result === 'family' ? '#family-course' : '/practical-toolkit'
+  return <div className={styles.guide} data-testid="path-guide">
+    <button type="button" aria-expanded={open} aria-controls="path-guide-body" className={styles.guideToggle} onClick={() => setOpen(v => !v)}>
+      <Compass size={23} aria-hidden="true" />
+      <span><strong>{t('offers.guideTitle')}</strong><small>{t('offers.guideIntro')}</small></span>
+      <ChevronDown aria-hidden="true" className={open ? styles.rotated : ''} size={20}/>
+    </button>
+    {open && <div className={styles.guideBody} id="path-guide-body">
+      {!result && <fieldset className={styles.question}>
+        <legend>{t(goal === 'work' ? 'offers.guideQuestionTwo' : 'offers.guideQuestionOne')}</legend>
+        <div className={styles.options}>
+          {(goal === 'work' ? ['starter','structured'] : ['family','work','explore']).map(option =>
+            <button key={option} type="button" data-testid={'guide-option-'+option} className={styles.option}
+              onClick={() => goal === 'work' ? setDepth(option) : setGoal(option)}>
+              {t('offers.guideOptions.'+option)} <ArrowRight size={15} aria-hidden="true"/>
+            </button>)}
+        </div>
+        {goal === 'work' && <button className={styles.textButton} type="button" onClick={reset}>{t('offers.guideBack')}</button>}
+      </fieldset>}
+      {result && <div className={styles.result} role="status" data-testid="guide-result">
+        <strong>{t('offers.guideResults.'+result+'.title')}</strong>
+        <p>{t('offers.guideResults.'+result+'.description')}</p>
+        <div className={styles.resultActions}>
+          {goTo[0] === '#' ? <a className={styles.resultLink} href={goTo}>{t('offers.guideResults.'+result+'.cta')} <ArrowRight size={15} aria-hidden="true"/></a> :
+            <Link className={styles.resultLink} href={goTo}>{t('offers.guideResults.'+result+'.cta')} <ArrowRight size={15} aria-hidden="true"/></Link>}
+          {result !== 'family' && <Link href={result === 'pro' ? '/preview' : '/ai-readiness'} className={styles.secondary}>{t(result === 'pro' ? 'offers.tryLessons' : 'offers.readiness')}</Link>}
+          <button type="button" className={styles.textButton} onClick={reset}>{t('offers.guideReset')}</button>
+        </div>
+      </div>}
+    </div>}
+  </div>
+}
 
 export default function PublicOfferCards({ headingLevel = 'h3' }) {
   const { user } = useAuth()
@@ -11,44 +54,50 @@ export default function PublicOfferCards({ headingLevel = 'h3' }) {
   const H = headingLevel
   const config = REGIONAL_PRICING[region] || REGIONAL_PRICING.AU
   const pro = user?.tier === 'pro'
-  // Existing Journey customers can continue learning; the server independently
-  // calculates any credit against the Professionals purchase.
   const journey = user?.tier === 'journey'
-  return <>
-    <div className="flex items-center justify-end gap-2 mb-3 text-sm text-slate-700 flex-wrap">
+  return <div className={styles.surface}>
+    <PathGuide t={t}/>
+    <div className={styles.cards} data-testid="public-offer-cards">
+      <article id="family-course" className={styles.card} data-testid="offer-parents">
+        <div className={styles.cardIcon}><UsersRound size={22} aria-hidden="true"/></div>
+        <H data-testid="pricing-title-parents" className={styles.cardTitle}>{t('offers.freeTitle')}</H>
+        <div className={styles.freePrice} data-testid="offer-price-parents">{t('offers.freePrice')} <span>{t('offers.freePayment')}</span></div>
+        <p className={styles.description}>{t('offers.freeDescription')}</p>
+        <ul className={styles.features}>{t('offers.freeFeatures').map(f=><li key={f}><Check size={17} aria-hidden="true"/><span>{f}</span></li>)}</ul>
+        <Link href="/parent-guide" className={styles.secondary}>{t('offers.familyGuide')} <ArrowRight size={14} aria-hidden="true"/></Link>
+        <Link href={user ? '/parents' : '/signup?redirect=/parents'} data-testid="offer-primary-parents" className={styles.primary}>{user?t('offers.continue'):t('offers.freeCTA')} <ArrowRight size={17} aria-hidden="true"/></Link>
+      </article>
+      <article id="professional-course" className={styles.card+' '+styles.professional} data-testid="offer-pro">
+        <div className={styles.cardIcon}><BriefcaseBusiness size={22} aria-hidden="true"/></div>
+        <H data-testid="pricing-title-pro" className={styles.cardTitle}>{t('offers.professionalTitle')}</H>
+        <div className={styles.price} data-testid="offer-price-pro" aria-live="polite">{loading ? '—' : <>{getPriceLabel('pro',region)} <span>{config.currency}</span></>}</div>
+        <p className={styles.payment}>{t('offers.oneTime')}</p>
+        <p className={styles.description}>{t('offers.professionalDescription')}</p>
+        <ul className={styles.features}>{t('offers.professionalFeatures').map(f=><li key={f}><Check size={17} aria-hidden="true"/><span>{f}</span></li>)}</ul>
+        <Link href="/curriculum#full-syllabus" className={styles.secondary}>{t('offers.syllabus')} <ArrowRight size={14} aria-hidden="true"/></Link>
+        <Link href={pro?'/dashboard':'/checkout?tier=pro'} data-testid="offer-primary-pro" className={styles.primary}>{pro?t('offers.continue'):journey?t('offers.upgrade'):t('offers.professionalCTA')} <ArrowRight size={17} aria-hidden="true"/></Link>
+      </article>
+    </div>
+    <div className={styles.tryRow}>
+      <div><strong>{t('offers.tryHeading')}</strong><p>{t('offers.tryIntro')}</p></div>
+      <Link href={user?'/dashboard':'/signup?redirect=/dashboard'} className={styles.secondary}>{t('offers.trial')} <ArrowRight size={15} aria-hidden="true"/></Link>
+    </div>
+    <div className={styles.toolSection}>
+      <h3>{t('offers.toolsHeading')}</h3>
+      <p>{t('offers.toolsIntro')}</p>
+      <div className={styles.tools}>
+        {[[ClipboardCheck,'/ai-readiness','readiness','readinessDescription'],[FileSpreadsheet,'/practical-toolkit','toolkit','toolkitDescription'],[BookOpen,'/preview','tryLessons','previewDescription']].map(([Icon,href,title,description]) =>
+          <Link href={href} key={href} className={styles.tool}><Icon aria-hidden="true" size={21}/><span><strong>{t('offers.'+title)}</strong><small>{t('offers.'+description)}</small></span><ArrowRight size={15} aria-hidden="true"/></Link>
+        )}
+      </div>
+    </div>
+    <div className={styles.locale}>
       <label htmlFor="offer-language">{t('offers.language')}</label>
-      <select id="offer-language" aria-label="Offer language" value={lang} onChange={event=>setLang(event.target.value)} className="rounded-lg border border-slate-300 bg-white text-slate-900 px-3 py-2 min-h-[40px] text-sm">
+      <select id="offer-language" aria-label="Offer language" value={lang} onChange={event=>setLang(event.target.value)}>
         <option value="en">English</option><option value="hi">हिन्दी</option><option value="tl">Filipino</option>
       </select>
-      {lang!=='en' && <p className="w-full text-right text-xs text-slate-600">{t('offers.englishLessons')}</p>}
+      {lang!=='en' && <small>{t('offers.englishLessons')}</small>}
     </div>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-5"  data-testid="public-offer-cards">
-      <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col text-slate-900" data-testid="offer-parents">
-        <div className="text-sm font-semibold text-teal-700 mb-2">{t('offers.freeTag')}</div>
-        <H data-testid="pricing-title-parents" className="font-display font-bold text-2xl tracking-tight mb-2 text-slate-900">{t('offers.freeTitle')}</H>
-        <div className="text-3xl font-display font-bold text-slate-900" data-testid="offer-price-parents">{t('offers.freePrice')}</div>
-        <p className="text-sm text-slate-600 mt-2">{t('offers.freeDescription')}</p>
-        <ul className="text-sm text-slate-700 leading-relaxed space-y-1.5 my-4 flex-1">{t('offers.freeFeatures').map(f=><li key={f} className="flex gap-2"><span aria-hidden="true" className="font-bold text-teal-700">✓</span>{f}</li>)}</ul>
-        <div className="flex flex-wrap gap-x-4 gap-y-2 mb-4 text-sm font-semibold">
-          <Link href="/parent-guide" className="text-teal-700 hover:underline">{t('offers.familyGuide')} →</Link>
-          <Link href="/practical-toolkit" className="text-teal-700 hover:underline">{t('offers.toolkit')} →</Link>
-        </div>
-        <Link href={user ? '/parents' : '/signup?redirect=/parents'} className="rounded-xl text-center px-4 py-3 font-semibold text-sm bg-teal-700 text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">{user?t('offers.continue'):t('offers.freeCTA')} →</Link>
-      </article>
-      <article className="rounded-2xl border-2 border-[#3458e8] bg-white p-5 sm:p-6 flex flex-col text-slate-900" data-testid="offer-pro">
-        <div className="text-sm font-semibold text-indigo-700 mb-2">{t('offers.professionalTag')}</div>
-        <H data-testid="pricing-title-pro" className="font-display font-bold text-2xl tracking-tight mb-2 text-slate-900">{t('offers.professionalTitle')}</H>
-        <div className="text-3xl font-display font-bold text-slate-900" data-testid="offer-price-pro" aria-live="polite">{loading ? '—' : <>{getPriceLabel('pro',region)} <span className="text-sm text-slate-600 font-medium">{config.currency}</span></>}</div>
-        <p className="text-xs font-medium text-indigo-700 mt-1">{t('offers.oneTime')}</p>
-        <p className="text-sm text-slate-600 mt-2">{t('offers.professionalDescription')}</p>
-        <ul className="text-sm text-slate-700 leading-relaxed space-y-1.5 my-4 flex-1">{t('offers.professionalFeatures').map(f=><li key={f} className="flex gap-2"><span aria-hidden="true" className="font-bold text-indigo-700">✓</span>{f}</li>)}</ul>
-        <div className="flex flex-wrap gap-x-4 gap-y-2 mb-4 text-sm font-semibold">
-          <Link href="/curriculum#full-syllabus" className="text-indigo-700 hover:underline">{t('offers.syllabus')} →</Link>
-          <Link href={user?'/dashboard':'/signup?redirect=/dashboard'} className="text-indigo-700 hover:underline">{t('offers.trial')} →</Link>
-        </div>
-        <Link href={pro?'/dashboard':'/checkout?tier=pro'} className="rounded-xl text-center px-4 py-3 font-semibold text-sm bg-[#3458e8] text-white hover:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">{pro?t('offers.continue'):journey?t('offers.upgrade'):t('offers.professionalCTA')} →</Link>
-      </article>
-    </div>
-    {source==='url' && <p role="status" className="text-xs text-slate-600 mt-3">{t('offers.regionalPreview')}</p>}
-  </>
+    {source==='url' && <p role="status" className={styles.preview}>{t('offers.regionalPreview')}</p>}
+  </div>
 }

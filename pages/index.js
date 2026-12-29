@@ -348,24 +348,30 @@ export default function Home() {
       <Nav />
 
       <div style={{background:'#f8fafc',color:'#111827'}} className="pt-20 sm:pt-[88px] pb-8">
-      <section id="homepage-hero" className="max-w-6xl mx-auto px-6 pt-3 pb-6">
+      <section id="homepage-hero" className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-5">
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600"><span className="w-2 h-2 rounded-full bg-emerald-500"/> Practical AI education</div>
+          
           <h1 className="font-display font-bold tracking-[-0.055em] leading-[1.1] mt-3" style={{fontSize:'clamp(32px,4.8vw,64px)',color:'#111827'}}><span data-hero-part="anxiety" className="inline-block">AI Anxiety <span style={{color:'#64748b'}}>→</span></span>{' '}<span data-hero-part="awareness" className="inline-block" style={{color:'#3458e8'}}>AI Awareness.</span></h1>
-          <p className="mt-3 text-base sm:text-lg leading-relaxed text-slate-600">Prepare your family, your career and your business for an AI-enabled world.</p>
+          <p className="mt-3 text-base sm:text-lg leading-relaxed text-slate-600">Learn to use AI safely at home, confidently at work, and effectively in business.</p>
         </div>
       </section>
-      <section id="learning-tracks" aria-labelledby="audiences" className="max-w-6xl mx-auto px-6">
+      <section id="learning-tracks" aria-labelledby="audiences" className="max-w-6xl mx-auto px-4 sm:px-6 scroll-mt-24">
         <div className="flex items-baseline justify-between mb-3"><h2 id="audiences" className="font-semibold text-lg" style={{color:'#111827'}}>Choose your learning path</h2></div>
         <PublicOfferCards />
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="font-semibold" style={{color:'#111827'}}>Not sure where to start?</h2><p className="text-slate-600 text-sm mt-1">Check your AI skills or try a workplace task for free.</p></div>
-          <div className="flex flex-wrap gap-4"><Link href="/ai-readiness" className="text-sm font-semibold text-indigo-700">AI Readiness Score →</Link><Link href="/use-cases" className="text-sm font-semibold text-indigo-700">AI Use Case Explorer →</Link><Link href="/career-risk-assessment" className="text-sm font-semibold text-indigo-700">Free AI Career Risk Assessment →</Link><Link href="/career-readiness" className="text-sm font-semibold" style={{color:'#3458e8'}}>Career Intelligence →</Link><Link href="/business-intelligence" className="text-sm font-semibold" style={{color:'#3458e8'}}>Business AI Intelligence →</Link></div>
+        <div className="mt-6 border-t border-slate-200 pt-5">
+          <h2 className="text-lg font-bold text-slate-900">Explore what AI can do for you</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+            {[
+              ['Family AI Playground','Practise responsible AI together.','/playground'],
+              ['Professional Prompt Lab','Build useful prompts for real work.','/prompt-lab'],
+              ['Simulation Lab','Practise cyber defence and business decisions.','/simulation-lab'],
+              ['Career Intelligence','Understand your career exposure and opportunities.','/career-readiness'],
+              ['Business AI Intelligence','Find opportunities to improve your business.','/business-intelligence'],
+              ['Enterprise AI training','Explore agent training and alignment.','/enterprise'],
+            ].map(([title,description,href])=><Link key={href} href={href} className="flex gap-3 justify-between items-center rounded-xl border border-slate-200 bg-white p-3 text-slate-900 hover:border-indigo-400"><span><span className="block text-sm font-semibold text-indigo-800">{title}</span><span className="block text-xs text-slate-600 mt-1">{description}</span></span><span aria-hidden="true" className="text-indigo-700">→</span></Link>)}
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 mt-3 text-sm font-semibold text-indigo-700"><Link href="/use-cases">AI Use Case Explorer →</Link><Link href="/career-risk-assessment">Free AI Career Risk Assessment →</Link><Link href="/alignment">Alignment lab →</Link></div>
         </div>
-        <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Family AI Playground</h2><p className="text-sm text-slate-600">Try responsible AI challenges together. Free, no account needed.</p></div><Link href="/playground" className="text-sm font-semibold text-teal-700">Try the playground →</Link></div>
-        <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Professional Prompt Lab</h2><p className="text-sm text-slate-600">Build better prompts with practical workplace missions.</p></div><Link href="/prompt-lab" className="text-sm font-semibold text-indigo-700">Try the prompt lab →</Link></div>
-        <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Simulation Lab</h2><p className="text-sm text-slate-600">Practise cyber defence, business continuity, AI strategy and workforce design.</p></div><Link href="/simulation-lab" className="text-sm font-semibold text-indigo-700">Enter the simulation lab →</Link></div>
-        <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Enterprise AI training</h2><p className="text-sm text-slate-600">Download agent training packs or practise 30 alignment decisions.</p></div><Link href="/enterprise" className="text-sm font-semibold text-indigo-700">Explore Enterprise →</Link><Link href="/alignment" className="text-sm font-semibold text-indigo-700">Alignment lab →</Link></div>
       </section></div>
 
       <section id="curriculum" className="leo-public-proof py-12 px-6" style={{background:'#fff',color:'#111827'}}>

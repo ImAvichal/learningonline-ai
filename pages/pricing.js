@@ -19,14 +19,14 @@ export default function Pricing(){
   return <>
     <Head>
       <title>Pricing — LeO AI</title>
-      <meta name="description" content="Free AI resources for everyday learning and a complete one-time Professionals course. Compare the two learning paths."/>
+      <meta name="description" content="Free Parents & Caregivers AI course and practical tools. Learn to apply AI at work with the complete Professionals course. Find the right path before you pay."/>
       <link rel="canonical" href="https://www.learningonline.ai/pricing"/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:FAQS.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})}}/>
     </Head>
     <Nav/>
-    <main className="pt-24 sm:pt-28 pb-12 px-5 sm:px-6 bg-slate-50 text-slate-900">
+    <main className="pt-24 sm:pt-28 pb-12 px-4 sm:px-6 bg-slate-50 text-slate-900">
       <div className="max-w-5xl mx-auto">
-        <header className="text-center mb-7 sm:mb-10">
+        <header className="text-center mb-5 sm:mb-7">
           <h1 className="font-display font-bold text-3xl sm:text-5xl tracking-tight text-slate-900">{t('offers.pricingHeading')}</h1>
           <p className="text-base sm:text-lg mt-3 text-slate-600">{t('offers.pricingIntro')}</p>
         </header>
