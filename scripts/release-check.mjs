@@ -1,4 +1,6 @@
 import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import { billingRegion } from '../lib/commercial-region.mjs'
 
 const required = [
   'data/tiers.js',
@@ -21,6 +23,22 @@ const campaignApi = fs.readFileSync('pages/api/admin/send-journey-campaign.js', 
 const campaignMailer = fs.readFileSync('lib/campaigns.js', 'utf8')
 const cancellationMailer = fs.readFileSync('lib/emails.cancellation.js', 'utf8')
 const emailSafety = fs.readFileSync('lib/email-safety.js', 'utf8')
+const tierConfig = await import('data:text/javascript;base64,'+Buffer.from(tiers).toString('base64'))
+assert.deepEqual(tierConfig.DISPLAY_ORDER,['parents','pro'])
+assert.equal(tierConfig.TIERS.pro.modules.length,20)
+for(const [region,currency,amount,label] of [['AU','AUD',149,'$149'],['US','USD',99,'US$99'],['IN','INR',499,'₹499'],['PH','PHP',330,'₱330']]){
+  assert.deepEqual(billingRegion({'x-vercel-ip-country':region}),{region,country:region})
+  assert.equal(tierConfig.REGIONAL_PRICING[region].currency,currency)
+  assert.equal(tierConfig.REGIONAL_PRICING[region].plans.pro.oneTime.amount,amount)
+  assert.equal(tierConfig.getPriceLabel('pro',region),label)
+}
+assert.equal(billingRegion({'x-country-code':'IN'}).region,'AU')
+assert.equal(billingRegion({'x-vercel-ip-country':'GB'}).region,'AU')
+assert.ok(api.includes("price_1UrqgaLNOADyj0qsCiebRCog"))
+assert.ok(api.includes("billingRegion(req.headers)"))
+assert.ok(api.includes("config.plans.pro.oneTime.amount * 100"))
+assert.ok(!fs.readFileSync('pages/checkout.js','utf8').includes('grantAccess()'))
+console.log('✓ Two public choices; regional catalogue amounts and billing fallback; server-verified checkout only')
 const checks = [
   ['India Journey is ₹499', /amount:\s*499\s*,\s*label:\s*['"](?:₹|\\u20b9)499['"]/.test(tiers)],
   ['Philippines Journey is ₱330', /amount:\s*330\s*,\s*label:\s*['"](?:₱|\\u20b1)330['"]/.test(tiers)],

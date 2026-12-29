@@ -1,21 +1,13 @@
 // pages/api/create-checkout-session.js
-// One-time Journey / Pro purchases. Regional amounts are defined server-side
-// and sent to Stripe as inline price_data so the amount charged cannot drift
-// from the launch pricing shown by the application.
+// One-time Professionals purchases. All new buyers see one paid offering;
+// legacy Journey credit is calculated server-side.
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
+import { REGIONAL_PRICING } from '../../data/tiers'
+import { billingRegion } from '../../lib/commercial-region.mjs'
 
-const CURRENCY_BY_REGION = { AU: 'aud', IN: 'inr', PH: 'php', US: 'usd' }
-const MINOR_UNIT_PRICING = {
-  AU: { journey: 14900, pro: 29900 },
-  US: { journey: 9900,  pro: 19900 },
-  IN: { journey: 49900, pro: 199900 },
-  PH: { journey: 33000, pro: 199900 },
-}
-const TIER_NAMES = {
-  journey: 'LeO AI — Starting the Journey',
-  pro: 'LeO AI — The Pro',
-}
+const LIVE_PROFESSIONALS_PRICE = 'price_1UrqgaLNOADyj0qsCiebRCog'
+const PROFESSIONALS_NAME = 'LeO AI — Professionals'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
@@ -26,10 +18,10 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Account service is temporarily unavailable.' })
   }
 
-  const tierAliasMap = { individual: 'journey', smb: 'journey', enterprise: 'pro' }
-  const { tierId: rawTierId, region = 'AU', name, promoCode } = req.body || {}
+  const tierAliasMap = { individual: 'pro', smb: 'pro', enterprise: 'pro', journey: 'pro' }
+  const { tierId: rawTierId, name, promoCode } = req.body || {}
   const tierId = tierAliasMap[rawTierId] || rawTierId
-  if (!['journey', 'pro'].includes(tierId)) {
+  if (tierId !== 'pro') {
     return res.status(400).json({ error: `Invalid plan: ${tierId}` })
   }
 
@@ -49,13 +41,10 @@ export default async function handler(req, res) {
   const userId = authData.user.id
   const email = authData.user.email
 
-  // Billing geography is derived server-side where Vercel provides a country
-  // header. The client region is only a local-development fallback.
-  const geoCountry = req.headers['x-vercel-ip-country'] || null
-  const geoRegion = geoCountry ? ({ IN: 'IN', PH: 'PH', US: 'US', AU: 'AU' }[geoCountry] || 'AU') : null
-  const safeRegion = geoRegion || (CURRENCY_BY_REGION[region] ? region : 'AU')
-  const currency = CURRENCY_BY_REGION[safeRegion]
-  const listAmount = MINOR_UNIT_PRICING[safeRegion][tierId]
+  const { region: safeRegion } = billingRegion(req.headers)
+  const config = REGIONAL_PRICING[safeRegion]
+  const currency = config.currency.toLowerCase()
+  const listAmount = Math.round(config.plans.pro.oneTime.amount * 100)
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.learningonline.ai'
@@ -63,6 +52,7 @@ export default async function handler(req, res) {
   const baseParams = {
     payment_method_types: ['card'],
     mode: 'payment',
+    currency,
     customer_creation: 'always',
     invoice_creation: { enabled: true },
     customer_email: email,
@@ -74,10 +64,11 @@ export default async function handler(req, res) {
     cancel_url: `${appUrl}/pricing?cancelled=true`,
   }
   if (promoCode && promoCode.startsWith('promo_')) {
+    delete baseParams.allow_promotion_codes
     baseParams.discounts = [{ promotion_code: promoCode }]
   }
 
-  const inlineLineItem = (amount, label = TIER_NAMES[tierId]) => ({
+  const inlineLineItem = (amount, label = PROFESSIONALS_NAME) => ({
     price_data: {
       currency,
       product_data: { name: label },
@@ -88,9 +79,15 @@ export default async function handler(req, res) {
   })
 
   try {
+    const { data: profile, error: profileError } = await supabase.from('users_profile')
+      .select('selected_tier, user_type').eq('id', userId).maybeSingle()
+    if (profileError) throw profileError
+    if (['pro','enterprise'].includes(profile?.selected_tier) || ['pro','enterprise'].includes(profile?.user_type)) {
+      return res.status(200).json({ url: `${appUrl}/dashboard` })
+    }
     let amountToCharge = listAmount
     let purchaseType = 'fresh'
-    let productLabel = TIER_NAMES[tierId]
+    let productLabel = PROFESSIONALS_NAME
 
     // A Pro buyer receives credit only for a completed, paid Journey purchase
     // in the same currency. This avoids cross-currency arithmetic errors.
@@ -111,7 +108,7 @@ export default async function handler(req, res) {
       if (sameCurrency) {
         amountToCharge = Math.max(listAmount - lastJourneyPurchase.amount, 0)
         purchaseType = 'upgrade'
-        productLabel = 'LeO AI — The Pro (upgrade from Journey)'
+        productLabel = 'LeO AI — Professionals (upgrade from Journey)'
       } else if (lastJourneyPurchase) {
         console.warn('[Stripe] Journey purchase currency differs from current checkout; no upgrade credit applied.')
       }
@@ -137,19 +134,29 @@ export default async function handler(req, res) {
           region: safeRegion,
         })
         if (recordError) throw recordError
-        return res.status(200).json({ url: `${appUrl}/success?upgraded=true` })
+        return res.status(200).json({ url: `${appUrl}/dashboard?upgrade=complete` })
       }
     }
 
+    // Live fresh purchases use the exact verified multi-currency Stripe Price.
+    // Legacy partial credits use inline amounts; non-live test keys use a test
+    // price only, never the live catalogue ID.
+    const liveMode = /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY)
+    const testMode = /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY)
+    if (!liveMode && !testMode) throw new Error('Stripe environment is not recognised.')
+    const lineItem = liveMode && purchaseType === 'fresh'
+      ? { price: LIVE_PROFESSIONALS_PRICE, quantity: 1 }
+      : inlineLineItem(amountToCharge, productLabel)
     const session = await stripe.checkout.sessions.create({
       ...baseParams,
-      line_items: [inlineLineItem(amountToCharge, productLabel)],
+      line_items: [lineItem],
       metadata: {
         userId,
         tierId,
         region: safeRegion,
         name: name || '',
         purchaseType,
+        interval: 'one_time',
       },
     })
 

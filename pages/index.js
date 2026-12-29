@@ -2,6 +2,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import Footer from '../components/Footer'
+import PublicOfferCards from '../components/PublicOfferCards'
 import { useState } from 'react'
 import { Nav, Reveal, Card, SectionLabel, Button, TierBadge, BillingToggle } from '../components/ui'
 import Icon from '../components/Icon'
@@ -39,7 +40,7 @@ const FAQS = [
   },
   {
     q: 'Is LeO AI a subscription?',
-    a: 'No. Starting the Journey and The Pro are both one-time payments — pay once and it is yours for good, including 12 months of content updates. There is nothing to renew and nothing that bills you again.',
+    a: 'No. Professionals is a one-time payment — pay once and it is yours for good, including 12 months of content updates. There is nothing to renew and nothing that bills you again.',
   },
   {
     q: 'Can I expense my LeO AI purchase to my company?',
@@ -58,9 +59,7 @@ const FAQS = [
     a: 'We stand behind the practical value of our platform. If you explore the modules and don\'t feel LeO AI delivers measurable value to your work within 7 days of purchase, simply contact us for a prompt, full refund. No hoops to jump through.',
   },
 ]
-import { useRegion } from '../lib/region'
 import { useTranslation } from '../lib/i18n'
-import { REGIONAL_PRICING } from '../data/tiers'
 
 // ── Decision Tree ─────────────────────────────────────────────────────────────
 const TREE = {
@@ -284,9 +283,6 @@ export default function Home() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const [interval, setInterval] = useState('monthly')
-  const { region } = useRegion()
-  const regionalConfig = REGIONAL_PRICING[region] || REGIONAL_PRICING.AU
-  const priceFor = (tierKey) => getPriceLabel(tierKey, region) || '—'
   const [activeModule,  setActiveModule]  = useState(0)
   const [activeSection, setActiveSection] = useState('tree')
   const [activePhase,   setActivePhase]   = useState(0)
@@ -360,25 +356,8 @@ export default function Home() {
         </div>
       </section>
       <section id="learning-tracks" aria-labelledby="audiences" className="max-w-6xl mx-auto px-6">
-        <div className="flex items-baseline justify-between mb-3"><h2 id="audiences" className="font-semibold text-lg" style={{color:'#111827'}}>Choose your learning path</h2><span className="hidden sm:inline text-xs text-slate-500">Learn at your own pace</span></div>
-        <div className="grid md:grid-cols-3 gap-4">
-          {[
-            {id:'parents',title:'Families',accent:'#087f72',wash:'#e7f5f1',mark:'M12 29 L32 12 L52 29 M17 27 V51 H47 V27 M26 51 V38 H38 V51',desc:'Build confidence in how your family uses AI.',cta:'Enrol free',href:user ? '/parents' : '/signup?redirect=/parents'},
-            {id:'journey',title:'Professionals',accent:'#3458e8',wash:'#edf0ff',mark:'M12 48 L27 33 L37 40 L52 17 M39 17 H52 V30',desc:'Develop practical skills for an AI-enabled career.',cta:user?'Enrol now':'Start your free month',href:user?'/checkout?tier=journey&interval=monthly':'/signup?redirect=/dashboard'},
-            {id:'pro',title:'Businesses',accent:'#6944bd',wash:'#f1edfc',mark:'M32 8 L54 20 V44 L32 56 L10 44 V20 Z M10 20 L32 32 L54 20 M32 32 V56',desc:'Turn AI opportunities into measurable business value.',cta:'Enrol now',href:'/checkout?tier=pro&interval=monthly'}
-          ].map(item => {
-            const rank={parents:0,journey:1,pro:2};
-            const owned=user?.tier && rank[user.tier]>=rank[item.id];
-            return <article key={item.id} className="group rounded-2xl bg-white border border-slate-200 p-5 flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg" style={{color:'#111827'}}>
-              <div className="flex items-center gap-3 mb-2"><div className="rounded-xl w-11 h-11 shrink-0 flex items-center justify-center" style={{background:item.wash}}><svg aria-hidden="true" width="28" height="28" viewBox="0 0 64 64"><path d={item.mark} fill="none" stroke={item.accent} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/></svg></div><div className="min-w-0"><h3 className="font-display font-bold tracking-tight text-xl leading-tight" style={{color:'#111827'}}>{item.title}</h3><p className="text-xs sm:text-sm font-medium mt-0.5" style={{color:item.accent}}>{TIERS[item.id].name}</p></div></div>
-              <p className="text-sm leading-snug text-slate-600 mt-2 mb-3">{item.desc}</p>
-              <ul className="text-sm leading-snug space-y-1.5 flex-1 text-slate-700 mb-3">{TIERS[item.id].features.slice(0,3).map(f=><li key={f} className="flex gap-2"><span style={{color:item.accent}}>✓</span>{f}</li>)}</ul>
-              <div className="border-t border-slate-100 pt-3"><div className="font-semibold tracking-tight text-2xl">{item.id==='parents'?'Free':<>{priceFor(item.id)} <span className="text-xs font-medium text-slate-500">{regionalConfig.currency}</span></>}</div>
-              <p className="text-xs text-slate-500 mt-1 mb-2">{TIERS[item.id].billing}</p>{item.id==='parents'?<Link href="/parent-guide" className="block text-sm font-medium text-teal-700 mb-3">Read the free family guide ↗</Link>:<Link href="/curriculum#full-syllabus" className="block text-sm font-medium text-indigo-700 mb-3">{TIERS[item.id].modules.length} modules · see what’s included ↗</Link>}</div>
-              <Link href={owned && item.id!=='parents'?'/dashboard':item.href} className="rounded-full text-center px-4 py-3 font-semibold text-sm transition-opacity hover:opacity-85" style={{background:item.id==='journey'?'#3458e8':'#111827',color:'#fff'}}>{owned?'Start learning':item.cta} <span aria-hidden="true">↗</span></Link>
-            </article>
-          })}
-        </div>
+        <div className="flex items-baseline justify-between mb-3"><h2 id="audiences" className="font-semibold text-lg" style={{color:'#111827'}}>Choose your learning path</h2></div>
+        <PublicOfferCards />
         <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="font-semibold" style={{color:'#111827'}}>Not sure where to start?</h2><p className="text-slate-600 text-sm mt-1">Check your AI skills or try a workplace task for free.</p></div>
           <div className="flex flex-wrap gap-4"><Link href="/ai-readiness" className="text-sm font-semibold text-indigo-700">AI Readiness Score →</Link><Link href="/use-cases" className="text-sm font-semibold text-indigo-700">AI Use Case Explorer →</Link><Link href="/career-risk-assessment" className="text-sm font-semibold text-indigo-700">Free AI Career Risk Assessment →</Link><Link href="/career-readiness" className="text-sm font-semibold" style={{color:'#3458e8'}}>Career Intelligence →</Link><Link href="/business-intelligence" className="text-sm font-semibold" style={{color:'#3458e8'}}>Business AI Intelligence →</Link></div>
@@ -396,7 +375,7 @@ export default function Home() {
             {[['05','AI Workflow Blueprint','Design a reporting workflow with a human approval gate.'],['09','ROI & Measurement','Calculate potential capacity value and set a baseline.'],['13','AI Orchestration Blueprint','Design invoice processing with exception handling and audit controls.']].map(([n,title,desc])=><Link key={n} href="/curriculum#samples" className="block rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 transition-colors"><p className="text-xs font-semibold text-indigo-600">MODULE {n} · WORKED EXAMPLE</p><h3 className="font-bold text-lg mt-2">{title}</h3><p className="text-sm text-slate-600 mt-2">{desc}</p><span className="inline-block mt-3 text-sm font-semibold text-indigo-700">Inspect example ↗</span></Link>)}
             <Link href="/curriculum#transformation-example" className="md:col-span-3 block rounded-2xl border border-slate-200 p-5 hover:border-indigo-400 transition-colors"><p className="text-xs font-semibold text-indigo-600">CROSS-MODULE · WORKED EXAMPLE</p><h3 className="font-bold text-lg mt-2">AI-enabled large program transformation</h3><p className="text-sm text-slate-600 mt-2">See how specialist AI assistants support business analysts, architects, developers, test analysts, knowledge managers, change leads and program managers — from requirements through delivery and adoption.</p><span className="inline-block mt-3 text-sm font-semibold text-indigo-700">Explore the role-based delivery model ↗</span></Link>
           </div>
-          <details className="rounded-2xl border border-slate-200 p-5"><summary className="cursor-pointer font-semibold">All 20 modules · 12 in Journey, all 20 in Pro</summary><div className="grid md:grid-cols-2 gap-3 mt-5">{MODULES.map(m=><div key={m.id} className="border-t border-slate-100 pt-3"><p className="text-xs text-indigo-600 font-semibold">MODULE {m.number} · {[17,19].includes(m.number)?'Journey foundations + Pro advanced':TIERS.journey.modules.includes(m.number)?'Journey + Pro':'Pro only'}</p><h3 className="font-semibold">{m.title}</h3><p className="text-xs text-slate-600">Output: {m.deliverable}</p></div>)}</div><Link href="/curriculum#full-syllabus" className="block text-indigo-700 font-semibold text-sm mt-5">See lesson-by-lesson syllabus →</Link></details>
+          <details className="rounded-2xl border border-slate-200 p-5"><summary className="cursor-pointer font-semibold">All 20 modules · Professionals</summary><div className="grid md:grid-cols-2 gap-3 mt-5">{MODULES.map(m=><div key={m.id} className="border-t border-slate-100 pt-3"><p className="text-xs text-indigo-600 font-semibold">MODULE {m.number} · Professional curriculum</p><h3 className="font-semibold">{m.title}</h3><p className="text-xs text-slate-600">Output: {m.deliverable}</p></div>)}</div><Link href="/curriculum#full-syllabus" className="block text-indigo-700 font-semibold text-sm mt-5">See lesson-by-lesson syllabus →</Link></details>
           <div className="mt-6 flex flex-wrap gap-5 text-sm"><Link href="/preview" className="font-semibold text-indigo-700">Try a lesson without signing up →</Link><Link href="/about" className="font-semibold text-indigo-700">Our approach to learning →</Link><Link href="/parent-guide" className="font-semibold text-indigo-700">Free family guide →</Link></div>
           <p className="text-xs text-slate-500 mt-4">Illustrative examples, not client results. Independent education, not an accredited qualification. Paid plans include 12 months of content updates.</p>
         </div>

@@ -195,5 +195,36 @@
     "moduleLabel": "Module 1",
     "freeBadge": "FREE",
     "previewLink": "Preview lesson →"
+  },
+  "offers": {
+    "freeTag": "Start here",
+    "freeTitle": "Free",
+    "freePrice": "Free",
+    "freeDescription": "For everyday AI confidence, including parents and caregivers.",
+    "freeFeatures": [
+      "Parents & Caregivers: 9 practical lessons",
+      "Family guide and responsible AI activities",
+      "Starter prompts, templates and practical tools"
+    ],
+    "familyGuide": "Read the free family guide",
+    "toolkit": "Explore the practical toolkit",
+    "continue": "Continue learning",
+    "freeCTA": "Enrol free",
+    "professionalTag": "Complete curriculum",
+    "professionalTitle": "Professionals",
+    "professionalDescription": "For individuals, teams and business leaders who want to apply AI at work.",
+    "professionalFeatures": [
+      "All 20 modules, from foundations to advanced AI",
+      "Practical prompts, worked examples and downloadable resources",
+      "Workflows, governance, security and a 90-day execution roadmap"
+    ],
+    "oneTime": "One-time payment · 12 months of content updates",
+    "syllabus": "See all 20 modules",
+    "trial": "Try 30 days of introductory learning",
+    "upgrade": "Unlock Professionals",
+    "professionalCTA": "Enrol now",
+    "regionalPreview": "Regional preview only. Final local currency and price are determined at checkout.",
+    "pricingHeading": "Two paths. One clear choice.",
+    "pricingIntro": "Start with free resources or unlock the complete professional curriculum."
   }
 }

@@ -39,7 +39,7 @@ assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(GUIDE_REVIEWED))
 assert.ok(PROVIDERS.every(r=>r.source.startsWith('https://')&&r.try&&r.date))
 assert.equal(TASK_CHECKS.length,5)
 // Approved 29 Dec course UI release: re-pin only the authorised layout change.
-// All original commercial/authentication locks remain. Also pin parent presentation and professional curriculum.
+// 29 Dec commercial offer revision: pin authorised signup presentation; other entitlement, authentication and curriculum locks remain.
 const unchanged={
   "pages/dashboard/index.js": "d90ea2e3648cbe83cea29c39438ef3a6c58a393d",
   "pages/dashboard/course.js": "5a8668469b3f6b6437b45861a23c98298245a0de",
@@ -50,7 +50,7 @@ const unchanged={
   "lib/auth.js": "11950b7e09c6fb9ba85df4f74af2e91a731ae2d6",
   "pages/api/stripe-webhook.js": "95553ae669ec6fd4ec2563798faf660c57742f75",
   "pages/api/verify-checkout.js": "c56cec5e23d609dc4d6cf42b5df5e675503ab125",
-  "pages/signup.js": "3870719217386de0cb5ef21f7c2c48197499f8d1",
+  "pages/signup.js": "358dee548ba4686d581f5fefe634a81d0875feba",
   "pages/login.js": "56950e014be270f3008914c35c1d16a934f19e4a",
   "pages/auth/callback.js": "ff5a7a8dfc8b7dc099f2602c73b76d5ebfeae246",
   "data/ai-landscape.js": "fd5f4b7c8be277bde976cf3b4314e73013b43553"
