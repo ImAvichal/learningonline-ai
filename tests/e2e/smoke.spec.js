@@ -17,7 +17,7 @@ test('homepage loads with correct branding', async ({ page }) => {
   await expect(page).toHaveTitle(/LeO AI/)
   await expect(page.getByRole('heading', { name: /AI Anxiety.*AI Awareness/i })).toBeVisible()
   await expect(page.locator('#learning-tracks article')).toHaveCount(2)
-  await expect(page.getByTestId('pricing-title-parents')).toHaveText('Free')
+  await expect(page.getByTestId('pricing-title-parents')).toHaveText('Parents & Caregivers')
   await expect(page.getByTestId('pricing-title-pro')).toHaveText('Professionals')
   // Protect the previously established homepage learning-tier presentation against accidental replacement.
   await expect(page.locator('#learning-tracks')).toBeVisible()
@@ -33,7 +33,7 @@ test('/parents route exists', async ({ page }) => {
 test('/pricing shows only Free and Professionals with one-time pricing', async ({ page }) => {
   await page.goto('/pricing')
   // Pricing cards show the same named tier headings as the homepage, ahead of their prices.
-  const expected = [['parents', 'Free'], ['pro', 'Professionals']]
+  const expected = [['parents', 'Parents & Caregivers'], ['pro', 'Professionals']]
   for (const [key, title] of expected) {
     const heading = page.getByTestId(`pricing-title-${key}`)
     await expect(heading).toHaveText(title)
@@ -268,7 +268,7 @@ test('all four regions show the approved amount on home, pricing and checkout', 
   }
 })
 test('Hindi and Filipino offer copy has two complete offers and matching local prices',async ({page})=>{
- for(const [lang,region,label,free,pro] of [['hi','IN','₹499 INR','मुफ़्त','पेशेवर'],['tl','PH','₱330 PHP','Libre','Mga Propesyonal']]){
+ for(const [lang,region,label,free,pro] of [['hi','IN','₹499 INR','माता-पिता और देखभालकर्ता','पेशेवर'],['tl','PH','₱330 PHP','Mga Magulang at Tagapag-alaga','Mga Propesyonal']]){
    await page.route('**/api/region',route=>route.fulfill({json:{region,country:region}}))
    await page.goto('/')
    await page.getByRole('combobox',{name:'Offer language'}).selectOption(lang)
@@ -292,4 +292,53 @@ test('account provisioning and checkout both reject anonymous requests', async (
  // CI uses placeholder keys; authenticated production attempts are separately
  // verified by the server. Missing configuration must also fail closed.
  expect([401,503]).toContain(checkout.status())
+})
+
+test('guided course chooser recommends family, free exploration or professional learning without payment', async ({page})=>{
+  for(const path of ['/','/pricing']){
+    await page.goto(path)
+    const guide=page.getByTestId('path-guide')
+    await expect(guide.getByRole('button',{name:/Not sure which course/})).toBeVisible()
+    await guide.getByRole('button',{name:/Not sure which course/}).click()
+    await guide.getByTestId('guide-option-family').click()
+    await expect(guide.getByTestId('guide-result')).toContainText('Parents & Caregivers — free')
+    await expect(guide.getByRole('link',{name:/See the free course/})).toHaveAttribute('href','#family-course')
+    await guide.getByRole('button',{name:'Start again'}).click()
+    await guide.getByTestId('guide-option-work').click()
+    await guide.getByTestId('guide-option-starter').click()
+    await expect(guide.getByTestId('guide-result')).toContainText('Try the free tools first')
+    await expect(guide.getByRole('link',{name:/Open the free toolkit/})).toHaveAttribute('href','/practical-toolkit')
+    await guide.getByRole('button',{name:'Start again'}).click()
+    await guide.getByTestId('guide-option-work').click()
+    await guide.getByTestId('guide-option-structured').click()
+    await expect(guide.getByTestId('guide-result')).toContainText('Professionals is your best fit')
+    await expect(guide.getByRole('link',{name:/See Professionals/})).toHaveAttribute('href','#professional-course')
+    await guide.getByRole('button',{name:'Start again'}).click()
+    await guide.getByTestId('guide-option-explore').click()
+    await expect(guide.getByTestId('guide-result')).toContainText('Try the free tools first')
+  }
+})
+test('offer primary buttons retain accessible contrast in light and dark; mobile offers fit',async ({page})=>{
+  await page.setViewportSize({width:375,height:812})
+  await page.goto('/pricing')
+  await expect(page.getByTestId('pricing-title-parents')).toHaveText('Parents & Caregivers')
+  await expect(page.getByTestId('offer-price-parents')).toContainText('Free')
+  await expect(page.getByTestId('offer-parents').getByRole('heading')).toHaveCount(1)
+  for(const theme of ['light','dark']){
+    await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme)
+    for(const id of ['offer-primary-parents','offer-primary-pro']){
+      const button=page.getByTestId(id)
+      const ratio=await button.evaluate(el=>{
+        const getL=c=>{
+          const nums=c.match(/\d+(?:\.\d+)?/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4))
+          return .2126*nums[0]+.7152*nums[1]+.0722*nums[2]
+        }
+        const css=getComputedStyle(el),a=getL(css.color),b=getL(css.backgroundColor)
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
+      })
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+      expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44)
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  }
 })
