@@ -6,18 +6,15 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth } from '../lib/auth'
 import { useTranslation } from '../lib/i18n'
-import { Input, Spinner, TierBadge, Logo } from '../components/ui'
-import { TIERS } from '../data/tiers'
+import { Input, Spinner, Logo } from '../components/ui'
 import { trackSignUp } from '../lib/gtm'
 
 export default function Signup() {
   const { t } = useTranslation()
   const { signup, loginWithGoogle, loginWithLinkedIn } = useAuth()
   const router     = useRouter()
-  const { tier: tierId = 'journey', interval = 'annual' } = router.query
   const rawRedirect=router.query.redirect
   const redirect=typeof rawRedirect==='string' && /^\/(?![\/\\])/.test(rawRedirect) && !rawRedirect.includes('\\') ? rawRedirect : null
-  const tier = TIERS[tierId] || TIERS.journey
 
   const [form,    setForm]    = useState({ name: '', email: '', password: '', confirm: '' })
   const [errors,  setErrors]  = useState({})
@@ -52,7 +49,7 @@ export default function Signup() {
       const redirectParam = redirect
       const explicitTier = router.query.tier  // only set if they came from a paid CTA
       if (explicitTier && explicitTier !== 'parents') {
-        router.push(`/checkout?tier=${explicitTier}&interval=${interval}`)
+        router.push('/checkout?tier=pro')
       } else if (redirectParam) {
         router.push(typeof redirectParam === 'string' ? redirectParam : '/')
       } else {
@@ -79,25 +76,12 @@ export default function Signup() {
             <div className="text-xs font-display font-bold text-gray-400 dark:text-white/30 uppercase tracking-wider mb-4">Choose your learning path</div>
             <div className="space-y-5">
               <div>
-                <div className="flex items-baseline gap-2 mb-1">
-                  <span className="text-sm font-display font-bold text-gray-800 dark:text-white">Parents & Caregivers</span>
-                  <span className="text-[10px] font-display text-success font-bold">Free</span>
-                </div>
-                <p className="text-xs text-gray-500 dark:text-white/35 leading-relaxed">Practical guidance helping families understand how children are interacting with AI safely and confidently.</p>
+                <h2 className="font-display font-bold text-gray-800 dark:text-white">Free</h2>
+                <p className="text-sm text-gray-600 dark:text-white/70 leading-relaxed">Parents &amp; Caregivers, the family guide, and practical starter resources.</p>
               </div>
               <div>
-                <div className="flex items-baseline gap-2 mb-1">
-                  <span className="text-sm font-display font-bold text-gray-800 dark:text-white">Starting the Journey</span>
-                  <span className="text-[10px] font-display text-blue-bright font-bold">30 days complimentary for new accounts</span>
-                </div>
-                <p className="text-xs text-gray-500 dark:text-white/35 leading-relaxed">Practical AI awareness, foundational learning, and operational implementation guidance for professionals and operational leaders.</p>
-              </div>
-              <div>
-                <div className="flex items-baseline gap-2 mb-1">
-                  <span className="text-sm font-display font-bold text-gray-800 dark:text-white">The Pro</span>
-                  <span className="text-[10px] font-display text-purple-400 font-bold">One-time purchase</span>
-                </div>
-                <p className="text-xs text-gray-500 dark:text-white/35 leading-relaxed">Everything in Starting the Journey plus enterprise orchestration, governance, operating models, and the full transformation roadmap.</p>
+                <h2 className="font-display font-bold text-gray-800 dark:text-white">Professionals</h2>
+                <p className="text-sm text-gray-600 dark:text-white/70 leading-relaxed">All 20 modules, practical workflows and templates, with a one-time purchase. New accounts can explore introductory learning for 30 days.</p>
               </div>
             </div>
             <p className="text-[11px] text-gray-400 dark:text-white/20 mt-8 leading-relaxed">Practical AI learning designed to reduce anxiety through clarity, structure, and real-world understanding.</p>

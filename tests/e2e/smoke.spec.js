@@ -16,9 +16,9 @@ test('homepage loads with correct branding', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle(/LeO AI/)
   await expect(page.getByRole('heading', { name: /AI Anxiety.*AI Awareness/i })).toBeVisible()
-  await expect(page.getByText('Parents & Caregivers', { exact: true }).first()).toBeVisible()
-  await expect(page.getByText('Starting the Journey', { exact: true }).first()).toBeVisible()
-  await expect(page.getByText('The Pro', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('#learning-tracks article')).toHaveCount(2)
+  await expect(page.getByTestId('pricing-title-parents')).toHaveText('Free')
+  await expect(page.getByTestId('pricing-title-pro')).toHaveText('Professionals')
   // Protect the previously established homepage learning-tier presentation against accidental replacement.
   await expect(page.locator('#learning-tracks')).toBeVisible()
 })
@@ -30,10 +30,10 @@ test('/parents route exists', async ({ page }) => {
   await expect(page.locator('body')).toBeVisible()
 })
 
-test('/pricing shows all tiers with current one-time pricing', async ({ page }) => {
+test('/pricing shows only Free and Professionals with one-time pricing', async ({ page }) => {
   await page.goto('/pricing')
   // Pricing cards show the same named tier headings as the homepage, ahead of their prices.
-  const expected = [['parents', 'Parents & Caregivers'], ['journey', 'Starting the Journey'], ['pro', 'The Pro']]
+  const expected = [['parents', 'Free'], ['pro', 'Professionals']]
   for (const [key, title] of expected) {
     const heading = page.getByTestId(`pricing-title-${key}`)
     await expect(heading).toHaveText(title)
@@ -45,12 +45,9 @@ test('/pricing shows all tiers with current one-time pricing', async ({ page }) 
     expect(structure.tag).toBe('h2')
     expect(structure.priceFollows.length).toBeGreaterThan(0)
   }
-  await expect(page.getByText('Starting the Journey', { exact: true }).first()).toBeVisible()
-  await expect(page.getByText('The Pro', { exact: true }).first()).toBeVisible()
-  // Default/Australia pricing. Regional pricing is separately enforced by release invariants/server checkout.
-  // Regional prices depend on visitor geography; validate any approved Journey and Pro display.
-  await expect(page.getByText(/(?:\$149|US\$99|₹499|₱330)/).first()).toBeVisible()
-  await expect(page.getByText(/(?:\$299|US\$199|₹1,999|₱1,999)/).first()).toBeVisible()
+  await expect(page.getByTestId('public-offer-cards').locator('article')).toHaveCount(2)
+  await expect(page.getByTestId('offer-price-pro')).toHaveText(/(?:\$149|US\$99|₹499|₱330)/)
+  await expect(page.getByTestId('offer-pro').getByText(/One-time payment/)).toBeVisible()
 })
 
 test('protected routes redirect to login when logged out', async ({ page }) => {
@@ -153,8 +150,8 @@ test('learning paths provide direct enrolment, intelligence remains optional', a
  await page.goto('/')
  const paths=page.locator('#learning-tracks')
  await expect(paths.getByRole('link',{name:/Enrol free/})).toHaveAttribute('href','/signup?redirect=/parents')
- await expect(paths.getByRole('link',{name:/Start your free month/})).toHaveAttribute('href','/signup?redirect=/dashboard')
- await expect(paths.getByRole('link',{name:/Enrol now/})).toHaveAttribute('href','/checkout?tier=pro&interval=monthly')
+ await expect(paths.getByRole('link',{name:/Try 30 days of introductory learning/})).toHaveAttribute('href','/signup?redirect=/dashboard')
+ await expect(paths.getByRole('link',{name:/Enrol now/})).toHaveAttribute('href','/checkout?tier=pro')
  await expect(paths.getByRole('link',{name:/Career Intelligence/})).toHaveAttribute('href','/career-readiness')
  await expect(paths.getByRole('link',{name:/Business AI Intelligence/})).toHaveAttribute('href','/business-intelligence')
 })
@@ -187,8 +184,7 @@ test('intelligence API rejects invalid inputs and anonymous full reports', async
 test('public syllabus exposes all twenty modules and four worked examples',async ({page})=>{
  await page.goto('/curriculum')
  await expect(page.locator('#full-syllabus article')).toHaveCount(20)
- await expect(page.locator('#full-syllabus').getByText('Pro only',{exact:true})).toHaveCount(8)
- await expect(page.locator('#full-syllabus').getByText('Journey foundations + Pro advanced',{exact:true})).toHaveCount(2)
+ await expect(page.locator('#full-syllabus').getByText('Professionals',{exact:true})).toHaveCount(20)
  await expect(page.locator('#samples article')).toHaveCount(4)
  await expect(page.locator('#transformation-example').getByRole('heading',{name:'Business Analyst (BA)',exact:true})).toBeVisible()
  await expect(page.locator('#transformation-example').getByRole('heading',{name:'Developer',exact:true})).toBeVisible()
@@ -196,7 +192,7 @@ test('public syllabus exposes all twenty modules and four worked examples',async
  await expect(page.locator('#samples').getByText(/not testimonials, client projects/)).toBeVisible()
  await page.goto('/')
  await expect(page.locator('#curriculum').getByRole('link',{name:/AI-enabled large program transformation/})).toHaveAttribute('href','/curriculum#transformation-example')
- await expect(page.locator('#learning-tracks').getByText(/^(AUD|USD|INR|PHP)$/)).toHaveCount(2)
+ await expect(page.locator('#learning-tracks').getByText(/^(AUD|USD|INR|PHP)$/)).toHaveCount(1)
  await expect(page.locator('#learning-tracks').getByRole('link',{name:/Read the free family guide/})).toHaveAttribute('href','/parent-guide')
 })
 
@@ -235,7 +231,7 @@ test('homepage uses a single-line desktop hero and compact enrolment cards', asy
   expect(parts.sameLine).toBe(true)
   expect(parts.headingFits).toBe(true)
   const cards = page.locator('#learning-tracks article')
-  await expect(cards).toHaveCount(3)
+  await expect(cards).toHaveCount(2)
   for (const card of await cards.all()) {
     const button = card.getByRole('link').last()
     await expect(button).toBeVisible()
@@ -254,4 +250,46 @@ test('legacy progress API denies anonymous access and writes', async ({ request 
   expect(get.status()).toBe(401)
   const post = await request.post('/api/progress', {data:{userId:'00000000-0000-0000-0000-000000000000',lessonId:'m17-l1',moduleId:'module-17',completed:true}})
   expect(post.status()).toBe(401)
+})
+
+test('all four regions show the approved amount on home, pricing and checkout', async ({page})=>{
+  for (const [region,label] of [['AU','$149 AUD'],['US','US$99 USD'],['IN','₹499 INR'],['PH','₱330 PHP']]) {
+    await page.route('**/api/region', route=>route.fulfill({json:{region,country:region}}))
+    for (const path of ['/','/pricing']) {
+      await page.goto(path)
+      await expect(page.getByTestId('offer-price-pro')).toHaveText(label)
+      await expect(page.getByTestId('public-offer-cards').locator('article')).toHaveCount(2)
+    }
+    // An arbitrary URL region must not change the real checkout region.
+    await page.goto('/checkout?tier=pro&region='+(region==='IN'?'US':'IN'))
+    await expect(page.getByText(label,{exact:true}).first()).toBeVisible()
+    await expect(page.getByRole('heading',{name:/You're enrolling in Professionals/})).toBeVisible()
+    await page.unroute('**/api/region')
+  }
+})
+test('Hindi and Filipino offer copy has two complete offers and matching local prices',async ({page})=>{
+ for(const [lang,region,label,free,pro] of [['hi','IN','₹499 INR','मुफ़्त','पेशेवर'],['tl','PH','₱330 PHP','Libre','Mga Propesyonal']]){
+   await page.route('**/api/region',route=>route.fulfill({json:{region,country:region}}))
+   await page.goto('/')
+   await page.getByRole('combobox',{name:'Offer language'}).selectOption(lang)
+   await page.goto('/pricing')
+   await expect(page.getByRole('combobox',{name:'Offer language'})).toHaveValue(lang)
+   await expect(page.getByTestId('pricing-title-parents')).toHaveText(free)
+   await expect(page.getByTestId('pricing-title-pro')).toHaveText(pro)
+   await expect(page.getByTestId('offer-price-pro')).toHaveText(label)
+   await expect(page.getByTestId('public-offer-cards').locator('article')).toHaveCount(2)
+   await page.unroute('**/api/region')
+ }
+})
+test('old checkout links show the single Professionals offer',async ({page})=>{
+ await page.goto('/checkout?tier=journey')
+ await expect(page.getByRole('heading',{name:/You're enrolling in Professionals/})).toBeVisible()
+})
+test('account provisioning and checkout both reject anonymous requests', async ({request})=>{
+ const profile=await request.post('/api/ensure-profile',{data:{selected_tier:'pro'}})
+ expect(profile.status()).toBe(401)
+ const checkout=await request.post('/api/create-checkout-session',{data:{tierId:'pro',region:'IN'}})
+ // CI uses placeholder keys; authenticated production attempts are separately
+ // verified by the server. Missing configuration must also fail closed.
+ expect([401,503]).toContain(checkout.status())
 })

@@ -1,4 +1,4 @@
-// data/tiers.js — Pricing structure: Free Parents + Starting the Journey + The Pro
+// data/tiers.js — Public Free and Professionals; Journey retained for existing learners.
 // One-time purchase model. Journey includes a complimentary first month for new users.
 
 export const TIERS = {
@@ -21,17 +21,17 @@ export const TIERS = {
     modules: [1,2,3,4,5,6,7,8,9,12,17,19], cta: 'Start Your Free Month', trialLabel: 'Free for your first month', highlighted: true,
   },
   pro: {
-    id: 'pro', name: 'The Pro', label: 'The Pro', price: 299, priceDisplay: '$299 one-time', billing: 'One-time purchase', colorClass: 'tier-pro',
-    description: 'For leaders rolling AI out across a business. Adds governance, security, AI economics, multimodal orchestration, policy, and a 90-day execution roadmap.',
-    idealFor: 'CIOs, transformation directors, and senior leaders running AI programs across multiple teams.',
-    notFor: 'Professionals just beginning their AI journey — Starting the Journey is the right place to start.',
-    features: ['Everything in Starting the Journey','Enterprise AI operating model','Responsible AI and governance','AI security and data protection','AI policy framework','Sustainability and AI impact planning','Multimodal AI orchestration','AI economics and cost management','90-day execution roadmap','Business continuity and hybrid AI workforce design','All 20 modules and frameworks'],
-    modules: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], cta: 'Get Pro — One Payment', highlighted: false,
+    id: 'pro', name: 'Professionals', label: 'Professionals', price: 149, priceDisplay: '$149 one-time', billing: 'One-time purchase', colorClass: 'tier-pro',
+    description: 'All 20 modules for professionals and business leaders, from practical foundations to governance, security, orchestration and a 90-day execution roadmap.',
+    idealFor: 'Individuals, team leads and business leaders applying AI in their work.',
+    notFor: 'Families who only need the free Parents & Caregivers course.',
+    features: ['All 20 professional modules','Practical prompts, use cases and workflows','Downloadable templates and worked examples','Enterprise AI operating model','Responsible AI and governance','AI security and data protection','AI policy framework','Sustainability and AI impact planning','Multimodal AI orchestration','AI economics and cost management','90-day execution roadmap','Business continuity and hybrid AI workforce design','All 20 modules and frameworks'],
+    modules: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], cta: 'Enrol now — one payment', highlighted: false,
   },
 }
 
 export const TIER_ORDER = ['journey', 'pro']
-export const DISPLAY_ORDER = ['parents', 'journey', 'pro']
+export const DISPLAY_ORDER = ['parents', 'pro']
 export const FREE_TIERS = ['parents']
 export const canAccessTier = (userTier, contentTier) => TIER_ORDER.indexOf(userTier) >= TIER_ORDER.indexOf(contentTier)
 
@@ -47,10 +47,10 @@ export const INDUSTRIES = [
 ]
 
 export const REGIONAL_PRICING = {
-  AU:{currency:'AUD',symbol:'$',plans:{journey:{oneTime:{amount:149,label:'$149'}},pro:{oneTime:{amount:299,label:'$299'}}}},
-  IN:{currency:'INR',symbol:'₹',plans:{journey:{oneTime:{amount:499,label:'₹499',listLabel:'₹999'}},pro:{oneTime:{amount:1999,label:'₹1,999',listLabel:'₹2,999'}}}},
-  PH:{currency:'PHP',symbol:'₱',plans:{journey:{oneTime:{amount:330,label:'₱330',listLabel:'₱999'}},pro:{oneTime:{amount:1999,label:'₱1,999',listLabel:'₱2,999'}}}},
-  US:{currency:'USD',symbol:'US$',plans:{journey:{oneTime:{amount:99,label:'US$99'}},pro:{oneTime:{amount:199,label:'US$199'}}}},
+  AU:{currency:'AUD',symbol:'$',plans:{journey:{oneTime:{amount:149,label:'$149'}},pro:{oneTime:{amount:149,label:'$149'}}}},
+  IN:{currency:'INR',symbol:'₹',plans:{journey:{oneTime:{amount:499,label:'₹499',listLabel:'₹999'}},pro:{oneTime:{amount:499,label:'₹499'}}}},
+  PH:{currency:'PHP',symbol:'₱',plans:{journey:{oneTime:{amount:330,label:'₱330',listLabel:'₱999'}},pro:{oneTime:{amount:330,label:'₱330'}}}},
+  US:{currency:'USD',symbol:'US$',plans:{journey:{oneTime:{amount:99,label:'US$99'}},pro:{oneTime:{amount:99,label:'US$99'}}}},
 }
 export const DEFAULT_REGION='AU'
 export function getPriceLabel(tierId,region=DEFAULT_REGION){const config=REGIONAL_PRICING[region]||REGIONAL_PRICING[DEFAULT_REGION];return config?.plans?.[tierId]?.oneTime?.label||''}
