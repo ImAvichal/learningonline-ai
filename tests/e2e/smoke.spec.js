@@ -269,10 +269,11 @@ test('all four regions show the approved amount on home, pricing and checkout', 
 })
 test('Hindi and Filipino offer copy has two complete offers and matching local prices',async ({page})=>{
  for(const [lang,region,label,free,pro] of [['hi','IN','₹499 INR','मुफ़्त','पेशेवर'],['tl','PH','₱330 PHP','Libre','Mga Propesyonal']]){
-   await page.goto('/')
-   await page.evaluate(next=>localStorage.setItem('leon-lang',next),lang)
    await page.route('**/api/region',route=>route.fulfill({json:{region,country:region}}))
+   await page.goto('/')
+   await page.getByRole('combobox',{name:'Offer language'}).selectOption(lang)
    await page.goto('/pricing')
+   await expect(page.getByRole('combobox',{name:'Offer language'})).toHaveValue(lang)
    await expect(page.getByTestId('pricing-title-parents')).toHaveText(free)
    await expect(page.getByTestId('pricing-title-pro')).toHaveText(pro)
    await expect(page.getByTestId('offer-price-pro')).toHaveText(label)

@@ -7,7 +7,7 @@ import { useTranslation } from '../lib/i18n'
 export default function PublicOfferCards({ headingLevel = 'h3' }) {
   const { user } = useAuth()
   const { region, loading, source } = useRegion()
-  const { t } = useTranslation()
+  const { t, lang, setLang } = useTranslation()
   const H = headingLevel
   const config = REGIONAL_PRICING[region] || REGIONAL_PRICING.AU
   const pro = user?.tier === 'pro'
@@ -15,7 +15,14 @@ export default function PublicOfferCards({ headingLevel = 'h3' }) {
   // calculates any credit against the Professionals purchase.
   const journey = user?.tier === 'journey'
   return <>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-5" data-testid="public-offer-cards">
+    <div className="flex items-center justify-end gap-2 mb-3 text-sm text-slate-700 flex-wrap">
+      <label htmlFor="offer-language">{t('offers.language')}</label>
+      <select id="offer-language" aria-label="Offer language" value={lang} onChange={event=>setLang(event.target.value)} className="rounded-lg border border-slate-300 bg-white text-slate-900 px-3 py-2 min-h-[40px] text-sm">
+        <option value="en">English</option><option value="hi">हिन्दी</option><option value="tl">Filipino</option>
+      </select>
+      {lang!=='en' && <p className="w-full text-right text-xs text-slate-600">{t('offers.englishLessons')}</p>}
+    </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5"  data-testid="public-offer-cards">
       <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col text-slate-900" data-testid="offer-parents">
         <div className="text-sm font-semibold text-teal-700 mb-2">{t('offers.freeTag')}</div>
         <H data-testid="pricing-title-parents" className="font-display font-bold text-2xl tracking-tight mb-2 text-slate-900">{t('offers.freeTitle')}</H>
