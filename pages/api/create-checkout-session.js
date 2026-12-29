@@ -82,7 +82,8 @@ export default async function handler(req, res) {
     const { data: profile, error: profileError } = await supabase.from('users_profile')
       .select('selected_tier, user_type').eq('id', userId).maybeSingle()
     if (profileError) throw profileError
-    if (['pro','enterprise'].includes(profile?.selected_tier) || ['pro','enterprise'].includes(profile?.user_type)) {
+    if (!profile) return res.status(409).json({error:'Account setup is incomplete. Please refresh and try again.'})
+    if (['pro','enterprise'].includes(profile.selected_tier)) {
       return res.status(200).json({ url: `${appUrl}/dashboard` })
     }
     let amountToCharge = listAmount

@@ -284,3 +284,11 @@ test('old checkout links show the single Professionals offer',async ({page})=>{
  await page.goto('/checkout?tier=journey')
  await expect(page.getByRole('heading',{name:/You're enrolling in Professionals/})).toBeVisible()
 })
+test('account provisioning and checkout both reject anonymous requests', async ({request})=>{
+ const profile=await request.post('/api/ensure-profile',{data:{selected_tier:'pro'}})
+ expect(profile.status()).toBe(401)
+ const checkout=await request.post('/api/create-checkout-session',{data:{tierId:'pro',region:'IN'}})
+ // CI uses placeholder keys; authenticated production attempts are separately
+ // verified by the server. Missing configuration must also fail closed.
+ expect([401,503]).toContain(checkout.status())
+})

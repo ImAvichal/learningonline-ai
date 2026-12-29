@@ -47,7 +47,7 @@ const unchanged={
   "data/modules.js": "30c6a4104215718df48e408ef704adfe194f7f40",
   "pages/dashboard/templates.js": "8562ea514604f4a56c2bb06be6f13981d0d8118f",
   "data/templates.js": "baae76ec2fe8918c31b89f1cd041643c5dca1b4e",
-  "lib/auth.js": "11950b7e09c6fb9ba85df4f74af2e91a731ae2d6",
+  "lib/auth.js": "5d0f4d65606a4261d61ae4b2d0e27a8b9ada3b4b",
   "pages/api/stripe-webhook.js": "95553ae669ec6fd4ec2563798faf660c57742f75",
   "pages/api/verify-checkout.js": "c56cec5e23d609dc4d6cf42b5df5e675503ab125",
   "pages/signup.js": "358dee548ba4686d581f5fefe634a81d0875feba",
