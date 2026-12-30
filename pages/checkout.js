@@ -22,7 +22,7 @@ import { useRegion } from '../lib/region'
 import { REGIONAL_PRICING } from '../data/tiers'
 import { Card, Spinner, TierBadge, Input, Logo } from '../components/ui'
 import { TIERS, getPriceLabel } from '../data/tiers'
-import { trackBeginCheckout } from '../lib/gtm'
+import { trackBeginCheckout, trackSignUp } from '../lib/gtm'
 
 // ── In-page auth panel (left column when not signed in) ──────────────────────
 // Sign-up and sign-in complete IN PLACE — no navigation. Supabase email
@@ -61,6 +61,7 @@ function CheckoutAuthPanel({ returnUrl }) {
       setSubmitting(true)
       const res = await signup(form.email, form.password, form.name)
       if (res.success) {
+        trackSignUp({ method: 'email' })
         // Hard-navigate to the same checkout URL so a fresh mount re-reads the
         // persisted session via init(). This avoids relying on the
         // onAuthStateChange listener to propagate `user` in place, which is
@@ -146,7 +147,7 @@ function CheckoutAuthPanel({ returnUrl }) {
         {mode === 'signup' && (
           <Input label="Full Name" type="text" placeholder="Your name" value={form.name} onChange={set('name')} error={errors.name} />
         )}
-        <Input label={mode === 'signup' ? 'Work Email' : 'Email'} type="email" placeholder="you@company.com" value={form.email} onChange={set('email')} error={errors.email} />
+        <Input label="Email" type="email" placeholder="you@company.com" value={form.email} onChange={set('email')} error={errors.email} />
         <Input label="Password" type="password" placeholder={mode === 'signup' ? 'Min 8 characters' : '••••••••'} value={form.password} onChange={set('password')} error={errors.password} />
         {mode === 'signup' && (
           <Input label="Confirm Password" type="password" placeholder="••••••••" value={form.confirm} onChange={set('confirm')} error={errors.confirm} />
@@ -179,7 +180,7 @@ export default function Checkout() {
   const tierId = rawTierId === 'parents' ? 'parents' : 'pro'
   const interval = 'one_time'
   const tier = TIERS[tierId]
-  const { region, loading: regionLoading } = useRegion({ allowPreview: false })
+  const { region, loading: regionLoading, source: regionSource } = useRegion({ allowPreview: false })
   const regionalConfig = REGIONAL_PRICING[region] || REGIONAL_PRICING.AU
   const priceLabel = (getPriceLabel(tierId, region) || tier.priceDisplay)+(tierId==='parents'?'':' '+regionalConfig.currency)
 
@@ -190,6 +191,7 @@ export default function Checkout() {
   // trip-wire in several jurisdictions.
   const isFreeTier = tierId === 'parents' || tier.free === true
 
+  const priceUnavailable = !isFreeTier && regionSource !== 'geo'
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState('')
 
@@ -209,7 +211,7 @@ export default function Checkout() {
 
   // begin_checkout — fire once for an authenticated user viewing a paid tier they don't own
   useEffect(() => {
-    if (!router.isReady || regionLoading || !user || alreadyHas || isFreeTier) return
+    if (!router.isReady || regionLoading || priceUnavailable || !user || alreadyHas || isFreeTier) return
     const amountLabel = regionalConfig?.plans?.[tierId]?.oneTime?.amount
     trackBeginCheckout({
       tier: tierId,
@@ -218,7 +220,7 @@ export default function Checkout() {
       currency: regionalConfig?.currency || 'AUD',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router.isReady, regionLoading, region, user, tierId, interval, alreadyHas, isFreeTier])
+  }, [router.isReady, regionLoading, priceUnavailable, region, user, tierId, interval, alreadyHas, isFreeTier])
 
   // Free Parents path: auth is already enforced by render; skip payment, enrol, go to dashboard
   const handleFreeEnrol = async () => {
@@ -234,7 +236,7 @@ export default function Checkout() {
 
   const handlePay = async () => {
     setLoading(true); setError('')
-    console.log('[Checkout] Plan:', tierId, '| Interval:', interval, '| Region:', region, '| Price:', priceLabel)
+    if (priceUnavailable) { setLoading(false); return }
     try {
       const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
       const isConfigured = stripeKey && !stripeKey.includes('YOUR_KEY') && stripeKey.startsWith('pk_')
@@ -245,7 +247,7 @@ export default function Checkout() {
         const res = await fetch('/api/create-checkout-session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-          body: JSON.stringify({ tierId, name: user.name }),
+          body: JSON.stringify({ tierId, name: user.name, displayedCurrency: regionalConfig.currency }),
         })
         if (!res.ok) { const b = await res.json(); throw new Error(b.error || 'Server error') }
         const { url } = await res.json()
@@ -305,7 +307,9 @@ export default function Checkout() {
   const primaryLabel = loading
     ? 'Processing…'
     : isFreeTier ? 'Enrol for free →'
+    : priceUnavailable ? 'Price unavailable'
     : isDemo     ? 'Payments unavailable'
+    : isUpgrade  ? 'Continue to Stripe to review your total'
     : `🔒 Pay ${priceLabel} Securely`
 
   const onPrimary = isFreeTier ? handleFreeEnrol : handlePay
@@ -338,10 +342,10 @@ export default function Checkout() {
                         <div className="text-2xl mt-0.5">↑</div>
                         <div className="flex-1">
                           <div className="font-display font-bold text-base mb-2">
-                            Upgrading from {TIERS[user.tier]?.name} to {tier.name}
+                            Complete your Professionals enrolment
                           </div>
                           <p className="text-sm text-gray-700 leading-relaxed mb-3">
-                            You'll unlock the remaining modules: <strong>Responsible AI</strong>, <strong>Sustainability</strong>, <strong>Multimodal AI & Orchestration</strong>, and the <strong>90-Day Execution Plan</strong> — plus all Pro deliverables and frameworks.
+                            Get all 20 modules, practical examples and editable templates.
                           </p>
                           <div className="text-xs text-muted leading-relaxed">
                             <strong className="text-gray-700">Billing:</strong> If you previously paid for Journey in the same currency, your eligible purchase credit is applied automatically. A complimentary trial does not create a purchase credit. The exact amount is confirmed on the next page. One payment, yours for good, including 12 months of content updates. No subscription, nothing recurring.
@@ -395,7 +399,7 @@ export default function Checkout() {
                           </div>
                         </div>
                         <div className="flex gap-2 flex-wrap">
-                          {['Visa', 'Mastercard', 'Amex', 'Apple Pay', 'Google Pay'].map(p => (
+                          {['Card payment', 'Eligible wallets appear in Stripe'].map(p => (
                             <span key={p} className="text-xs text-muted bg-white/5 border border-white/10 px-2 py-0.5 rounded">{p}</span>
                           ))}
                         </div>
@@ -403,7 +407,7 @@ export default function Checkout() {
                     )}
                   </Card>
 
-                  <button onClick={onPrimary} disabled={loading || (!isFreeTier && isDemo)}
+                  <button onClick={onPrimary} disabled={loading || priceUnavailable || (!isFreeTier && isDemo)}
                     className="w-full py-4 bg-blue hover:bg-blue-bright text-white font-display font-bold text-base rounded-xl transition-all shadow-[0_0_30px_rgba(26,110,255,0.4)] disabled:opacity-50 flex items-center justify-center gap-3">
                     {loading ? <><Spinner size="md" /> Processing...</> : primaryLabel}
                   </button>
@@ -444,13 +448,17 @@ export default function Checkout() {
                   ))}
                 </div>
                 <div className="flex justify-between items-baseline pt-4 border-t border-white/5 mb-6">
-                  <span className="font-display font-bold">Total</span>
-                  <span className="font-display font-black whitespace-nowrap" style={{fontSize: 'clamp(20px, 2.4vw, 26px)'}}>{priceLabel}</span>
+                  <span className="font-display font-bold">{isUpgrade ? 'List price' : 'Total'}</span>
+                  <span className="font-display font-black whitespace-nowrap" style={{fontSize: 'clamp(20px, 2.4vw, 26px)'}}>{priceUnavailable ? 'Unavailable' : priceLabel}</span>
                 </div>
+                {!isFreeTier && (priceUnavailable
+                  ? <p role="alert" className="text-sm mb-4">We could not confirm your local price. <button type="button" className="underline" onClick={() => window.location.reload()}>Retry</button></p>
+                  : <p className="text-sm mb-4">Price based on your current connection. If the currency is unexpected, check your location or VPN before paying. Lessons are in English.</p>
+                )}
                 <div className="space-y-1.5">
                   {(isFreeTier
                     ? ['🔒 256-bit SSL encryption', '📧 Confirmation to your email', '♾️ Instant access', '🎁 No card required']
-                    : ['🔒 256-bit SSL encryption', '💳 Powered by Stripe', '📧 Receipt to your email', '♾️ Instant access', '📅 12 months of content updates included', '🛡️ 7-day money-back guarantee']
+                    : ['🔒 256-bit SSL encryption', '💳 Powered by Stripe', '♾️ Instant access', '📅 12 months of content updates included', '🛡️ 7-day money-back guarantee']
                   ).map(s => (
                     <div key={s} className="text-xs text-muted">{s}</div>
                   ))}

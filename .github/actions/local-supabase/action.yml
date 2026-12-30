@@ -1,0 +1,33 @@
+name: Start the isolated LeO test database
+description: Install pinned Supabase CLI and launch a fresh runner-local stack from schema migrations
+runs:
+  using: composite
+  steps:
+    - name: Verify container runtime and install pinned Supabase CLI
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker info >/dev/null
+        bin="${RUNNER_TEMP}/leo-cli"
+        mkdir -p "$bin"
+        curl --fail --silent --show-error --location --retry 3 \
+          https://github.com/supabase/cli/releases/download/v2.79.0/supabase_linux_amd64.tar.gz \
+          -o "$bin/supabase.tar.gz"
+        printf '%s  %s\n' 624dc29c696345dcc4fbe5293925c10c163f99f2952adeaeae892200740a3a27 "$bin/supabase.tar.gz" | sha256sum -c -
+        tar -xzf "$bin/supabase.tar.gz" -C "$bin" supabase
+        "$bin/supabase" --version
+        echo "$bin" >> "$GITHUB_PATH"
+    - name: Boot local Supabase and export only generated loopback keys
+      shell: bash
+      run: |
+        set -euo pipefail
+        # No remote credentials or project link. CLI commands stay in this local fixture.
+        unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD
+        test ! -e tests/local-supabase/supabase/.temp/project-ref
+        supabase --workdir tests/local-supabase start > "${RUNNER_TEMP}/leo-supabase-start.log" 2>&1 || {
+          echo 'Local stack failed to start; no remote fallback is permitted.'
+          exit 1
+        }
+        supabase --workdir tests/local-supabase status -o json > "${RUNNER_TEMP}/leo-supabase-status.json"
+        node scripts/export-local-supabase.mjs "${RUNNER_TEMP}/leo-supabase-status.json"
+        echo 'Local stack started with the checked-in schema fixture.'

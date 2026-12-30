@@ -1,0 +1,25 @@
+# Local no-hosting-cost release database (stacked alternative to PR #41)
+
+The separate hosted database prerequisite is removed by starting a disposable **local Supabase stack** on the standard public-repo GitHub Ubuntu runner. Supabase CLI is pinned to `2.79.0` and its distribution SHA-256 is verified; the local config pins PostgreSQL major version 17, matching production. No Supabase access token, hosted DB password, project linking, `db pull`, `db push`, or paid hosted resources are required or used. Use only fresh runner-local keys returned by the CLI, never production secrets.
+
+## Faithfulness and scope
+
+The checked-in migration under `tests/local-supabase/supabase/migrations` is **schema only**. Reconstructed from `supabase-schema-v6.sql`, the repository's trial/feedback SQL and read-only PostgreSQL catalog evidence dated 24 December 2026 (types/defaults, constraints, indexes, row security policies and role/column grants). It recreates `users_profile`, `purchases`, `course_progress`, `assessment_scores`, `downloads`, `feedback`, `lesson_feedback` and `product_events`; no table rows, hosted JWTs, user identities, billing records or unrelated private operational tables were copied. Catalog evidence showed no user-defined triggers in public/auth during this inspection. The old repo SQL is not a faithful full deployment schema: production uses extra purchase columns and restricted profile column updates; the local migration preserves observed behavior rather than loosening policies to get a green check.
+
+This is a scoped auth/payment release fixture, not a comprehensive production database replica. It does not recreate unrelated intelligence/admin/campaign routines, external auth provider configuration, production email delivery, or external Stripe webhook network transport. Schema drift after this date requires a new metadata-only comparison. Do not deploy the local migration to production. Known production profile INSERT policy accepts only free/null combinations, while the prior client tried to directly insert a complimentary paid-tier trial: the new-signup test checks server-authorised provisioning without weakening RLS.
+
+## Required checks
+
+* **Public validation**: current desktop and mobile smoke tests, no missing/skipped/retried required cases.
+* **Local authentication**: genuine Supabase Auth on loopback using local synthetic fixtures, browser sign-in, actual parent progress writes, paid Journey learning/navigation, real signup trial persistence, rejection of fake payment success query, and database-level RLS checks for paid/admin mutations. No Stripe credentials required. Local Mailpit is a sink only, no external SMTP or provider API key.
+* **Stripe test-mode payment**: separate required job. Same local database; verifies real Stripe-hosted INR and PHP Professionals test checkout, same-currency credit, duplicate signed local webhook, and old-session replay. Fails before even starting the DB if test keys are missing; cannot count local auth as payment proof. No real charge.
+
+Enable the protected GitHub environment `release-sandbox` and configure ONLY its two Stripe test secrets (`E2E_SANDBOX_STRIPE_SECRET_KEY` starts `sk_test_`, `E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY` starts `pk_test_`). Confirm test tax configuration supports the app's Checkout settings and that test email delivery is disabled. The job generates a disposable local signing secret for its webhook signature tests; it never accepts a production signing secret. Set public validate, local auth, and Stripe test-mode jobs as required branch checks; do not bypass failures. Workflow environment configuration, deployment protections, and Stripe test keys need authorised maintainer setup. No new monthly database hosting is necessary.
+
+## Running and cleanup
+
+CI uses a pinned binary and dedicated local fixture workdir. All synthetic accounts and payment records are disposable. It calls `supabase --workdir tests/local-supabase stop --no-backup` at the end of each runner. Public standard GitHub runners are generally free for a public repository; keep artifacts small/short-lived. No hosted services are provisioned by this workflow.
+
+For authorised local reproduction on a dedicated throwaway machine, install the same pinned CLI, start `supabase --workdir tests/local-supabase start`, set the loopback URL and generated local keys from `supabase status` in your process environment, plus `E2E_LOCAL_STACK=yes`, `PW_SANDBOX=1`, `NEXT_PUBLIC_APP_URL=http://localhost:3000`, and placeholder publishable test key for auth-only checks. Leave `TEST_BASE_URL`, hosted Supabase variables, and email provider credentials unset. Then run `node scripts/run-required-e2e.mjs auth`. Stop the disposable stack with the same fixture workdir. Never run these commands against an existing linked project. Actual Stripe test mode remains mandatory before a release.
+
+Official references: [local Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), [GitHub standard runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [Stripe test keys](https://docs.stripe.com/keys).

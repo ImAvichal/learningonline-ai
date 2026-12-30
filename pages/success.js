@@ -65,14 +65,14 @@ export default function Success() {
 
       // Payment verified
       setTierName(data.tierId)
-      setInterval(data.interval || 'monthly')
+      setInterval(data.interval || null)
 
       // Push purchase event to dataLayer for GTM / Google Ads conversion tracking.
       // amount is in the smallest currency unit (cents), so divide by 100.
       trackPurchase({
         transactionId: session_id,
         tier: data.tierId,
-        interval: data.interval || 'monthly',
+        interval: data.interval || null,
         value: typeof data.amount === 'number' ? data.amount / 100 : undefined,
         currency: (data.currency || 'aud').toUpperCase(),
       })
@@ -88,7 +88,7 @@ export default function Success() {
     }
   }
 
-  const tierObj = tierName ? (TIERS[tierName] || TIERS.journey) : null
+  const tierObj = tierName ? (TIERS[tierName] || null) : null
 
   return (
     <>
@@ -118,7 +118,7 @@ export default function Success() {
               <h1 className="font-display font-bold text-3xl mb-3">You're in.</h1>
               <p className="text-gray-700 mb-6">
                 Welcome to <span className="font-bold">{tierObj?.name || 'LeO AI'}</span>
-                {interval && <> · <span className="capitalize">{interval}</span></>}
+                {interval && <> · <span className="capitalize">{interval === 'one_time' ? 'One-time payment' : interval}</span></>}
               </p>
 
               <div className="bg-gray-50 rounded-lg p-5 mb-6 text-left">
@@ -132,7 +132,7 @@ export default function Success() {
                   </li>
                   <li className="flex gap-2.5">
                     <span className="text-success font-bold flex-shrink-0">2.</span>
-                    <span>A confirmation receipt has been sent to your email by Stripe.</span>
+                    <span>{interval === 'one_time' ? 'This purchase does not renew. Keep your payment confirmation for your records.' : 'Keep your payment confirmation for your records.'}</span>
                   </li>
                   <li className="flex gap-2.5">
                     <span className="text-success font-bold flex-shrink-0">3.</span>
@@ -162,8 +162,7 @@ export default function Success() {
               <h1 className="font-display font-bold text-2xl mb-3">Hmm, we hit a snag</h1>
               <p className="text-gray-700 mb-6">{errorMsg}</p>
               <p className="text-sm text-gray-600 mb-6">
-                If your payment went through, your access will activate shortly. You can also
-                contact us — we'll sort it out fast.
+                If you may have paid, please do not pay again. Check your dashboard or contact support so we can confirm your access.
               </p>
               <div className="flex gap-3">
                 <Link

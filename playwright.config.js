@@ -16,9 +16,9 @@ export default defineConfig({
   use: {
     // Base URL — test against deployed Vercel preview OR local dev
     baseURL: process.env.TEST_BASE_URL || 'http://localhost:3000',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    trace: process.env.PW_SANDBOX === '1' ? 'off' : 'on-first-retry',
+    screenshot: process.env.PW_SANDBOX === '1' ? 'off' : 'only-on-failure',
+    video: process.env.PW_SANDBOX === '1' ? 'off' : 'retain-on-failure',
   },
 
   // Test on mobile + desktop. Catches mobile layout regressions.
@@ -38,6 +38,6 @@ export default defineConfig({
     command: 'npm run dev',
     url: 'http://localhost:3000',
     timeout: 60_000,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && process.env.PW_SANDBOX !== '1',
   },
 })

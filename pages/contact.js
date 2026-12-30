@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Nav, Card, SectionLabel, Input, Spinner } from '../components/ui'
 import Icon from '../components/Icon'
 
-const QUERY_TYPES = ['General', 'Starting the Journey', 'The Pro', 'Refund Request', 'Other']
+const QUERY_TYPES = ['General', 'Parents & Caregivers', 'Starting the Journey', 'Professionals', 'Refund Request', 'Other']
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', company: '', query_type: '', message: '' })
@@ -124,8 +124,8 @@ export default function Contact() {
                 <h3 className="font-display font-bold text-base mb-4">How we can help</h3>
                 <div className="space-y-4">
                   {[
-                    { icon: '🚀', title: 'Starting the Journey', desc: 'Questions about the Starting the Journey course, inclusions, and current purchase options.' },
-                    { icon: '⚡', title: 'The Pro', desc: 'Enterprise AI learning, governance, operating models, and current purchase options.' },
+                    { icon: '🚀', title: 'Starting the Journey', desc: 'Help with existing Journey access or introductory learning.' },
+                    { icon: '⚡', title: 'Professionals', desc: 'Questions about the 20 modules, local pricing or a one-time payment.' },
                     { icon: '🤝', title: 'Bespoke Support', desc: 'Custom engagements beyond the platform — advisory, implementation, or tailored programs.' },
                   ].map(item => (
                     <div key={item.title} className="flex gap-3">
