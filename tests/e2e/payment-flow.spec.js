@@ -1,6 +1,5 @@
 // Hosted Stripe test checkout on this commit's localhost app only.
 import Stripe from 'stripe'
-import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { test, expect, login } from './sandbox-test'
 import { assertStripeTestEnv } from '../../scripts/e2e-sandbox-env.mjs'
@@ -118,7 +117,6 @@ async function payWithTestUPI(page) {
   }
 
   let stage = 'selection'
-  let simulator
   try {
     const choice = await control(f=>f.getByText(/\bUPI\b/i)
       .or(f.getByRole('radio',{name:/\bUPI\b/i}))
@@ -137,36 +135,31 @@ async function payWithTestUPI(page) {
     stage = 'submit'
     const pay = await control(f=>f.locator('button[type="submit"]').filter({hasText:/Pay|Continue/i}),stage)
     await pay.click({timeout:10000})
-    // On mobile Stripe may open the test authorisation screen directly. On
-    // desktop decode Stripe's sandbox QR locally, without persisting images.
+    // Use only Stripe's own sandbox simulator. The mobile browser offers a
+    // QR alternative to opening a banking app installed on a real phone.
     stage = 'sandbox handoff'
-    const authorise = frame => frame.getByRole('button',{name:/authori[sz]e|succeed|approve|complete (test )?payment/i})
+    let selectedQR = false
+    const scan = await control(f => f.getByRole('button',{name:/Simulate scan/i})
+      .or(f.getByText(/Pay with (?:a )?QR code/i)),stage)
+    if (/QR code/i.test(await scan.innerText())) {
+      await scan.click({timeout:5000})
+      selectedQR = true
+    }
+    stage = 'simulate scan'
+    const simulate = selectedQR ? await control(f=>f.getByRole('button',{name:/Simulate scan/i}),stage) : scan
+    await simulate.click({timeout:8000})
+    stage = 'test authorisation'
     let confirm
-    let decoded = false
     await expect.poll(async () => {
       for (const tab of page.context().pages()) {
         for (const f of tab.frames().filter(f=>owned(f.url()))) {
-          const button = authorise(f).first()
+          const button = f.getByRole('button',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})
+            .or(f.getByRole('link',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})).first()
           if (await button.isVisible()) { confirm = button; return true }
         }
       }
-      if (!decoded && owned(page.url())) {
-        const png = await page.screenshot({fullPage:true,timeout:5000})
-        const scan = spawnSync('zbarimg',['--quiet','--raw','-'],{input:png,timeout:4000})
-        if (scan.status !== 0) return false
-        const link = scan.stdout.toString().trim()
-        if (!owned(link)) throw new Error('Unexpected QR destination')
-        stage = 'Stripe simulator'
-        decoded = true
-        simulator = await page.context().newPage()
-        await simulator.route('**/*', route=>route.request().isNavigationRequest() && !owned(route.request().url())
-          ? route.abort() : route.continue())
-        await simulator.goto(link,{waitUntil:'domcontentloaded',timeout:15000})
-        if (!owned(simulator.url())) throw new Error('Unexpected test page')
-      }
       return false
-    },{timeout:30000,message:'Missing Stripe UPI simulator'}).toBe(true)
-    stage = 'test authorisation'
+    },{timeout:20000,message:'Missing Stripe UPI simulator approval'}).toBe(true)
     await confirm.click({timeout:10000})
     stage = 'return'
     await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:35000})
@@ -174,15 +167,13 @@ async function payWithTestUPI(page) {
     console.log('UPI stage',stage,error.name, error.message.match(/Missing UPI [a-z0-9-]+/i)?.[0] || '')
     for (const f of page.context().pages().flatMap(t=>t.frames()).filter(f=>owned(f.url()))) {
       const labels = await f.locator('body').evaluate(el=>el.innerText.match(/INR|USD|India|United States|card|expand|more|Google Pay|UPI|scan|QR code|pay now|pay with|approve|authori[sz]e|complete|test payment|succeed|expire|fail|invalid|enter|required|country|postal|declined|unavailable|verify|redirect|select|phone number|bank|processing|simulate|confirm|submit/ig),null,{timeout:1000}).catch(()=>null)
-      const controls = await f.locator('button:visible, input:visible, select:visible, [role=radio]:visible, [role=tab]:visible').evaluateAll(ns=>ns.map(n=>[
+      const controls = await f.locator('a:visible, button:visible, input:visible, select:visible, [role=radio]:visible, [role=tab]:visible').evaluateAll(ns=>ns.map(n=>[
         n.type, n.disabled, n.getAttribute('autocomplete'), n.validity?.valid,Boolean(n.value),
         (n.getAttribute('aria-label') || n.innerText || '').replace(/[^a-zA-Z ]/g,'').slice(0,32)
       ])).catch(()=>[])
       if (labels || controls.length) console.log('UPI screen markers',JSON.stringify({labels,controls}))
     }
     throw new Error('Stripe sandbox UPI stopped at '+stage)
-  } finally {
-    if (simulator) await simulator.close()
   }
 }
 
