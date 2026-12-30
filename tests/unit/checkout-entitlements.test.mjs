@@ -203,3 +203,22 @@ test('legacy activation restores highest completed tier by account, not missing 
   assert.equal(await reconcileActiveLegacySubscription(db,{id:'sub_old',customer:'legacy',status:'active'}),true)
   assert.equal(db.tables.users_profile[0].selected_tier,'pro')
 })
+
+for (const [region,currency,amount] of [['IN','inr',49900],['PH','php',33000]]) {
+  test(region + ' Professionals preserves local total, currency and one-time access on replay', async () => {
+    const db = new MockDB()
+    const paid = describeCheckout(session({
+      id: 'cs_test_regional_' + region, currency, amount_total: amount,
+      metadata: {userId: USER, tierId: 'pro', region, interval: 'one_time'}
+    }))
+    assert.equal((await fulfilCheckout(db, paid)).didCreateNew, true)
+    assert.equal((await fulfilCheckout(db, paid)).didCreateNew, false)
+    assert.equal(db.tables.purchases.length, 1)
+    const row = db.tables.purchases[0]
+    assert.deepEqual([row.tier,row.region,row.currency,row.amount,row.billing_interval,row.payment_status],
+      ['pro',region,currency,amount,'one_time','completed'])
+    assert.equal('stripe_customer_id' in row, false)
+    assert.equal(db.tables.users_profile[0].selected_tier, 'pro')
+    assert.equal(db.tables.users_profile[0].journey_expires_at, null)
+  })
+}
