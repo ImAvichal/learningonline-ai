@@ -18,7 +18,7 @@ test('Journey learner can resume, use practice activities and access the printab
   await expect(page.getByRole('link', { name: /Printable Journey Workbook/i })).toHaveCount(0)
 
   await page.goto('/dashboard?lesson=m17-l2#course')
-  await expect(page.getByRole('heading',{name:'Defensive response: from warning sign to recovery'})).toBeVisible()
+  await expect(page.getByTestId('course-reading-pane').getByRole('heading',{level:1,exact:true,name:'Defensive response: from warning sign to recovery'})).toBeVisible()
   await expect(page.getByRole('region',{name:'Module simulation and framework'})).toBeVisible()
   await expect(page.getByText('Securing AI systems and defensive operations',{exact:true})).toHaveCount(0)
   await page.goto('/journey-guide')
