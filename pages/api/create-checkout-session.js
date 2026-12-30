@@ -4,7 +4,7 @@
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { REGIONAL_PRICING } from '../../data/tiers'
-import { billingRegion } from '../../lib/commercial-region.mjs'
+import { billingRegion, checkoutMethods } from '../../lib/commercial-region.mjs'
 
 const LIVE_PROFESSIONALS_PRICE = 'price_1UrqgaLNOADyj0qsCiebRCog'
 const PROFESSIONALS_NAME = 'LeO AI — Professionals'
@@ -55,7 +55,6 @@ export default async function handler(req, res) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.learningonline.ai'
 
   const baseParams = {
-    payment_method_types: ['card'],
     mode: 'payment',
     currency,
     customer_creation: 'always',
@@ -155,6 +154,8 @@ export default async function handler(req, res) {
       : inlineLineItem(amountToCharge, productLabel)
     const session = await stripe.checkout.sessions.create({
       ...baseParams,
+      // Explicit allowlist for the pinned Stripe SDK. Never accept methods from the browser.
+      payment_method_types: checkoutMethods(safeRegion, currency, amountToCharge),
       line_items: [lineItem],
       metadata: {
         userId,

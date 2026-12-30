@@ -12,7 +12,7 @@ export function validateRequiredReport(data, suite) {
   const requiredProjects = ['chromium', 'mobile-chrome']
   for (const project of requiredProjects) {
     for (const filter of ({ smoke: ['smoke'], auth: ['parents-journey', 'journey-learner'], payment: ['payment-flow'] }[suite] || [])) {
-      const minimum = { smoke: 25, 'parents-journey': 1, 'journey-learner': 5, 'payment-flow': 3 }[filter]
+      const minimum = { smoke: 25, 'parents-journey': 1, 'journey-learner': 5, 'payment-flow': 4 }[filter]
       if (tests.filter(t => t.projectName === project && t.file?.includes(filter)).length < minimum) {
         throw new Error('RELEASE BLOCKED: missing required suite ' + filter + ' on ' + project)
       }

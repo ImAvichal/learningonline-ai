@@ -192,6 +192,7 @@ export default function Checkout() {
   const isFreeTier = tierId === 'parents' || tier.free === true
 
   const priceUnavailable = !isFreeTier && regionSource !== 'geo'
+  const showUPI = !isFreeTier && !priceUnavailable && region === 'IN' && regionalConfig.currency === 'INR'
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState('')
 
@@ -330,7 +331,12 @@ export default function Checkout() {
           <div className="grid md:grid-cols-[1fr_340px] gap-10">
             {/* LEFT — auth (unauthenticated) or account + payment action (authenticated) */}
             <div className="min-w-0">
-              <h1 className="font-display font-bold text-3xl mb-8">{headingText}</h1>
+              <h1 className={`font-display font-bold text-3xl ${showUPI ? 'mb-3' : 'mb-8'}`}>{headingText}</h1>
+              {showUPI && (
+                <p className="text-sm text-muted leading-relaxed mb-6">
+                  Pay by card or choose UPI at Stripe checkout when available. Approve in your UPI app on mobile or scan the QR code on a computer.
+                </p>
+              )}
 
               {!user ? (
                 <CheckoutAuthPanel returnUrl={returnUrl} />
@@ -399,7 +405,7 @@ export default function Checkout() {
                           </div>
                         </div>
                         <div className="flex gap-2 flex-wrap">
-                          {['Card payment', 'Eligible wallets appear in Stripe'].map(p => (
+                          {(showUPI ? ['UPI', 'Card payment'] : ['Card payment', 'Eligible wallets appear in Stripe']).map(p => (
                             <span key={p} className="text-xs text-muted bg-white/5 border border-white/10 px-2 py-0.5 rounded">{p}</span>
                           ))}
                         </div>
