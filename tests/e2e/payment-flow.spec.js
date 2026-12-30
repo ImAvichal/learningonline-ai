@@ -26,64 +26,73 @@ function sessionId(url) {
 }
 
 async function payWithTestCard(page, region) {
-  // Checkout mounts after navigation. Wait for a visible field in the hosted
-  // document or its Stripe frames before choosing the correct input.
-  const locate = async selector => {
-    for (const frame of page.frames()) {
-      if (frame !== page.mainFrame() && !/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(frame.url())) continue
-      const input = frame.locator(selector).filter({visible:true}).first()
+  // The order summary, payment form and card inputs can be separate Stripe frames.
+  const stripeFrames = () => page.frames().filter(f => /^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(f.url()))
+  async function findVisible(getLocator) {
+    for (const frame of stripeFrames()) {
+      const input = getLocator(frame).filter({visible:true}).first()
       if (await input.isVisible()) return input
     }
   }
-  const field = async (selector, value, placeholder) => {
-    const candidates = selector + ',input[placeholder="' + placeholder + '"]'
+  const locate = selector => findVisible(frame => frame.locator(selector))
+  async function ready(find, label) {
+    let target
     await expect.poll(async () => {
-      if (await locate(candidates)) return true
-      const card = page.getByRole('button', {name:/^Card$/i}).first()
-      if (selector.includes('cardNumber') && await card.isVisible() && await card.getAttribute('aria-expanded') !== 'true') {
-        await card.click({timeout:3000})
-      }
-      return false
-    }, {timeout:20000, message:'Stripe field did not appear: ' + selector.split(',')[0]}).toBe(true)
-    await (await locate(candidates)).fill(value)
+      target = await find()
+      return Boolean(target)
+    }, {timeout:20000, message:'Missing Stripe control: '+label}).toBe(true)
+    return target
   }
-  await field('#cardNumber, input[name="cardNumber"], input[autocomplete="cc-number"]', '4242424242424242', '1234 1234 1234 1234')
-  await field('#cardExpiry, input[name="cardExpiry"], input[autocomplete="cc-exp"]', '1235', 'MM / YY')
-  await field('#cardCvc, input[name="cardCvc"], input[autocomplete="cc-csc"]', '123', 'CVC')
-  const name = page.locator('#billingName, input[name="billingName"], input[autocomplete="cc-name"]').first()
-  if (await name.isVisible()) await name.fill('Sandbox Learner')
-  const country = page.locator('select[name="billingCountry"], #billingCountry').first()
-  if (await country.isVisible()) await country.selectOption(region)
-  const address = page.locator('#billingAddressLine1, input[name="billingAddressLine1"]').first()
-  if (await address.isVisible()) await address.fill('1 Test Street')
-  const city = page.locator('#billingLocality, input[name="billingLocality"]').first()
-  if (await city.isVisible()) await city.fill(region==='IN'?'Mumbai':'Manila')
-  const state = page.locator('select[name="billingAdministrativeArea"], #billingAdministrativeArea').first()
-  if (await state.isVisible()) await state.selectOption({ label: region==='IN'?'Maharashtra':'Metro Manila' })
-  const postcode = page.locator('#billingPostalCode, input[name="billingPostalCode"], input[autocomplete="postal-code"]').first()
-  if (await postcode.isVisible()) await postcode.fill(region==='IN'?'400001':'1000')
-  // Stripe can render the label using an accessible name or animated spans.
-  // Restrict fallback submit controls to the hosted card checkout form.
-  const pay = page.getByRole('button', {name:/^pay\b(?! with)/i})
-    .or(page.locator('button.SubmitButton,button[data-testid="hosted-payment-submit-button"]'))
-    .or(page.locator('form').filter({has:page.locator('input[autocomplete="cc-number"], #cardNumber')})
-      .locator('button[type="submit"]')).filter({visible:true})
-  let submitted = false
+  const optional = async (selector, value) => {
+    const input = await locate(selector)
+    if (input) await input.fill(value)
+  }
+  const number = '#cardNumber, input[name="cardNumber"], input[autocomplete="cc-number"], input[placeholder="1234 1234 1234 1234"]'
+  const expiry = '#cardExpiry, input[name="cardExpiry"], input[autocomplete="cc-exp"], input[placeholder="MM / YY"]'
+  const cvc = '#cardCvc, input[name="cardCvc"], input[autocomplete="cc-csc"], input[placeholder="CVC"]'
   try {
+    let opened = false
+    const first = await ready(async () => {
+      const input = await locate(number)
+      if (!input && !opened) {
+        const card = await findVisible(f=>f.getByRole('button',{name:/^Card$/i}))
+        if (card && await card.getAttribute('aria-expanded') !== 'true') {
+          await card.click({timeout:3000})
+          opened = true
+        }
+      }
+      return input
+    },'card number')
+    await first.fill('4242424242424242')
+    await (await ready(()=>locate(expiry),'expiry')).fill('1235')
+    await (await ready(()=>locate(cvc),'security code')).fill('123')
+    await optional('input#billingName, input[name="billingName"], input[autocomplete~="cc-name"], input[autocomplete~="name"], input#Field-nameInput','Sandbox Learner')
+    const country = await locate('select[name="billingCountry"], select#billingCountry, select[autocomplete~="country"], select#Field-countryInput')
+    if (country) await country.selectOption(region,{timeout:5000})
+    await optional('input#billingAddressLine1, input[name="billingAddressLine1"], input[autocomplete~="address-line1"]','1 Test Street')
+    await optional('input#billingLocality, input[name="billingLocality"], input[autocomplete~="address-level2"]',region==='IN'?'Mumbai':'Manila')
+    const state = await locate('select[name="billingAdministrativeArea"], select#billingAdministrativeArea, select[autocomplete~="address-level1"]')
+    if (state) {
+      const option = state.locator('option').filter({hasText:region==='IN'?/Maharashtra/i:/Metro Manila|National Capital Region/i}).first()
+      if (await option.count()) await state.selectOption(await option.elementHandle(),{timeout:5000})
+    }
+    await optional('input#billingPostalCode, input[name="billingPostalCode"], input[autocomplete~="postal-code"], input#Field-postalCodeInput',region==='IN'?'400001':'1000')
+    const pay = await ready(()=>findVisible(f=>f.getByRole('button',{name:/^pay\b(?! with)/i})
+      .or(f.locator('button.SubmitButton,button[data-testid="hosted-payment-submit-button"]'))
+      .or(f.locator('form').filter({has:f.locator(number)}).locator('button[type="submit"]'))),'payment button')
     await pay.click({timeout:15000})
-    submitted = true
-    await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/, {timeout:45000})
-  } catch {
-    // Only static UI labels and validity flags. Never log URLs or field values.
-    const fields = await page.locator('input:visible,select:visible').evaluateAll(nodes =>
-      nodes.map(n=>[n.autocomplete || n.name || n.type, n.validity.valid && n.getAttribute('aria-invalid')!=='true',Boolean(n.value)]))
-    const buttons = await page.locator('button:visible').evaluateAll(nodes=>nodes.map(n=>
-      [n.type,n.disabled,(n.getAttribute('aria-label')||n.innerText||'').replace(/[^a-zA-Z ]/g,'').slice(0,32)]))
-    const hints = await page.locator('body').evaluate(n=>n.innerText.match(/declined|invalid|incomplete|verification|captcha|try again|processing|please enter|not supported|temporarily unavailable|incorrect|expired|test mode/ig))
-    console.log('Hosted checkout controls', JSON.stringify(buttons))
-    console.log('Hosted checkout fields', JSON.stringify(fields))
-    console.log('Hosted checkout validation', JSON.stringify(hints))
-    throw new Error(submitted ? 'Stripe did not return to success' : 'Could not activate the hosted payment button')
+    await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:45000})
+  } catch (error) {
+    // Static control labels and validity flags only. No URLs or form values.
+    for (const frame of stripeFrames()) {
+      const controls = await frame.locator('input:visible,select:visible,button:visible').evaluateAll(nodes=>nodes.map(n=>
+        n.tagName==='BUTTON' ? [n.type,n.disabled,(n.getAttribute('aria-label')||n.innerText||'').replace(/[^a-zA-Z ]/g,'').slice(0,32)]
+          : [n.autocomplete || n.name || n.type, n.validity.valid && n.getAttribute('aria-invalid')!=='true',Boolean(n.value)])).catch(()=>[])
+      const hints = await frame.locator('body').evaluate(n=>n.innerText.match(/declined|invalid|incomplete|verification|captcha|try again|processing|please enter|not supported|temporarily unavailable|incorrect|expired|test mode|failed|cannot be used/ig),null,{timeout:1000}).catch(()=>null)
+      if (controls.length || hints) console.log('Hosted checkout controls',JSON.stringify({controls,hints}))
+    }
+    if (error.message.includes('Missing Stripe control:')) throw error
+    throw new Error('Hosted checkout stopped during '+error.message.split(':')[0].slice(0,50))
   }
 }
 
