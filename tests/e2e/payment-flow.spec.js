@@ -62,16 +62,28 @@ async function payWithTestCard(page, region) {
   if (await state.isVisible()) await state.selectOption({ label: region==='IN'?'Maharashtra':'Metro Manila' })
   const postcode = page.locator('#billingPostalCode, input[name="billingPostalCode"], input[autocomplete="postal-code"]').first()
   if (await postcode.isVisible()) await postcode.fill(region==='IN'?'400001':'1000')
-  const pay = page.locator('button[type=submit]:visible, button.SubmitButton:visible').filter({hasText:/Pay/i}).first()
-  await pay.click({timeout:15000})
+  // Stripe can render the label using an accessible name or animated spans.
+  // Restrict fallback submit controls to the hosted card checkout form.
+  const pay = page.getByRole('button', {name:/^pay\b(?! with)/i})
+    .or(page.locator('button.SubmitButton,button[data-testid="hosted-payment-submit-button"]'))
+    .or(page.locator('form').filter({has:page.locator('input[autocomplete="cc-number"], #cardNumber')})
+      .locator('button[type="submit"]')).filter({visible:true})
+  let submitted = false
   try {
+    await pay.click({timeout:15000})
+    submitted = true
     await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/, {timeout:45000})
   } catch {
-    // Diagnostic labels only. Never print a payment URL or form values.
-    const missing = await page.locator('input:visible,select:visible').evaluateAll(nodes =>
-      nodes.filter(n=>!n.validity.valid || n.getAttribute('aria-invalid')==='true')
-        .map(n=>n.autocomplete || n.type))
-    throw new Error('Stripe did not return to success. Invalid field types: ' + JSON.stringify(missing))
+    // Only static UI labels and validity flags. Never log URLs or field values.
+    const fields = await page.locator('input:visible,select:visible').evaluateAll(nodes =>
+      nodes.map(n=>[n.autocomplete || n.name || n.type, n.validity.valid && n.getAttribute('aria-invalid')!=='true',Boolean(n.value)]))
+    const buttons = await page.locator('button:visible').evaluateAll(nodes=>nodes.map(n=>
+      [n.type,n.disabled,(n.getAttribute('aria-label')||n.innerText||'').replace(/[^a-zA-Z ]/g,'').slice(0,32)]))
+    const hints = await page.locator('body').evaluate(n=>n.innerText.match(/declined|invalid|incomplete|verification|captcha|try again|processing|please enter|not supported|temporarily unavailable|incorrect|expired|test mode/ig))
+    console.log('Hosted checkout controls', JSON.stringify(buttons))
+    console.log('Hosted checkout fields', JSON.stringify(fields))
+    console.log('Hosted checkout validation', JSON.stringify(hints))
+    throw new Error(submitted ? 'Stripe did not return to success' : 'Could not activate the hosted payment button')
   }
 }
 
