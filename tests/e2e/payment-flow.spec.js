@@ -4,6 +4,9 @@ import { randomUUID } from 'node:crypto'
 import { test, expect, login } from './sandbox-test'
 import { assertStripeTestEnv } from '../../scripts/e2e-sandbox-env.mjs'
 
+// A retry can never satisfy the release gate. Avoid repeated sandbox purchases.
+test.describe.configure({ retries: 0 })
+
 async function stripeTestClient() {
   assertStripeTestEnv()
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -23,15 +26,27 @@ function sessionId(url) {
 }
 
 async function payWithTestCard(page, region) {
-  // The hosted page may place card fields either in the top page or an iframe.
-  const field = async (selector, value, name) => {
-    const direct = page.locator(selector).first()
-    if (await direct.isVisible()) { await direct.fill(value); return }
-    const frame = page.frameLocator('iframe[name*="card"]').first()
-    await frame.getByPlaceholder(name).fill(value)
+  // Checkout mounts after navigation. Wait for a visible field in the hosted
+  // document or its Stripe frames before choosing the correct input.
+  const locate = async selector => {
+    for (const frame of page.frames()) {
+      if (frame !== page.mainFrame() && !/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(frame.url())) continue
+      const input = frame.locator(selector).filter({visible:true}).first()
+      if (await input.isVisible()) return input
+    }
   }
-  const card = page.getByRole('button', { name: /^Card$/i }).first()
-  if (await card.isVisible()) await card.click()
+  const field = async (selector, value, placeholder) => {
+    const candidates = selector + ',input[placeholder="' + placeholder + '"]'
+    await expect.poll(async () => {
+      if (await locate(candidates)) return true
+      const card = page.getByRole('button', {name:/^Card$/i}).first()
+      if (selector.includes('cardNumber') && await card.isVisible() && await card.getAttribute('aria-expanded') !== 'true') {
+        await card.click({timeout:3000})
+      }
+      return false
+    }, {timeout:20000, message:'Stripe field did not appear: ' + selector.split(',')[0]}).toBe(true)
+    await (await locate(candidates)).fill(value)
+  }
   await field('#cardNumber, input[name="cardNumber"], input[autocomplete="cc-number"]', '4242424242424242', '1234 1234 1234 1234')
   await field('#cardExpiry, input[name="cardExpiry"], input[autocomplete="cc-exp"]', '1235', 'MM / YY')
   await field('#cardCvc, input[name="cardCvc"], input[autocomplete="cc-csc"]', '123', 'CVC')
@@ -47,7 +62,17 @@ async function payWithTestCard(page, region) {
   if (await state.isVisible()) await state.selectOption({ label: region==='IN'?'Maharashtra':'Metro Manila' })
   const postcode = page.locator('#billingPostalCode, input[name="billingPostalCode"], input[autocomplete="postal-code"]').first()
   if (await postcode.isVisible()) await postcode.fill(region==='IN'?'400001':'1000')
-  await page.getByRole('button', { name: /^Pay/i }).click()
+  const pay = page.locator('button[type=submit]:visible, button.SubmitButton:visible').filter({hasText:/Pay/i}).first()
+  await pay.click({timeout:15000})
+  try {
+    await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/, {timeout:45000})
+  } catch {
+    // Diagnostic labels only. Never print a payment URL or form values.
+    const missing = await page.locator('input:visible,select:visible').evaluateAll(nodes =>
+      nodes.filter(n=>!n.validity.valid || n.getAttribute('aria-invalid')==='true')
+        .map(n=>n.autocomplete || n.type))
+    throw new Error('Stripe did not return to success. Invalid field types: ' + JSON.stringify(missing))
+  }
 }
 
 for (const [region, currency, amount] of [['IN','inr',49900],['PH','php',33000]]) {
@@ -61,15 +86,22 @@ test(region + ' hosted Professionals purchase preserves currency, grants access 
   const account = await sandbox.account({ tier: 'journey', trial: true })
   await login(page, account)
   await page.goto('/checkout?tier=journey')
+  const consent = page.getByRole('dialog', {name:'Cookie consent'})
+  await consent.getByRole('button', {name:'Reject non-essential'}).click({timeout:10000})
+  await expect(consent).toBeHidden()
   await expect(page.getByText(region==='IN'?'₹499 INR':'₱330 PHP',{exact:true})).toBeVisible()
   const payButton = page.getByRole('button', { name: /Continue to Stripe to review your total/i })
   await expect(payButton).toBeVisible()
-  const response = page.waitForResponse(r => r.url().endsWith('/api/create-checkout-session') && r.request().method() === 'POST')
-  await payButton.click()
-  const created = await response
+  await payButton.evaluate(button => button.scrollIntoView({block:'center',behavior:'instant'}))
+  const [created] = await Promise.all([
+    page.waitForResponse(r => r.url()==='http://localhost:3000/api/create-checkout-session' && r.request().method()==='POST', {timeout:30000}),
+    payButton.click({timeout:15000}),
+  ])
   expect(created.ok()).toBeTruthy()
-  const { url } = await created.json()
-  const id = sessionId(url)
+  // Cross-origin navigation discards the response body. Verify the session
+  // the learner actually reached directly against the Stripe API.
+  await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, {timeout:30000,waitUntil:'domcontentloaded'})
+  const id = sessionId(page.url())
   const session = await stripe.checkout.sessions.retrieve(id)
   // Check these hard safety boundaries BEFORE filling any payment details.
   expect(session.livemode).toBe(false)
@@ -82,7 +114,6 @@ test(region + ' hosted Professionals purchase preserves currency, grants access 
   expect(session.amount_total).toBe(amount)
   expect(session.cancel_url).toBe('http://localhost:3000/checkout?tier=pro&cancelled=true')
   expect(session.success_url).toContain('http://localhost:3000/success')
-  await page.waitForURL(/https:\/\/checkout\.stripe\.com\//, { timeout: 20000 })
   await payWithTestCard(page,region)
   await expect(page).toHaveURL(/http:\/\/localhost:3000\/success/, { timeout: 60000 })
   await expect(page.getByRole('link', { name: /Start Learning/i })).toBeVisible({timeout: 30000})

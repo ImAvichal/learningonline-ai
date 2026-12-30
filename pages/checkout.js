@@ -329,7 +329,7 @@ export default function Checkout() {
 
           <div className="grid md:grid-cols-[1fr_340px] gap-10">
             {/* LEFT — auth (unauthenticated) or account + payment action (authenticated) */}
-            <div>
+            <div className="min-w-0">
               <h1 className="font-display font-bold text-3xl mb-8">{headingText}</h1>
 
               {!user ? (
@@ -363,9 +363,9 @@ export default function Checkout() {
                       <div className="w-10 h-10 rounded-full bg-blue/20 border border-blue/30 flex items-center justify-center font-display font-bold text-blue-bright flex-shrink-0">
                         {user.name?.[0]?.toUpperCase() || 'S'}
                       </div>
-                      <div>
+                      <div className="min-w-0 break-words">
                         <div className="font-display font-bold text-sm">{user.name}</div>
-                        <div className="text-xs text-muted">{user.email}</div>
+                        <div className="text-xs text-muted break-all">{user.email}</div>
                       </div>
                       <TierBadge tier={tierId} label={tier.label} className="ml-auto" />
                     </div>
