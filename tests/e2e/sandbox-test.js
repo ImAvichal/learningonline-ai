@@ -15,13 +15,15 @@ export const test = base.extend({
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, options)
     const accounts = []
     const pendingSignups = []
-    const freshIdentity = () => ({email:'leo-e2e-'+randomUUID()+'@example.invalid',password:'Test-'+randomBytes(18).toString('hex')+'!1'})
+    // Stripe's documented sandbox location suffix models the hosted page's
+    // country independently of the localhost app's Vercel region fixture.
+    const freshIdentity = (market = '') => ({email:'leo-e2e-'+randomUUID()+(market ? '+location_'+market : '')+'@example.invalid',password:'Test-'+randomBytes(18).toString('hex')+'!1'})
     const fail = (error, label) => { if (error) throw new Error(label + ': ' + error.message) }
     try {
       await use({
         admin,
-        async account({ tier = 'parents', trial = false, paid = false } = {}) {
-          const {email,password} = freshIdentity()
+        async account({ tier = 'parents', trial = false, paid = false, market = '' } = {}) {
+          const {email,password} = freshIdentity(market)
           // Admin creation confirms this disposable test identity without a signup email.
           const { data, error } = await admin.auth.admin.createUser({
             email, password, email_confirm: true, user_metadata: { full_name: 'Sandbox Learner' },

@@ -121,7 +121,9 @@ async function payWithTestUPI(page) {
   let stage = 'selection'
   let simulator
   try {
-    const choice = await control(f=>f.getByText(/^UPI$/i).or(f.getByRole('radio',{name:/^UPI/i})),stage)
+    const choice = await control(f=>f.getByText(/\bUPI\b/i)
+      .or(f.getByRole('radio',{name:/\bUPI\b/i}))
+      .or(f.locator('button[aria-label*="UPI" i],label[for*="upi" i],img[alt="UPI" i]')),stage)
     await choice.click({timeout:5000})
     stage = 'billing'
     const country = await find(f=>f.locator('select[autocomplete~="country"], select#billingCountry'))
@@ -157,8 +159,12 @@ async function payWithTestUPI(page) {
     await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:35000})
   } catch {
     for (const f of [...frames(),...(simulator && owned(simulator.url())?[simulator.mainFrame()]:[])]) {
-      const labels = await f.locator('body').evaluate(el=>el.innerText.match(/UPI|scan|QR code|pay now|pay with|approve|authori[sz]e|complete|test payment|succeed|expire|fail|invalid|enter|required|country|postal|declined|unavailable|verify|redirect|select|phone number|bank|processing|simulate|confirm|submit/ig),null,{timeout:1000}).catch(()=>null)
-      if (labels) console.log('UPI screen markers',labels.slice(0,30).join(','))
+      const labels = await f.locator('body').evaluate(el=>el.innerText.match(/INR|USD|India|United States|card|expand|more|Google Pay|UPI|scan|QR code|pay now|pay with|approve|authori[sz]e|complete|test payment|succeed|expire|fail|invalid|enter|required|country|postal|declined|unavailable|verify|redirect|select|phone number|bank|processing|simulate|confirm|submit/ig),null,{timeout:1000}).catch(()=>null)
+      const controls = await f.locator('button:visible, input:visible, select:visible, [role=radio]:visible, [role=tab]:visible').evaluateAll(ns=>ns.map(n=>[
+        n.type, n.disabled, n.getAttribute('autocomplete'), n.validity?.valid,
+        (n.getAttribute('aria-label') || n.innerText || '').replace(/[^a-zA-Z ]/g,'').slice(0,32)
+      ])).catch(()=>[])
+      if (labels || controls.length) console.log('UPI screen markers',JSON.stringify({labels,controls}))
     }
     throw new Error('Stripe sandbox UPI stopped at '+stage)
   } finally {
@@ -174,7 +180,7 @@ test(region + ' ' + method + ' hosted Professionals purchase preserves currency,
   test.setTimeout(120000)
   const stripe = await stripeTestClient()
   // This account has complimentary Journey access but has not purchased it.
-  const account = await sandbox.account({ tier: 'journey', trial: true })
+  const account = await sandbox.account({ tier: 'journey', trial: true, market: region })
   await login(page, account)
   await page.goto('/checkout?tier=journey')
   const consent = page.getByRole('dialog', {name:'Cookie consent'})
