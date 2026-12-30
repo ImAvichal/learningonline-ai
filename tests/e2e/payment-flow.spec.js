@@ -77,9 +77,10 @@ async function payWithTestCard(page, region) {
       if (await option.count()) await state.selectOption(await option.elementHandle(),{timeout:5000})
     }
     await optional('input#billingPostalCode, input[name="billingPostalCode"], input[autocomplete~="postal-code"], input#Field-postalCodeInput',region==='IN'?'400001':'1000')
-    const pay = await ready(()=>findVisible(f=>f.getByRole('button',{name:/^pay\b(?! with)/i})
-      .or(f.locator('button.SubmitButton,button[data-testid="hosted-payment-submit-button"]'))
-      .or(f.locator('form').filter({has:f.locator(number)}).locator('button[type="submit"]'))),'payment button')
+    // Only the card form's submit button. "Pay securely with Link" starts a
+    // separate wallet flow and must never be selected by this card test.
+    const pay = await ready(()=>findVisible(f=>f.locator('button[type="submit"]')
+      .and(f.getByRole('button',{name:/^Pay(?:$|\s+[₹₱0-9]|\s+(?:INR|PHP))/i}))),'payment button')
     await pay.click({timeout:15000})
     await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:45000})
   } catch (error) {
@@ -88,7 +89,7 @@ async function payWithTestCard(page, region) {
       const controls = await frame.locator('input:visible,select:visible,button:visible').evaluateAll(nodes=>nodes.map(n=>
         n.tagName==='BUTTON' ? [n.type,n.disabled,(n.getAttribute('aria-label')||n.innerText||'').replace(/[^a-zA-Z ]/g,'').slice(0,32)]
           : [n.autocomplete || n.name || n.type, n.validity.valid && n.getAttribute('aria-invalid')!=='true',Boolean(n.value)])).catch(()=>[])
-      const hints = await frame.locator('body').evaluate(n=>n.innerText.match(/declined|invalid|incomplete|verification|captcha|try again|processing|please enter|not supported|temporarily unavailable|incorrect|expired|test mode|failed|cannot be used/ig),null,{timeout:1000}).catch(()=>null)
+      const hints = await frame.locator('body').evaluate(n=>n.innerText.match(/declined|invalid|incomplete|verification|captcha|try again|processing|please enter|not supported|temporarily unavailable|incorrect|expired|test mode|failed|cannot be used|unable to|enter a valid|insufficient|couldn.t|security check|blocked|not allowed|an error|problem|try another|please check|something went wrong|unable to verify/ig),null,{timeout:1000}).catch(()=>null)
       if (controls.length || hints) console.log('Hosted checkout controls',JSON.stringify({controls,hints}))
     }
     if (error.message.includes('Missing Stripe control:')) throw error
@@ -135,7 +136,13 @@ test(region + ' hosted Professionals purchase preserves currency, grants access 
   expect(session.amount_total).toBe(amount)
   expect(session.cancel_url).toBe('http://localhost:3000/checkout?tier=pro&cancelled=true')
   expect(session.success_url).toContain('http://localhost:3000/success')
-  await payWithTestCard(page,region)
+  try {
+    await payWithTestCard(page,region)
+  } catch (error) {
+    const current = await stripe.checkout.sessions.retrieve(id)
+    console.log('Test session outcome',region,current.status,current.payment_status)
+    throw error
+  }
   await expect(page).toHaveURL(/http:\/\/localhost:3000\/success/, { timeout: 60000 })
   await expect(page.getByRole('link', { name: /Start Learning/i })).toBeVisible({timeout: 30000})
   const paidSession = await stripe.checkout.sessions.retrieve(id)
