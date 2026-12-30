@@ -25,6 +25,19 @@ test('payment independently requires test keys',()=>{
   assert.throws(()=>assertStripeTestEnv({...stripe,STRIPE_SECRET_KEY:'sk_live_fixture'}),/RELEASE BLOCKED/)
   assert.throws(()=>assertStripeTestEnv({...stripe,NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:'pk_live_fixture'}),/RELEASE BLOCKED/)
 })
+test('restricted sandbox keys work with a test publishable key and local webhook secret',()=>{
+  const restricted={...stripe,STRIPE_SECRET_KEY:'rk_test_fixture'}
+  assert.doesNotThrow(()=>assertStripeTestEnv(restricted))
+  assert.throws(()=>assertStripeTestEnv({...restricted,NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:'pk_live_fixture'}),/RELEASE BLOCKED/)
+  assert.throws(()=>assertStripeTestEnv({...restricted,STRIPE_WEBHOOK_SECRET:''}),/RELEASE BLOCKED/)
+})
+test('rejects live, misplaced and malformed credentials without printing their values',()=>{
+  for(const key of ['rk_live_fixture','sk_live_fixture','pk_test_fixture','rk_test_','rk_test_…','rk_test_a b','sk_test_fixture\n','other_test_fixture']){
+    assert.throws(()=>assertStripeTestEnv({...stripe,STRIPE_SECRET_KEY:key}),err=>
+      err.message.includes('RELEASE BLOCKED') && err.message.includes('E2E_SANDBOX_STRIPE_SECRET_KEY') && !err.message.includes(key))
+  }
+  assert.throws(()=>assertStripeTestEnv({...stripe,NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:'rk_test_fixture'}),/E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY/)
+})
 const projects=['chromium','mobile-chrome']
 const good=()=>({suites:[{specs:Array.from({length:25},()=>({file:'sample-smoke.spec.js',tests:projects.map(projectName=>({
   projectName,status:'expected',expectedStatus:'passed',results:[{status:'passed'}],

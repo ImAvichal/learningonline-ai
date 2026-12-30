@@ -18,9 +18,14 @@ export function assertSandboxEnv(env = process.env) {
   }
 }
 export function assertStripeTestEnv(env = process.env) {
-  if (!env.STRIPE_SECRET_KEY?.startsWith('sk_test_') ||
-      !env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.startsWith('pk_test_') ||
-      !env.STRIPE_WEBHOOK_SECRET?.startsWith('whsec_')) {
-    throw new Error('RELEASE BLOCKED: isolated Stripe test-mode keys and local webhook signing secret are required')
+  // Identify the missing setting without ever logging credential values.
+  const invalid = []
+  if (!/^(?:rk|sk)_test_[A-Za-z0-9]+$/.test(env.STRIPE_SECRET_KEY || '')) {
+    invalid.push('E2E_SANDBOX_STRIPE_SECRET_KEY')
   }
+  if (!/^pk_test_[A-Za-z0-9]+$/.test(env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '')) {
+    invalid.push('E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY')
+  }
+  if (!env.STRIPE_WEBHOOK_SECRET?.startsWith('whsec_')) invalid.push('local webhook signing secret')
+  if (invalid.length) throw new Error('RELEASE BLOCKED: missing or invalid test settings: ' + invalid.join(', '))
 }
