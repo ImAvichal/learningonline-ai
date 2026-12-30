@@ -1,5 +1,6 @@
 // Hosted Stripe test checkout on this commit's localhost app only.
 import Stripe from 'stripe'
+import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { test, expect, login } from './sandbox-test'
 import { assertStripeTestEnv } from '../../scripts/e2e-sandbox-env.mjs'
@@ -55,7 +56,7 @@ async function payWithTestCard(page, region) {
     const first = await ready(async () => {
       const input = await locate(number)
       if (!input && !opened) {
-        const card = await findVisible(f=>f.getByRole('button',{name:/^Card$/i}))
+        const card = await findVisible(f=>f.getByRole('button',{name:/^Card$/i}).or(f.getByText(/^Card$/i)))
         if (card && await card.getAttribute('aria-expanded') !== 'true') {
           await card.click({timeout:3000})
           opened = true
@@ -97,8 +98,76 @@ async function payWithTestCard(page, region) {
   }
 }
 
-for (const [region, currency, amount] of [['IN','inr',49900],['PH','php',33000]]) {
-test(region + ' hosted Professionals purchase preserves currency, grants access and survives replay', async ({ page, sandbox }) => {
+async function payWithTestUPI(page) {
+  // The caller already verified the test account, cs_test session, INR total
+  // and user. Only operate on Stripe's hosted test UI, never a real UPI URI.
+  const owned = url => /^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(url)
+  const frames = () => page.frames().filter(f=>owned(f.url()))
+  async function find(selector) {
+    for (const frame of frames()) {
+      const target = selector(frame).filter({visible:true}).first()
+      if (await target.isVisible()) return target
+    }
+  }
+  const control = async (selector, label) => {
+    let result
+    await expect.poll(async () => {
+      result = await find(selector)
+      return Boolean(result)
+    },{timeout:15000,message:'Missing UPI '+label}).toBe(true)
+    return result
+  }
+
+  let stage = 'selection'
+  let simulator
+  try {
+    const choice = await control(f=>f.getByText(/^UPI$/i).or(f.getByRole('radio',{name:/^UPI/i})),stage)
+    await choice.click({timeout:5000})
+    stage = 'billing'
+    const country = await find(f=>f.locator('select[autocomplete~="country"], select#billingCountry'))
+    if (country) await country.selectOption('IN',{timeout:5000})
+    const pin = await find(f=>f.locator('input[autocomplete~="postal-code"], #billingPostalCode'))
+    if (pin) await pin.fill('400001')
+    const name = await find(f=>f.locator('input[autocomplete~="name"], #billingName'))
+    if (name) await name.fill('Sandbox Learner')
+    stage = 'submit'
+    const pay = await control(f=>f.locator('button[type="submit"]').filter({hasText:/Pay|Continue/i}),stage)
+    await pay.click({timeout:10000})
+    stage = 'sandbox QR'
+    // Decode in memory on the isolated runner. No screenshots or QR links
+    // are persisted, logged, uploaded or sent to an external QR service.
+    let link
+    await expect.poll(async () => {
+      const png = await page.screenshot({fullPage:true,timeout:5000})
+      const scan = spawnSync('zbarimg',['--quiet','--raw','-'],{input:png,timeout:4000})
+      if (scan.status !== 0) return false
+      link = scan.stdout.toString().trim()
+      return true
+    },{timeout:20000,message:'Missing Stripe test QR'}).toBe(true)
+    if (!owned(link)) throw new Error('Unexpected QR destination')
+    stage = 'Stripe simulator'
+    simulator = await page.context().newPage()
+    await simulator.route('**/*', route=>route.request().isNavigationRequest() && !owned(route.request().url())
+      ? route.abort() : route.continue())
+    await simulator.goto(link,{waitUntil:'domcontentloaded',timeout:15000})
+    if (!owned(simulator.url())) throw new Error('Unexpected test page')
+    stage = 'test authorisation'
+    await simulator.getByRole('button',{name:/authori[sz]e|succeed|approve|complete (test )?payment/i}).click({timeout:10000})
+    stage = 'return'
+    await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:35000})
+  } catch {
+    for (const f of [...frames(),...(simulator && owned(simulator.url())?[simulator.mainFrame()]:[])]) {
+      const labels = await f.locator('body').evaluate(el=>el.innerText.match(/UPI|scan|QR code|pay now|pay with|approve|authori[sz]e|complete|test payment|succeed|expire|fail|invalid|enter|required|country|postal|declined|unavailable|verify|redirect|select|phone number|bank|processing|simulate|confirm|submit/ig),null,{timeout:1000}).catch(()=>null)
+      if (labels) console.log('UPI screen markers',labels.slice(0,30).join(','))
+    }
+    throw new Error('Stripe sandbox UPI stopped at '+stage)
+  } finally {
+    if (simulator) await simulator.close()
+  }
+}
+
+for (const [region, currency, amount, method] of [['IN','inr',49900,'card'],['PH','php',33000,'card'],['IN','inr',49900,'upi']]) {
+test(region + ' ' + method + ' hosted Professionals purchase preserves currency, grants access and survives replay', async ({ page, sandbox }) => {
   // Stand in for Vercel only on the isolated loopback app, never on Stripe.
   await page.route(/^http:\/\/localhost:3000\/api\/(region|create-checkout-session)(?:\?|$)/, route =>
     route.continue({ headers: { ...route.request().headers(), 'x-vercel-ip-country':region } }))
@@ -112,6 +181,7 @@ test(region + ' hosted Professionals purchase preserves currency, grants access 
   await consent.getByRole('button', {name:'Reject non-essential'}).click({timeout:10000})
   await expect(consent).toBeHidden()
   await expect(page.getByText(region==='IN'?'₹499 INR':'₱330 PHP',{exact:true})).toBeVisible()
+  await expect(page.getByText(/choose UPI at Stripe checkout/)).toHaveCount(region==='IN'?1:0)
   const payButton = page.getByRole('button', { name: /Continue to Stripe to review your total/i })
   await expect(payButton).toBeVisible()
   await payButton.evaluate(button => button.scrollIntoView({block:'center',behavior:'instant'}))
@@ -134,10 +204,13 @@ test(region + ' hosted Professionals purchase preserves currency, grants access 
   expect(session.metadata?.region).toBe(region)
   expect(session.currency).toBe(currency)
   expect(session.amount_total).toBe(amount)
+  expect(session.payment_method_types).toContain('card')
+  expect(session.payment_method_types.includes('upi')).toBe(region==='IN')
   expect(session.cancel_url).toBe('http://localhost:3000/checkout?tier=pro&cancelled=true')
   expect(session.success_url).toContain('http://localhost:3000/success')
   try {
-    await payWithTestCard(page,region)
+    if (method === 'upi') await payWithTestUPI(page)
+    else await payWithTestCard(page,region)
   } catch (error) {
     const current = await stripe.checkout.sessions.retrieve(id)
     console.log('Test session outcome',region,current.status,current.payment_status)
@@ -211,6 +284,7 @@ test('Pro upgrade credits only a completed Journey purchase in matching currency
       expect(session.livemode).toBe(false)
       expect(session.currency).toBe(currency)
       expect(session.amount_subtotal).toBe(amount)
+      expect(session.payment_method_types.includes('upi')).toBe(region==='IN')
       expect(session.metadata?.purchaseType).toBe(region==='AU'?'upgrade':'fresh')
     } finally {
       if (session.livemode === false && session.status === 'open') await stripe.checkout.sessions.expire(id)

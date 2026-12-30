@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { billingRegion, checkoutMethods } from '../../lib/commercial-region.mjs'
 import assert from 'node:assert/strict'
 import { describeCheckout, fulfilCheckout, reconcileCancelledLegacySubscription, reconcileActiveLegacySubscription } from '../../lib/checkout-entitlements.mjs'
 import { highestCompletedTier } from '../../lib/entitlement-tiers.mjs'
@@ -222,3 +223,25 @@ for (const [region,currency,amount] of [['IN','inr',49900],['PH','php',33000]]) 
     assert.equal(db.tables.users_profile[0].journey_expires_at, null)
   })
 }
+
+test('India one-time checkout offers UPI with a card fallback at the server price', () => {
+  const {region} = billingRegion({'x-vercel-ip-country':'in'})
+  for (const amount of [3036, 39900, 49900, 10000000]) {
+    assert.deepEqual(checkoutMethods(region,'inr',amount), ['card','upi'])
+  }
+})
+test('other regions, mismatched currencies and unsupported amounts never offer UPI', () => {
+  for (const [country, currency] of [['PH','php'],['AU','aud'],['US','usd'],['ZZ','inr'],['PH','inr'],['IN','php']]) {
+    const {region} = billingRegion({'x-vercel-ip-country':country})
+    assert.deepEqual(checkoutMethods(region,currency,49900), ['card'])
+  }
+  for (const amount of [0,3035,10000001,NaN,10000.5]) {
+    assert.deepEqual(checkoutMethods('IN','inr',amount), ['card'])
+  }
+})
+test('expired and unapproved UPI checkouts do not grant access', () => {
+  for (const status of ['open','expired','complete']) {
+    assert.throws(()=>describeCheckout(session({status,payment_status:'unpaid',currency:'inr',
+      payment_method_types:['card','upi'],amount_total:49900,metadata:{userId:USER,region:'IN',tierId:'pro'}})))
+  }
+})
