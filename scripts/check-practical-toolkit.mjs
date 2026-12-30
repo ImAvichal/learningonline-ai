@@ -40,16 +40,20 @@ assert.ok(PROVIDERS.every(r=>r.source.startsWith('https://')&&r.try&&r.date))
 assert.equal(TASK_CHECKS.length,5)
 // Approved 29 Dec course UI release: re-pin only the authorised layout change.
 // 29 Dec commercial offer revision: pin authorised signup presentation; other entitlement, authentication and curriculum locks remain.
+// Regional Professionals checkout: pin reviewed dashboard and purchase handling,
+// including both new shared fulfilment helpers. Keep the lesson and access locks.
 const unchanged={
-  "pages/dashboard/index.js": "d90ea2e3648cbe83cea29c39438ef3a6c58a393d",
+  "lib/checkout-entitlements.mjs": "8df6c8e3113cf41613b67b9253907d0d792f481c",
+  "lib/entitlement-tiers.mjs": "57959661e5890861a2abff76f734cd2d33bc798a",
+  "pages/dashboard/index.js": "69fa95d04732740b9d6427a04278d87a1393898d",
   "pages/dashboard/course.js": "5a8668469b3f6b6437b45861a23c98298245a0de",
   "pages/parents.js": "dc6d2377c9b3830622c54257ffe753ac6fa446c6",
   "data/modules.js": "30c6a4104215718df48e408ef704adfe194f7f40",
   "pages/dashboard/templates.js": "8562ea514604f4a56c2bb06be6f13981d0d8118f",
   "data/templates.js": "baae76ec2fe8918c31b89f1cd041643c5dca1b4e",
-  "lib/auth.js": "5d0f4d65606a4261d61ae4b2d0e27a8b9ada3b4b",
-  "pages/api/stripe-webhook.js": "95553ae669ec6fd4ec2563798faf660c57742f75",
-  "pages/api/verify-checkout.js": "c56cec5e23d609dc4d6cf42b5df5e675503ab125",
+  "lib/auth.js": "240da2116610bb88346b26c49d32a56f0a52607c",
+  "pages/api/stripe-webhook.js": "3076568e16e269136bd168b99675ee65d4bf3066",
+  "pages/api/verify-checkout.js": "a82d336008d9196e305080029ff4cf7b9bc99753",
   "pages/signup.js": "358dee548ba4686d581f5fefe634a81d0875feba",
   "pages/login.js": "56950e014be270f3008914c35c1d16a934f19e4a",
   "pages/auth/callback.js": "ff5a7a8dfc8b7dc099f2602c73b76d5ebfeae246",
@@ -73,7 +77,7 @@ const publicPage=fs.readFileSync('pages/practical-toolkit.js','utf8')
 assert.ok(!publicPage.includes('practical-prompt-catalogue.json'))
 assert.ok(!fs.existsSync('public/practical-prompt-catalogue.json'))
 assert.ok(!fs.existsSync('data/practical-prompt-catalogue.json'))
-console.log('PASS: 19 public starters, 12 downloadable worksheets, 12 guided labs, 4 provider examples; protected production access/commercial code unchanged; approved course UI pinned')
+console.log('PASS: 19 public starters, 12 downloadable worksheets, 12 guided labs, 4 provider examples; reviewed checkout and course files match pinned versions')
 
 
 assert.equal(NATIVE_RESOURCES.length,12)

@@ -44,6 +44,11 @@ export default async function handler(req, res) {
   const { region: safeRegion } = billingRegion(req.headers)
   const config = REGIONAL_PRICING[safeRegion]
   const currency = config.currency.toLowerCase()
+  // The client can flag a changed quote but cannot select the billing currency.
+  const displayed = req.body?.displayedCurrency
+  if (displayed !== undefined && displayed !== config.currency) {
+    return res.status(409).json({ error: 'Your billing currency has changed. Refresh checkout to review the local price before paying.' })
+  }
   const listAmount = Math.round(config.plans.pro.oneTime.amount * 100)
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -61,7 +66,7 @@ export default async function handler(req, res) {
     automatic_tax: { enabled: true },
     tax_id_collection: { enabled: true },
     success_url: `${appUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${appUrl}/pricing?cancelled=true`,
+    cancel_url: `${appUrl}/checkout?tier=pro&cancelled=true`,
   }
   if (promoCode && promoCode.startsWith('promo_')) {
     delete baseParams.allow_promotion_codes

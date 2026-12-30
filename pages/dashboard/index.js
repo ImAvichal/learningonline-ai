@@ -233,15 +233,13 @@ function HomeTab({ user, totalPct, completedMods, nextLesson, visibleModules, co
             <span className="text-3xl">🚀</span>
             <div className="flex-1">
               <h3 className="font-display font-bold text-base mb-1">
-                {user.tier === 'journey' ? 'Upgrade to The Pro for orchestration and governance' : 'Upgrade to The Pro for the full transformation program'}
+                Explore Professionals
               </h3>
               <p className="text-sm text-gray-500 mb-4">
-                {user.tier === 'journey'
-                  ? 'Get industry playbooks and bring your team of up to 5.'
-                  : 'Add the enterprise operating model, data readiness program, governance frameworks, and monthly advisory sessions.'}
+                All 20 modules, practical resources and 12 months of content updates. One payment, no renewal.
               </p>
-              <Button variant="ghost" href="mailto:hello@learningonline.ai?subject=Upgrade Enquiry" className="text-sm px-5 py-2.5">
-                Enquire about upgrading →
+              <Button variant="ghost" href="/pricing#professional-course" className="text-sm px-5 py-2.5">
+                See local pricing →
               </Button>
             </div>
           </div>
