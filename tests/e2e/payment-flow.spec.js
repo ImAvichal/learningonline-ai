@@ -102,9 +102,8 @@ async function payWithTestUPI(page) {
   // The caller already verified the test account, cs_test session, INR total
   // and user. Only operate on Stripe's hosted test UI, never a real UPI URI.
   const owned = url => /^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(url)
-  const frames = () => page.frames().filter(f=>owned(f.url()))
   async function find(selector) {
-    for (const frame of frames()) {
+    for (const frame of page.frames().filter(f=>owned(f.url()))) {
       const target = selector(frame).filter({visible:true}).first()
       if (await target.isVisible()) return target
     }
@@ -126,42 +125,57 @@ async function payWithTestUPI(page) {
       .or(f.locator('button[aria-label*="UPI" i],label[for*="upi" i],img[alt="UPI" i]')),stage)
     await choice.click({timeout:5000})
     stage = 'billing'
-    const country = await find(f=>f.locator('select[autocomplete~="country"], select#billingCountry'))
-    if (country) await country.selectOption('IN',{timeout:5000})
-    const pin = await find(f=>f.locator('input[autocomplete~="postal-code"], #billingPostalCode'))
-    if (pin) await pin.fill('400001')
-    const name = await find(f=>f.locator('input[autocomplete~="name"], #billingName'))
-    if (name) await name.fill('Sandbox Learner')
+    const billing = key => control(f=>f.locator('[autocomplete~="'+key+'"]'),key)
+    const country = await billing('country')
+    if (await country.isEnabled()) await country.selectOption('IN',{timeout:5000})
+    await expect(country).toHaveValue('IN')
+    await (await billing('name')).fill('Sandbox Learner')
+    await (await billing('address-line1')).fill('1 Test Street')
+    await (await billing('address-level2')).fill('Mumbai')
+    await (await billing('postal-code')).fill('400001')
+    await (await billing('address-level1')).selectOption({label:'Maharashtra'},{timeout:5000})
     stage = 'submit'
     const pay = await control(f=>f.locator('button[type="submit"]').filter({hasText:/Pay|Continue/i}),stage)
     await pay.click({timeout:10000})
-    stage = 'sandbox QR'
-    // Decode in memory on the isolated runner. No screenshots or QR links
-    // are persisted, logged, uploaded or sent to an external QR service.
-    let link
+    // On mobile Stripe may open the test authorisation screen directly. On
+    // desktop decode Stripe's sandbox QR locally, without persisting images.
+    stage = 'sandbox handoff'
+    const authorise = frame => frame.getByRole('button',{name:/authori[sz]e|succeed|approve|complete (test )?payment/i})
+    let confirm
+    let decoded = false
     await expect.poll(async () => {
-      const png = await page.screenshot({fullPage:true,timeout:5000})
-      const scan = spawnSync('zbarimg',['--quiet','--raw','-'],{input:png,timeout:4000})
-      if (scan.status !== 0) return false
-      link = scan.stdout.toString().trim()
-      return true
-    },{timeout:20000,message:'Missing Stripe test QR'}).toBe(true)
-    if (!owned(link)) throw new Error('Unexpected QR destination')
-    stage = 'Stripe simulator'
-    simulator = await page.context().newPage()
-    await simulator.route('**/*', route=>route.request().isNavigationRequest() && !owned(route.request().url())
-      ? route.abort() : route.continue())
-    await simulator.goto(link,{waitUntil:'domcontentloaded',timeout:15000})
-    if (!owned(simulator.url())) throw new Error('Unexpected test page')
+      for (const tab of page.context().pages()) {
+        for (const f of tab.frames().filter(f=>owned(f.url()))) {
+          const button = authorise(f).first()
+          if (await button.isVisible()) { confirm = button; return true }
+        }
+      }
+      if (!decoded && owned(page.url())) {
+        const png = await page.screenshot({fullPage:true,timeout:5000})
+        const scan = spawnSync('zbarimg',['--quiet','--raw','-'],{input:png,timeout:4000})
+        if (scan.status !== 0) return false
+        const link = scan.stdout.toString().trim()
+        if (!owned(link)) throw new Error('Unexpected QR destination')
+        stage = 'Stripe simulator'
+        decoded = true
+        simulator = await page.context().newPage()
+        await simulator.route('**/*', route=>route.request().isNavigationRequest() && !owned(route.request().url())
+          ? route.abort() : route.continue())
+        await simulator.goto(link,{waitUntil:'domcontentloaded',timeout:15000})
+        if (!owned(simulator.url())) throw new Error('Unexpected test page')
+      }
+      return false
+    },{timeout:30000,message:'Missing Stripe UPI simulator'}).toBe(true)
     stage = 'test authorisation'
-    await simulator.getByRole('button',{name:/authori[sz]e|succeed|approve|complete (test )?payment/i}).click({timeout:10000})
+    await confirm.click({timeout:10000})
     stage = 'return'
     await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:35000})
-  } catch {
-    for (const f of [...frames(),...(simulator && owned(simulator.url())?[simulator.mainFrame()]:[])]) {
+  } catch (error) {
+    console.log('UPI stage',stage,error.name, error.message.match(/Missing UPI [a-z0-9-]+/i)?.[0] || '')
+    for (const f of page.context().pages().flatMap(t=>t.frames()).filter(f=>owned(f.url()))) {
       const labels = await f.locator('body').evaluate(el=>el.innerText.match(/INR|USD|India|United States|card|expand|more|Google Pay|UPI|scan|QR code|pay now|pay with|approve|authori[sz]e|complete|test payment|succeed|expire|fail|invalid|enter|required|country|postal|declined|unavailable|verify|redirect|select|phone number|bank|processing|simulate|confirm|submit/ig),null,{timeout:1000}).catch(()=>null)
       const controls = await f.locator('button:visible, input:visible, select:visible, [role=radio]:visible, [role=tab]:visible').evaluateAll(ns=>ns.map(n=>[
-        n.type, n.disabled, n.getAttribute('autocomplete'), n.validity?.valid,
+        n.type, n.disabled, n.getAttribute('autocomplete'), n.validity?.valid,Boolean(n.value),
         (n.getAttribute('aria-label') || n.innerText || '').replace(/[^a-zA-Z ]/g,'').slice(0,32)
       ])).catch(()=>[])
       if (labels || controls.length) console.log('UPI screen markers',JSON.stringify({labels,controls}))
