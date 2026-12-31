@@ -69,7 +69,12 @@ test('a browser payment_success query cannot grant paid access', async ({ page, 
   const account = await sandbox.account()
   await login(page, account)
   await page.goto('/checkout?tier=pro&payment_success=true')
-  await expect(page.getByRole('button', { name: /Pay .* Securely/i })).toBeVisible()
+  // Local test traffic has no trusted Vercel country. Unknown pricing must
+  // disable payment until the user explicitly confirms their billing country.
+  await expect(page.getByRole('button', { name: 'Price unavailable' })).toBeDisabled()
+  await page.getByRole('combobox',{name:'Billing country'}).selectOption('AU')
+  await page.getByRole('checkbox',{name:/I confirm this is my billing country/}).check()
+  await expect(page.getByRole('button', { name: /Pay .* Securely/i })).toBeEnabled()
   const { data, error } = await sandbox.admin.from('users_profile').select('selected_tier').eq('id', account.id).single()
   if (error) throw new Error(error.message)
   expect(data.selected_tier).toBe('parents')
