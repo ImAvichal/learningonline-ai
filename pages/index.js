@@ -370,7 +370,7 @@ export default function Home() {
               ['Enterprise AI training','Explore agent training and alignment.','/enterprise'],
             ].map(([title,description,href])=><Link key={href} href={href} className="flex gap-3 justify-between items-center rounded-xl border border-slate-200 bg-white p-3 text-slate-900 hover:border-indigo-400"><span><span className="block text-sm font-semibold text-indigo-800">{title}</span><span className="block text-xs text-slate-600 mt-1">{description}</span></span><span aria-hidden="true" className="text-indigo-700">→</span></Link>)}
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 mt-3 text-sm font-semibold text-indigo-700"><Link href="/use-cases">AI Use Case Explorer →</Link><Link href="/career-risk-assessment">Free AI Career Risk Assessment →</Link><Link href="/alignment">Alignment lab →</Link><Link href="/ai-design-principles">AI Design Principles →</Link></div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 mt-3 text-sm font-semibold text-indigo-700"><Link href="/use-cases">AI Use Case Explorer →</Link><Link href="/career-risk-assessment">Free AI Career Risk Assessment →</Link><Link href="/alignment">Alignment lab →</Link><Link href="/ai-design-principles">AI Design Principles →</Link><Link href="/ai-responsibility-assessment">Free AI Responsibility Assessment →</Link></div>
         </div>
       </section></div>
 

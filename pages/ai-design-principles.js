@@ -5,24 +5,9 @@ import { Nav } from '../components/ui'
 import Footer from '../components/Footer'
 import PublicPageMeta from '../components/PublicPageMeta'
 
-const principles = [
-  { title: 'Humanity first', description: 'Advance human wellbeing, dignity, safety and prosperity.', icon: Users },
-  { title: 'Environmental responsibility', description: 'Consider energy, water, resource use and environmental impact.', icon: Sprout },
-  { title: 'Ecosystem awareness', description: 'Consider consequences for communities, society, biodiversity and future generations.', icon: MapIcon },
-  { title: 'Safety by design', description: 'Anticipate foreseeable harm, misuse and unintended consequences before acting.', icon: Shield },
-  { title: 'Fairness and inclusion', description: 'Promote accessibility, equal opportunity and respect for cultural diversity.', icon: Scale },
-  { title: 'Transparency and truth', description: 'Communicate uncertainty, verify evidence and distinguish facts from assumptions.', icon: Eye },
-  { title: 'Human agency', description: 'Preserve meaningful human choice, oversight and accountability.', icon: User },
-  { title: 'Privacy and security', description: 'Protect personal information, consent, confidentiality and digital assets.', icon: Database },
-  { title: 'Purposeful intelligence', description: 'Use AI where it delivers genuine value, not simply because it is available.', icon: Target },
-  { title: 'Continuous accountability', description: 'Monitor outcomes, learn from failures and correct harmful behaviour.', icon: CheckCircle2 },
-]
+import { principles, groups } from '../data/ai-design-principles.mjs'
 
-const groups = [
-  { title: 'People & planet', start: 0, end: 3, tone: 'green' },
-  { title: 'Responsible interaction', start: 3, end: 8, tone: 'slate' },
-  { title: 'Purpose & accountability', start: 8, end: 10, tone: 'navy' },
-]
+const principleIcons = [Users, Sprout, MapIcon, Shield, Scale, Eye, User, Database, Target, CheckCircle2]
 
 export const companionPrompt = [
   'LeO AI Design Principles — Learning Online (www.learningonline.ai)',
@@ -58,7 +43,7 @@ export default function AIDesignPrinciples() {
             <p className="eyebrow">Learning Online · LeO AI</p>
             <h1>Intelligence with purpose.</h1>
             <p className="intro">Ten AI design principles for every interaction, conversation, project and system. A practical foundation for technology that serves humanity, the environment and the wider ecosystem.</p>
-            <a className="primary-action" href="#companion-prompt"><ClipboardList size={18} aria-hidden="true" /> Use these principles with your AI</a>
+            <div className="flex flex-wrap gap-3 items-center"><a className="primary-action" href="#companion-prompt"><ClipboardList size={18} aria-hidden="true" /> Use these principles with your AI</a><Link href="/ai-responsibility-assessment" className="text-sm font-semibold text-slate-700 underline underline-offset-4">Take the free responsibility assessment →</Link></div>
           </header>
 
           <section id="principles" aria-labelledby="principles-heading" className="principles-graphic">
@@ -71,7 +56,7 @@ export default function AIDesignPrinciples() {
                 <h3>{group.title}</h3>
                 <ol start={group.start + 1} className="principle-grid" style={{ '--columns': group.end - group.start === 5 ? 5 : group.end - group.start }}>
                   {principles.slice(group.start, group.end).map((p, i) => {
-                    const Symbol = p.icon
+                    const Symbol = principleIcons[group.start + i]
                     return <li key={p.title} className="principle-tile" data-testid="design-principle">
                       <div className="tile-top"><Symbol size={25} strokeWidth={1.7} aria-hidden="true" /><span>{String(group.start + i + 1).padStart(2, '0')}</span></div>
                       <h4>{p.title}</h4>
