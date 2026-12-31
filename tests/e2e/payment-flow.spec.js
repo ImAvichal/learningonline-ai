@@ -131,7 +131,11 @@ async function payWithTestUPI(page) {
     await (await billing('address-line1')).fill('1 Test Street')
     await (await billing('address-level2')).fill('Mumbai')
     await (await billing('postal-code')).fill('400001')
-    await (await billing('address-level1')).selectOption({label:'Maharashtra'},{timeout:5000})
+    // Stripe can render both a text and select control with address-level1.
+    // Use its actual select field; the text input cannot receive selectOption.
+    const state = await control(f=>f.locator('select[autocomplete~="address-level1"]'),'state select')
+    await state.selectOption({label:'Maharashtra'},{timeout:5000})
+    await expect(state.locator('option:checked')).toHaveText('Maharashtra')
     stage = 'submit'
     const pay = await control(f=>f.locator('button[type="submit"]').filter({hasText:/Pay|Continue/i}),stage)
     await pay.click({timeout:10000})
