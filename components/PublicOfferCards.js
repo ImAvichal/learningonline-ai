@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { ArrowRight, Check, ChevronDown, Compass, UsersRound, BriefcaseBusiness, ClipboardCheck, FileSpreadsheet, BookOpen } from 'lucide-react'
 import { useAuth } from '../lib/auth'
+import RegionSelector from './RegionSelector'
 import { useRegion } from '../lib/region'
 import { REGIONAL_PRICING, getPriceLabel } from '../data/tiers'
 import { useTranslation } from '../lib/i18n'
@@ -49,10 +50,11 @@ function PathGuide({ t }) {
 
 export default function PublicOfferCards({ headingLevel = 'h3' }) {
   const { user } = useAuth()
-  const { region, loading, source } = useRegion()
+  const regional = useRegion()
+  const { region, loading, source } = regional
   const { t, lang, setLang } = useTranslation()
   const H = headingLevel
-  const config = REGIONAL_PRICING[region] || REGIONAL_PRICING.AU
+  const config = REGIONAL_PRICING[region]
   const pro = user?.tier === 'pro'
   const journey = user?.tier === 'journey'
   return <div className={styles.surface}>
@@ -70,8 +72,9 @@ export default function PublicOfferCards({ headingLevel = 'h3' }) {
       <article id="professional-course" className={styles.card+' '+styles.professional} data-testid="offer-pro">
         <div className={styles.cardIcon}><BriefcaseBusiness size={22} aria-hidden="true"/></div>
         <H data-testid="pricing-title-pro" className={styles.cardTitle}>{t('offers.professionalTitle')}</H>
-        <div className={styles.price} data-testid="offer-price-pro" aria-live="polite">{loading ? '—' : <>{getPriceLabel('pro',region)} <span>{config.currency}</span></>}</div>
+        <div className={styles.price} data-testid="offer-price-pro" aria-live="polite">{loading ? '—' : config ? <>{getPriceLabel('pro',region)} <span>{config.currency}</span></> : <span>{t('offers.chooseCountry')}</span>}</div>
         <p className={styles.payment}>{t('offers.oneTime')}</p>
+        {!pro && <div className={styles.pricingCountry}><RegionSelector state={regional}/>{!loading && !config && <p role="status">{t('offers.unknownCountry')}</p>}</div>}
         <p className={styles.description}>{t('offers.professionalDescription')}</p>
         <ul className={styles.features}>{t('offers.professionalFeatures').map(f=><li key={f}><Check size={17} aria-hidden="true"/><span>{f}</span></li>)}</ul>
         <Link href="/curriculum#full-syllabus" className={styles.secondary}>{t('offers.syllabus')} <ArrowRight size={14} aria-hidden="true"/></Link>

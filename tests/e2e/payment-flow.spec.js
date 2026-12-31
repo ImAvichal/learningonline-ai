@@ -181,7 +181,7 @@ for (const [region, currency, amount, method] of [['IN','inr',49900,'card'],['PH
 test(region + ' ' + method + ' hosted Professionals purchase preserves currency, grants access and survives replay', async ({ page, sandbox }) => {
   // Stand in for Vercel only on the isolated loopback app, never on Stripe.
   await page.route(/^http:\/\/localhost:3000\/api\/(region|create-checkout-session)(?:\?|$)/, route =>
-    route.continue({ headers: { ...route.request().headers(), 'x-vercel-ip-country':region } }))
+    route.continue({ headers: { ...route.request().headers(), 'x-vercel-ip-country':region === 'PH' || method === 'upi' ? 'SG' : region } }))
   test.setTimeout(120000)
   const stripe = await stripeTestClient()
   // This account has complimentary Journey access but has not purchased it.
@@ -191,6 +191,10 @@ test(region + ' ' + method + ' hosted Professionals purchase preserves currency,
   const consent = page.getByRole('dialog', {name:'Cookie consent'})
   await consent.getByRole('button', {name:'Reject non-essential'}).click({timeout:10000})
   await expect(consent).toBeHidden()
+  if (region === 'PH' || method === 'upi') {
+    await page.getByRole('combobox',{name:'Billing country'}).selectOption(region)
+    await page.getByRole('checkbox',{name:/I confirm this is my billing country/}).check()
+  }
   await expect(page.getByText(region==='IN'?'₹499 INR':'₱330 PHP',{exact:true})).toBeVisible()
   await expect(page.getByText(/choose UPI at Stripe checkout/)).toHaveCount(region==='IN'?1:0)
   const payButton = page.getByRole('button', { name: /Continue to Stripe to review your total/i })
@@ -213,6 +217,9 @@ test(region + ' ' + method + ' hosted Professionals purchase preserves currency,
   expect(session.metadata?.tierId).toBe('pro')
   expect(session.metadata?.interval).toBe('one_time')
   expect(session.metadata?.region).toBe(region)
+  expect(session.billing_address_collection).toBe('required')
+  expect(session.metadata?.billingChoice).toBe(region)
+  expect(session.metadata?.billingSource).toBe(region === 'PH' || method === 'upi' ? 'declared' : 'detected')
   expect(session.currency).toBe(currency)
   expect(session.amount_total).toBe(amount)
   expect(session.payment_method_types).toContain('card')
@@ -297,6 +304,38 @@ test('Pro upgrade credits only a completed Journey purchase in matching currency
       expect(session.amount_subtotal).toBe(amount)
       expect(session.payment_method_types.includes('upi')).toBe(region==='IN')
       expect(session.metadata?.purchaseType).toBe(region==='AU'?'upgrade':'fresh')
+    } finally {
+      if (session.livemode === false && session.status === 'open') await stripe.checkout.sessions.expire(id)
+    }
+  }
+})
+
+
+test('unsupported network requires confirmed billing choice and consistent price before creating Stripe session',async ({request,sandbox})=>{
+  const stripe=await stripeTestClient()
+  const account=await sandbox.account({tier:'journey',trial:true})
+  const token=await sandbox.token(account)
+  const headers={authorization:'Bearer '+token,'x-vercel-ip-country':'SG'}
+  for (const data of [
+    {tierId:'pro',displayedCurrency:'AUD'},
+    {tierId:'pro',billingChoice:'PH',displayedCurrency:'PHP'},
+    {tierId:'pro',billingChoice:'IN',confirmBillingCountry:true,displayedCurrency:'PHP'},
+    {tierId:'pro',billingChoice:'SG',confirmBillingCountry:true,displayedCurrency:'AUD'},
+  ]) {
+    expect((await request.post('/api/create-checkout-session',{headers,data})).status()).toBe(409)
+  }
+  for (const [region,currency,amount] of [['IN','inr',49900],['PH','php',33000]]) {
+    const response=await request.post('/api/create-checkout-session',{headers,data:{tierId:'pro',billingChoice:region,confirmBillingCountry:true,displayedRegion:region,displayedCurrency:currency.toUpperCase(),amount:1}})
+    expect(response.ok()).toBeTruthy()
+    const id=sessionId((await response.json()).url)
+    const session=await stripe.checkout.sessions.retrieve(id)
+    try {
+      expect(session.livemode).toBe(false)
+      expect(session.currency).toBe(currency)
+      expect(session.amount_subtotal).toBe(amount)
+      expect(session.metadata?.detectedCountry).toBe('SG')
+      expect(session.metadata?.billingChoice).toBe(region)
+      expect(session.billing_address_collection).toBe('required')
     } finally {
       if (session.livemode === false && session.status === 'open') await stripe.checkout.sessions.expire(id)
     }

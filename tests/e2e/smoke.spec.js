@@ -31,6 +31,7 @@ test('/parents route exists', async ({ page }) => {
 })
 
 test('/pricing shows only Free and Professionals with one-time pricing', async ({ page }) => {
+  await page.route('**/api/region', route=>route.fulfill({json:{country:'AU',region:'AU'}}))
   await page.goto('/pricing')
   // Pricing cards show the same named tier headings as the homepage, ahead of their prices.
   const expected = [['parents', 'Parents & Caregivers'], ['pro', 'Professionals']]
@@ -182,6 +183,7 @@ test('intelligence API rejects invalid inputs and anonymous full reports', async
 })
 
 test('public syllabus exposes all twenty modules and four worked examples',async ({page})=>{
+ await page.route('**/api/region',route=>route.fulfill({json:{country:'AU',region:'AU'}}))
  await page.goto('/curriculum')
  await expect(page.locator('#full-syllabus article')).toHaveCount(20)
  await expect(page.locator('#full-syllabus').getByText('Professionals',{exact:true})).toHaveCount(20)
@@ -220,6 +222,7 @@ test('shared branding and public family guide return navigation',async ({page})=
 })
 
 test('homepage uses a single-line desktop hero and compact enrolment cards', async ({ page }) => {
+  await page.route('**/api/region', route=>route.fulfill({json:{country:'AU',region:'AU'}}))
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
@@ -377,4 +380,51 @@ test('public AI design principles present ten principles and copy-ready companio
   await expect(page.getByRole('status')).toHaveText('Prompt selected. Use your device’s Copy command.')
   expect(await prompt.evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length)).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBe(true)
+})
+
+
+test('Singapore VPN mismatch has a country correction, and selection survives navigation to checkout', async ({page})=>{
+  await page.route('**/api/region', route=>route.fulfill({json:{country:'SG',region:null}}))
+  await page.goto('/pricing')
+  await expect(page.getByTestId('offer-price-pro')).toHaveText('Select your country for pricing')
+  const select=page.getByRole('combobox',{name:'Select your pricing region'})
+  await select.selectOption('PH')
+  await expect(page.getByTestId('offer-price-pro')).toHaveText('₱330 PHP')
+  await page.getByTestId('offer-primary-pro').click()
+  await expect(page.getByRole('combobox',{name:'Billing country'})).toHaveValue('PH')
+  await expect(page.getByText('₱330 PHP',{exact:true})).toBeVisible()
+  await expect(page.getByRole('checkbox',{name:/I confirm this is my billing country/})).not.toBeChecked()
+  await page.getByRole('combobox',{name:'Billing country'}).selectOption('IN')
+  await expect(page.getByText('₹499 INR',{exact:true})).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('combobox',{name:'Billing country'})).toHaveValue('IN')
+  await expect(page.getByText('₹499 INR',{exact:true})).toBeVisible()
+  await page.getByRole('combobox',{name:'Billing country'}).selectOption('')
+  await expect(page.getByText('Select billing country',{exact:true})).toBeVisible()
+})
+
+test('auto region refreshes after changing connection and failures do not imply Australia',async ({page})=>{
+  let region='AU'
+  let failed=false
+  await page.route('**/api/region',route=>route.fulfill({json:failed?{country:null,region:null}:{country:region,region}}))
+  await page.goto('/pricing')
+  await expect(page.getByTestId('offer-price-pro')).toHaveText('$149 AUD')
+  region='PH'
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  await expect(page.getByTestId('offer-price-pro')).toHaveText('₱330 PHP')
+  region='IN'
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')))
+  await expect(page.getByTestId('offer-price-pro')).toHaveText('₹499 INR')
+  failed=true
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  await expect(page.getByTestId('offer-price-pro')).toHaveText('Select your country for pricing')
+})
+
+test('URL preview does not pass a requested country to checkout',async ({page})=>{
+  await page.route('**/api/region',route=>route.fulfill({json:{country:'SG',region:null}}))
+  await page.goto('/pricing?region=IN')
+  await expect(page.getByTestId('offer-price-pro')).toHaveText('₹499 INR')
+  await page.goto('/checkout?tier=pro&region=IN')
+  await expect(page.getByText('Select billing country',{exact:true})).toBeVisible()
+  await expect(page.getByRole('combobox',{name:'Billing country'})).toHaveValue('')
 })

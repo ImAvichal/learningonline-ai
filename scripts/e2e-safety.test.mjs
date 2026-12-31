@@ -39,10 +39,10 @@ test('rejects live, misplaced and malformed credentials without printing their v
   assert.throws(()=>assertStripeTestEnv({...stripe,NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:'rk_test_fixture'}),/E2E_SANDBOX_STRIPE_PUBLISHABLE_KEY/)
 })
 const projects=['chromium','mobile-chrome']
-const good=()=>({suites:[{specs:Array.from({length:25},()=>({file:'sample-smoke.spec.js',tests:projects.map(projectName=>({
+const good=()=>({suites:[{specs:Array.from({length:27},()=>({file:'sample-smoke.spec.js',tests:projects.map(projectName=>({
   projectName,status:'expected',expectedStatus:'passed',results:[{status:'passed'}],
-}))}))}],stats:{expected:50,unexpected:0,skipped:0,flaky:0}})
-test('accepts full passing smoke baseline in both projects',()=>assert.equal(validateRequiredReport(good(),'smoke'),50))
+}))}))}],stats:{expected:54,unexpected:0,skipped:0,flaky:0}})
+test('accepts full passing smoke baseline in both projects',()=>assert.equal(validateRequiredReport(good(),'smoke'),54))
 test('rejects missing required mobile project',()=>{
   const report=good();report.suites[0].specs[0].tests.pop()
   assert.throws(()=>validateRequiredReport(report,'smoke'),/missing required suite/)

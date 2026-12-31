@@ -10,6 +10,7 @@
 // This means Stripe can safely retry events without creating duplicates.
 
 import Stripe from 'stripe'
+import { regionalBillingReview } from '../../lib/commercial-region.mjs'
 import { createClient } from '@supabase/supabase-js'
 import { sendPurchaseConfirmation, sendPaymentFailedEmail } from '../../lib/emails'
 
@@ -54,7 +55,7 @@ export default async function handler(req, res) {
     switch (event.type) {
       case 'checkout.session.completed':
       case 'checkout.session.async_payment_succeeded':
-        await handleCheckoutCompleted(event.data.object, supabase)
+        await handleCheckoutCompleted(event.data.object, supabase, stripe)
         break
 
       case 'customer.subscription.deleted':
@@ -82,7 +83,7 @@ export default async function handler(req, res) {
 }
 
 // ─── checkout.session.completed ──────────────────────────────────────────────
-async function handleCheckoutCompleted(session, supabase) {
+async function handleCheckoutCompleted(session, supabase, stripe) {
   // Some payment methods can complete Checkout before funds settle.
   // Leave the order unfulfilled until Stripe confirms the payment.
   if (session.payment_status === 'unpaid') {
@@ -92,6 +93,14 @@ async function handleCheckoutCompleted(session, supabase) {
   const order = describeCheckout(session)
   const { userId, tierId, interval, region } = order
   const { didCreateNew } = await fulfilCheckout(supabase, order)
+  if (didCreateNew) {
+    const review = regionalBillingReview(session)
+    if (review) {
+      console.warn('[regional-billing-review]', session.id, review)
+      try { await stripe.checkout.sessions.update(session.id, {metadata:{regionalBillingReview:review}}) }
+      catch { console.warn('[regional-billing-review] Could not tag session', session.id) }
+    }
+  }
   if (!didCreateNew) {
     console.log('[webhook] Checkout already recorded; entitlement reconciled.')
     return

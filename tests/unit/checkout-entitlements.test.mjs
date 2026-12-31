@@ -1,5 +1,5 @@
 import test from 'node:test'
-import { billingRegion, checkoutMethods } from '../../lib/commercial-region.mjs'
+import { billingRegion, checkoutMethods, resolveBillingQuote, regionalBillingReview } from '../../lib/commercial-region.mjs'
 import assert from 'node:assert/strict'
 import { describeCheckout, fulfilCheckout, reconcileCancelledLegacySubscription, reconcileActiveLegacySubscription } from '../../lib/checkout-entitlements.mjs'
 import { highestCompletedTier } from '../../lib/entitlement-tiers.mjs'
@@ -244,4 +244,40 @@ test('expired and unapproved UPI checkouts do not grant access', () => {
     assert.throws(()=>describeCheckout(session({status,payment_status:'unpaid',currency:'inr',
       payment_method_types:['card','upi'],amount_total:49900,metadata:{userId:USER,region:'IN',tierId:'pro'}})))
   }
+})
+
+
+test('geolocation returns no fabricated Australian market for Singapore or unavailable headers', () => {
+  assert.deepEqual(billingRegion({'x-vercel-ip-country':'SG'}),{country:'SG',region:null})
+  for (const headers of [{}, {'x-country-code':'IN'}, {'x-vercel-ip-country':''}, {'x-vercel-ip-country':['PH']}, {'x-vercel-ip-country':'bad'}]) {
+    assert.deepEqual(billingRegion(headers),{country:null,region:null})
+    assert.ok(resolveBillingQuote(headers).error)
+  }
+  for (const region of ['AU','US','IN','PH']) {
+    assert.equal(resolveBillingQuote({'x-vercel-ip-country':region}).region,region)
+  }
+})
+
+test('declared country corrects a Singapore VPN mismatch but invalid or unconfirmed choices fail', () => {
+  const headers = {'x-vercel-ip-country':'SG'}
+  for (const region of ['IN','PH','AU','US']) {
+    assert.equal(resolveBillingQuote(headers,{billingChoice:region,confirmBillingCountry:true}).region,region)
+    assert.ok(resolveBillingQuote(headers,{billingChoice:region}).error)
+  }
+  for (const invalid of ['SG','__proto__','in',{},[],'']) {
+    assert.ok(resolveBillingQuote(headers,{billingChoice:invalid,confirmBillingCountry:true}).error)
+  }
+  assert.equal(resolveBillingQuote(headers,{billingChoice:'OTHER',confirmBillingCountry:true}).region,'AU')
+  assert.ok(resolveBillingQuote(headers,{region:'PH',displayedCurrency:'PHP'}).error)
+  assert.equal(resolveBillingQuote({'x-vercel-ip-country':'AU'},{region:'PH'}).region,'AU')
+})
+
+test('Stripe billing address review flags mismatches without affecting historical orders', () => {
+  const session=(choice,country)=>({metadata:{billingChoice:choice},customer_details:{address:{country}}})
+  assert.equal(regionalBillingReview(session('PH','PH')),null)
+  assert.equal(regionalBillingReview(session('IN','PH')),'billing_country_mismatch')
+  assert.equal(regionalBillingReview(session('PH',undefined)),'missing_billing_country')
+  assert.equal(regionalBillingReview(session('OTHER','SG')),null)
+  assert.equal(regionalBillingReview(session('OTHER','IN')),'billing_country_mismatch')
+  assert.equal(regionalBillingReview({metadata:{region:'PH'}}),null)
 })

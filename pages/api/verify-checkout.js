@@ -17,6 +17,7 @@
 // session constraint and conditional profile updates protect retries.
 
 import Stripe from 'stripe'
+import { regionalBillingReview } from '../../lib/commercial-region.mjs'
 import { createClient } from '@supabase/supabase-js'
 import { sendPurchaseConfirmation } from '../../lib/emails'
 
@@ -53,6 +54,14 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: 'This checkout belongs to a different account.' })
     }
     const { didCreateNew } = await fulfilCheckout(supabase, order)
+    if (didCreateNew) {
+      const review = regionalBillingReview(session)
+      if (review) {
+        console.warn('[regional-billing-review]', session.id, review)
+        try { await stripe.checkout.sessions.update(session.id, {metadata:{regionalBillingReview:review}}) }
+        catch { console.warn('[regional-billing-review] Could not tag session', session.id) }
+      }
+    }
 
     // ── Send confirmation email as fallback (only if we created entitlement here) ──
     // If webhook fired first, it sent the email; we skip to avoid duplicates.

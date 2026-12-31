@@ -42,6 +42,8 @@ assert.equal(TASK_CHECKS.length,5)
 // 29 Dec commercial offer revision: pin authorised signup presentation; other entitlement, authentication and curriculum locks remain.
 // Regional Professionals checkout: pin reviewed dashboard and purchase handling,
 // including both new shared fulfilment helpers. Keep the lesson and access locks.
+// Regional correction: reviewed telemetry-only changes in the two Stripe entry points;
+// the shared settlement/entitlement implementation remains byte-identical.
 const unchanged={
   "lib/checkout-entitlements.mjs": "8df6c8e3113cf41613b67b9253907d0d792f481c",
   "lib/entitlement-tiers.mjs": "57959661e5890861a2abff76f734cd2d33bc798a",
@@ -52,8 +54,8 @@ const unchanged={
   "pages/dashboard/templates.js": "8562ea514604f4a56c2bb06be6f13981d0d8118f",
   "data/templates.js": "baae76ec2fe8918c31b89f1cd041643c5dca1b4e",
   "lib/auth.js": "240da2116610bb88346b26c49d32a56f0a52607c",
-  "pages/api/stripe-webhook.js": "3076568e16e269136bd168b99675ee65d4bf3066",
-  "pages/api/verify-checkout.js": "a82d336008d9196e305080029ff4cf7b9bc99753",
+  "pages/api/stripe-webhook.js": "d3216be364b0733dcbceea5d7cbc06dc5014fd84",
+  "pages/api/verify-checkout.js": "fd6fabc561aa3fe4cc505479b55a9bb69f5db571",
   "pages/signup.js": "358dee548ba4686d581f5fefe634a81d0875feba",
   "pages/login.js": "56950e014be270f3008914c35c1d16a934f19e4a",
   "pages/auth/callback.js": "ff5a7a8dfc8b7dc099f2602c73b76d5ebfeae246",
