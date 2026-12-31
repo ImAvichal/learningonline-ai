@@ -1,30 +1,27 @@
-// components/RegionSelector.js — visible pricing-region control.
-// Self-contained: drop <RegionSelector /> anywhere. Selections persist
-// (localStorage) and broadcast via the useRegion hook, so every priced
-// component on the page updates instantly.
-import { useRegion } from '../lib/region'
+import { useTranslation } from '../lib/i18n'
 
-const REGIONS = {
-  AU: { flag: '🇦🇺', name: 'Australia',     currency: 'AUD' },
-  US: { flag: '🇺🇸', name: 'United States', currency: 'USD' },
-  IN: { flag: '🇮🇳', name: 'India',         currency: 'INR' },
-  PH: { flag: '🇵🇭', name: 'Philippines',   currency: 'PHP' },
-}
+const REGIONS = [
+  ['AU','Australia · AUD'], ['US','United States · USD'],
+  ['IN','India · INR'], ['PH','Philippines · PHP'],
+]
 
-export default function RegionSelector({ className = '' }) {
-  const { region, setRegion } = useRegion()
+export default function RegionSelector({ state, className = '', checkout = false }) {
+  const { t } = useTranslation()
+  const { region, choice, setRegion, source } = state
+  const value = choice || ''
+  const detectedLabel = region && source === 'geo' ? REGIONS.find(([code])=>code===region)?.[1] : null
   return (
-    <label className={`inline-flex items-center gap-2 text-xs text-gray-500 ${className}`}>
-      <span className="font-display font-bold uppercase tracking-wider">Pricing region</span>
+    <label className={`flex flex-wrap items-center gap-2 text-sm font-semibold text-gray-700 ${className}`}>
+      <span>{checkout ? 'Billing country' : t('offers.countryLabel')}</span>
       <select
-        value={region}
-        onChange={(e) => setRegion(e.target.value)}
-        aria-label="Select your pricing region"
-        className="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm text-gray-900 focus:outline-none focus:border-blue/40 cursor-pointer"
+        value={value}
+        onChange={e => setRegion(e.target.value)}
+        aria-label={checkout ? 'Billing country' : 'Select your pricing region'}
+        className="max-w-full bg-white border border-gray-300 rounded-lg px-2.5 py-2 min-h-[44px] text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue cursor-pointer"
       >
-        {Object.entries(REGIONS).map(([code, r]) => (
-          <option key={code} value={code}>{r.flag} {r.name} · {r.currency}</option>
-        ))}
+        <option value="">{checkout ? 'Use detected country' : t('offers.detectCountry')}{detectedLabel ? ' — '+detectedLabel : ''}</option>
+        {REGIONS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+        <option value="OTHER">{checkout ? 'Other country · AUD' : t('offers.otherCountry')}</option>
       </select>
     </label>
   )

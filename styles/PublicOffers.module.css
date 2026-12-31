@@ -65,3 +65,6 @@
   .guideBody { padding:0 20px 18px; }
 }
 @media(prefers-reduced-motion:reduce) { .guideToggle > svg:last-child { transition:none; } }
+
+.pricingCountry { width:100%; margin-top:10px; }
+.pricingCountry p { color:#43536a; font-size:13px; margin-top:5px; line-height:1.4; }

@@ -131,7 +131,11 @@ async function payWithTestUPI(page) {
     await (await billing('address-line1')).fill('1 Test Street')
     await (await billing('address-level2')).fill('Mumbai')
     await (await billing('postal-code')).fill('400001')
-    await (await billing('address-level1')).selectOption({label:'Maharashtra'},{timeout:5000})
+    // Stripe can render both a text and select control with address-level1.
+    // Use its actual select field; the text input cannot receive selectOption.
+    const state = await control(f=>f.locator('select[autocomplete~="address-level1"]'),'state select')
+    await state.selectOption({label:'Maharashtra'},{timeout:5000})
+    await expect(state.locator('option:checked')).toHaveText('Maharashtra')
     stage = 'submit'
     const pay = await control(f=>f.locator('button[type="submit"]').filter({hasText:/Pay|Continue/i}),stage)
     await pay.click({timeout:10000})
@@ -147,24 +151,45 @@ async function payWithTestUPI(page) {
     }
     stage = 'simulate scan'
     const simulate = selectedQR ? await control(f=>f.getByRole('button',{name:/Simulate scan/i}),stage) : scan
-    await simulate.click({timeout:8000})
+    // The QR simulator can launch a separate browser tab. Attach the page
+    // listener before scanning, then inspect all Stripe-hosted frames/tabs.
+    const scanOnce = async () => {
+      const opened = page.context().waitForEvent('page',{timeout:5000}).catch(()=>null)
+      await simulate.click({timeout:8000})
+      const popup = await opened
+      if (popup) await popup.waitForLoadState('domcontentloaded',{timeout:12000}).catch(()=>{})
+    }
+    await scanOnce()
     stage = 'test authorisation'
     let confirm
-    await expect.poll(async () => {
+    const authorise = async () => {
       for (const tab of page.context().pages()) {
         for (const f of tab.frames().filter(f=>owned(f.url()))) {
           const button = f.getByRole('button',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})
-            .or(f.getByRole('link',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})).first()
+            .or(f.getByRole('link',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})).filter({visible:true}).first()
           if (await button.isVisible()) { confirm = button; return true }
         }
       }
       return false
-    },{timeout:20000,message:'Missing Stripe UPI simulator approval'}).toBe(true)
+    }
+    // If the test-scan popup did not open (eg a browser popup delay), retry
+    // only the QR scan in the same test-mode session, never the charge.
+    try {
+      await expect.poll(authorise,{timeout:12000,message:'Missing Stripe UPI simulator approval'}).toBe(true)
+    } catch (error) {
+      if (await simulate.isVisible()) {
+        await scanOnce()
+        await expect.poll(authorise,{timeout:22000,message:'Missing Stripe UPI simulator approval after rescan'}).toBe(true)
+      } else {
+        throw error
+      }
+    }
     await confirm.click({timeout:10000})
     stage = 'return'
     await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:35000})
   } catch (error) {
-    console.log('UPI stage',stage,error.name, error.message.match(/Missing UPI [a-z0-9-]+/i)?.[0] || '')
+    console.log('UPI stage',stage,error.name, error.message.match(/Missing (?:Stripe UPI simulator approval|UPI [a-z0-9-]+)/i)?.[0] || '')
+    console.log('UPI simulator window origins',JSON.stringify(page.context().pages().flatMap(t=>t.frames()).map(f=>{try{return new URL(f.url()).origin}catch{return 'unknown'}}).filter((v,i,a)=>a.indexOf(v)===i)))
     for (const f of page.context().pages().flatMap(t=>t.frames()).filter(f=>owned(f.url()))) {
       const labels = await f.locator('body').evaluate(el=>el.innerText.match(/INR|USD|India|United States|card|expand|more|Google Pay|UPI|scan|QR code|pay now|pay with|approve|authori[sz]e|complete|test payment|succeed|expire|fail|invalid|enter|required|country|postal|declined|unavailable|verify|redirect|select|phone number|bank|processing|simulate|confirm|submit/ig),null,{timeout:1000}).catch(()=>null)
       const controls = await f.locator('a:visible, button:visible, input:visible, select:visible, [role=radio]:visible, [role=tab]:visible').evaluateAll(ns=>ns.map(n=>[
@@ -181,7 +206,7 @@ for (const [region, currency, amount, method] of [['IN','inr',49900,'card'],['PH
 test(region + ' ' + method + ' hosted Professionals purchase preserves currency, grants access and survives replay', async ({ page, sandbox }) => {
   // Stand in for Vercel only on the isolated loopback app, never on Stripe.
   await page.route(/^http:\/\/localhost:3000\/api\/(region|create-checkout-session)(?:\?|$)/, route =>
-    route.continue({ headers: { ...route.request().headers(), 'x-vercel-ip-country':region } }))
+    route.continue({ headers: { ...route.request().headers(), 'x-vercel-ip-country':region === 'PH' || method === 'upi' ? 'SG' : region } }))
   test.setTimeout(120000)
   const stripe = await stripeTestClient()
   // This account has complimentary Journey access but has not purchased it.
@@ -191,6 +216,10 @@ test(region + ' ' + method + ' hosted Professionals purchase preserves currency,
   const consent = page.getByRole('dialog', {name:'Cookie consent'})
   await consent.getByRole('button', {name:'Reject non-essential'}).click({timeout:10000})
   await expect(consent).toBeHidden()
+  if (region === 'PH' || method === 'upi') {
+    await page.getByRole('combobox',{name:'Billing country'}).selectOption(region)
+    await page.getByRole('checkbox',{name:/I confirm this is my billing country/}).check()
+  }
   await expect(page.getByText(region==='IN'?'₹499 INR':'₱330 PHP',{exact:true})).toBeVisible()
   await expect(page.getByText(/choose UPI at Stripe checkout/)).toHaveCount(region==='IN'?1:0)
   const payButton = page.getByRole('button', { name: /Continue to Stripe to review your total/i })
@@ -213,6 +242,9 @@ test(region + ' ' + method + ' hosted Professionals purchase preserves currency,
   expect(session.metadata?.tierId).toBe('pro')
   expect(session.metadata?.interval).toBe('one_time')
   expect(session.metadata?.region).toBe(region)
+  expect(session.billing_address_collection).toBe('required')
+  expect(session.metadata?.billingChoice).toBe(region)
+  expect(session.metadata?.billingSource).toBe(region === 'PH' || method === 'upi' ? 'declared' : 'detected')
   expect(session.currency).toBe(currency)
   expect(session.amount_total).toBe(amount)
   expect(session.payment_method_types).toContain('card')
@@ -297,6 +329,38 @@ test('Pro upgrade credits only a completed Journey purchase in matching currency
       expect(session.amount_subtotal).toBe(amount)
       expect(session.payment_method_types.includes('upi')).toBe(region==='IN')
       expect(session.metadata?.purchaseType).toBe(region==='AU'?'upgrade':'fresh')
+    } finally {
+      if (session.livemode === false && session.status === 'open') await stripe.checkout.sessions.expire(id)
+    }
+  }
+})
+
+
+test('unsupported network requires confirmed billing choice and consistent price before creating Stripe session',async ({request,sandbox})=>{
+  const stripe=await stripeTestClient()
+  const account=await sandbox.account({tier:'journey',trial:true})
+  const token=await sandbox.token(account)
+  const headers={authorization:'Bearer '+token,'x-vercel-ip-country':'SG'}
+  for (const data of [
+    {tierId:'pro',displayedCurrency:'AUD'},
+    {tierId:'pro',billingChoice:'PH',displayedCurrency:'PHP'},
+    {tierId:'pro',billingChoice:'IN',confirmBillingCountry:true,displayedCurrency:'PHP'},
+    {tierId:'pro',billingChoice:'SG',confirmBillingCountry:true,displayedCurrency:'AUD'},
+  ]) {
+    expect((await request.post('/api/create-checkout-session',{headers,data})).status()).toBe(409)
+  }
+  for (const [region,currency,amount] of [['IN','inr',49900],['PH','php',33000]]) {
+    const response=await request.post('/api/create-checkout-session',{headers,data:{tierId:'pro',billingChoice:region,confirmBillingCountry:true,displayedRegion:region,displayedCurrency:currency.toUpperCase(),amount:1}})
+    expect(response.ok()).toBeTruthy()
+    const id=sessionId((await response.json()).url)
+    const session=await stripe.checkout.sessions.retrieve(id)
+    try {
+      expect(session.livemode).toBe(false)
+      expect(session.currency).toBe(currency)
+      expect(session.amount_subtotal).toBe(amount)
+      expect(session.metadata?.detectedCountry).toBe('SG')
+      expect(session.metadata?.billingChoice).toBe(region)
+      expect(session.billing_address_collection).toBe('required')
     } finally {
       if (session.livemode === false && session.status === 'open') await stripe.checkout.sessions.expire(id)
     }

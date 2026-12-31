@@ -19,6 +19,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { useAuth, supabase } from '../lib/auth'
 import { useRegion } from '../lib/region'
+import RegionSelector from '../components/RegionSelector'
 import { REGIONAL_PRICING } from '../data/tiers'
 import { Card, Spinner, TierBadge, Input, Logo } from '../components/ui'
 import { TIERS, getPriceLabel } from '../data/tiers'
@@ -180,9 +181,11 @@ export default function Checkout() {
   const tierId = rawTierId === 'parents' ? 'parents' : 'pro'
   const interval = 'one_time'
   const tier = TIERS[tierId]
-  const { region, loading: regionLoading, source: regionSource } = useRegion({ allowPreview: false })
-  const regionalConfig = REGIONAL_PRICING[region] || REGIONAL_PRICING.AU
-  const priceLabel = (getPriceLabel(tierId, region) || tier.priceDisplay)+(tierId==='parents'?'':' '+regionalConfig.currency)
+  const regional = useRegion({ allowPreview: false })
+  const { region, loading: regionLoading, checking, choice } = regional
+  const regionalConfig = REGIONAL_PRICING[region]
+  const [confirmedChoice, setConfirmedChoice] = useState(null)
+  const priceLabel = tierId === 'parents' ? tier.priceDisplay : regionalConfig ? getPriceLabel(tierId, region)+' '+regionalConfig.currency : 'Select billing country'
 
   // Journey v2.3: straightforward immediate one-time charge (same mechanism
   // as Pro), backed by a 7-day money-back guarantee rather than a delayed
@@ -191,8 +194,9 @@ export default function Checkout() {
   // trip-wire in several jurisdictions.
   const isFreeTier = tierId === 'parents' || tier.free === true
 
-  const priceUnavailable = !isFreeTier && regionSource !== 'geo'
-  const showUPI = !isFreeTier && !priceUnavailable && region === 'IN' && regionalConfig.currency === 'INR'
+  const priceUnavailable = !isFreeTier && (!regionalConfig || checking)
+  const confirmationNeeded = !isFreeTier && Boolean(choice) && confirmedChoice !== choice
+  const showUPI = !isFreeTier && !priceUnavailable && region === 'IN' && regionalConfig?.currency === 'INR'
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState('')
 
@@ -237,7 +241,7 @@ export default function Checkout() {
 
   const handlePay = async () => {
     setLoading(true); setError('')
-    if (priceUnavailable) { setLoading(false); return }
+    if (priceUnavailable || confirmationNeeded) { setLoading(false); return }
     try {
       const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
       const isConfigured = stripeKey && !stripeKey.includes('YOUR_KEY') && stripeKey.startsWith('pk_')
@@ -248,7 +252,7 @@ export default function Checkout() {
         const res = await fetch('/api/create-checkout-session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-          body: JSON.stringify({ tierId, name: user.name, displayedCurrency: regionalConfig.currency }),
+          body: JSON.stringify({ tierId, name: user.name, displayedCurrency: regionalConfig.currency, displayedRegion: region, ...(choice ? {billingChoice: choice, confirmBillingCountry: confirmedChoice === choice} : {}) }),
         })
         if (!res.ok) { const b = await res.json(); throw new Error(b.error || 'Server error') }
         const { url } = await res.json()
@@ -263,7 +267,7 @@ export default function Checkout() {
   }
 
   // ── Loading — wait for auth to settle before choosing what to show ──
-  if (authLoading || regionLoading || !router.isReady) {
+  if (authLoading || (!isFreeTier && regionLoading) || !router.isReady) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -332,6 +336,15 @@ export default function Checkout() {
             {/* LEFT — auth (unauthenticated) or account + payment action (authenticated) */}
             <div className="min-w-0">
               <h1 className={`font-display font-bold text-3xl ${showUPI ? 'mb-3' : 'mb-8'}`}>{headingText}</h1>
+              {!isFreeTier && <div className="mb-6 p-4 rounded-xl bg-white border border-gray-200 text-gray-800">
+                <RegionSelector state={{...regional,setRegion: next => {setConfirmedChoice(null); setError(''); regional.setRegion(next)}}} checkout />
+                <p className="text-sm mt-2 text-gray-600">Choose the country of your billing address. Stripe confirms the final currency and total before payment.</p>
+                {!regionalConfig && !checking && <p role="status" className="text-sm mt-2 text-gray-700">We could not determine your local price. Please select your billing country.</p>}
+                {choice && <label className="flex items-start gap-2 text-sm mt-3 text-gray-800">
+                  <input type="checkbox" checked={confirmedChoice === choice} onChange={e=>setConfirmedChoice(e.target.checked ? choice : null)} className="mt-1" />
+                  <span>I confirm this is my billing country. I will use the matching billing address at Stripe checkout.</span>
+                </label>}
+              </div>}
               {showUPI && (
                 <p className="text-sm text-muted leading-relaxed mb-6">
                   Pay by card or choose UPI at Stripe checkout when available. Approve in your UPI app on mobile or scan the QR code on a computer.
@@ -413,7 +426,7 @@ export default function Checkout() {
                     )}
                   </Card>
 
-                  <button onClick={onPrimary} disabled={loading || priceUnavailable || (!isFreeTier && isDemo)}
+                  <button onClick={onPrimary} disabled={loading || priceUnavailable || confirmationNeeded || (!isFreeTier && isDemo)}
                     className="w-full py-4 bg-blue hover:bg-blue-bright text-white font-display font-bold text-base rounded-xl transition-all shadow-[0_0_30px_rgba(26,110,255,0.4)] disabled:opacity-50 flex items-center justify-center gap-3">
                     {loading ? <><Spinner size="md" /> Processing...</> : primaryLabel}
                   </button>
@@ -455,11 +468,11 @@ export default function Checkout() {
                 </div>
                 <div className="flex justify-between items-baseline pt-4 border-t border-white/5 mb-6">
                   <span className="font-display font-bold">{isUpgrade ? 'List price' : 'Total'}</span>
-                  <span className="font-display font-black whitespace-nowrap" style={{fontSize: 'clamp(20px, 2.4vw, 26px)'}}>{priceUnavailable ? 'Unavailable' : priceLabel}</span>
+                  <span className="font-display font-black text-right" style={{fontSize: 'clamp(20px, 2.4vw, 26px)'}}>{priceUnavailable && checking ? 'Checking…' : priceLabel}</span>
                 </div>
                 {!isFreeTier && (priceUnavailable
-                  ? <p role="alert" className="text-sm mb-4">We could not confirm your local price. <button type="button" className="underline" onClick={() => window.location.reload()}>Retry</button></p>
-                  : <p className="text-sm mb-4">Price based on your current connection. If the currency is unexpected, check your location or VPN before paying. Lessons are in English.</p>
+                  ? <p role="alert" className="text-sm mb-4">{checking ? "Checking your local price…" : "Please choose your billing country to confirm your local price."}</p>
+                  : <p className="text-sm mb-4">Price based on your billing market. Lessons are in English.</p>
                 )}
                 <div className="space-y-1.5">
                   {(isFreeTier

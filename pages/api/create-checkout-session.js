@@ -4,7 +4,7 @@
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { REGIONAL_PRICING } from '../../data/tiers'
-import { billingRegion, checkoutMethods } from '../../lib/commercial-region.mjs'
+import { resolveBillingQuote, checkoutMethods } from '../../lib/commercial-region.mjs'
 
 const LIVE_PROFESSIONALS_PRICE = 'price_1UrqgaLNOADyj0qsCiebRCog'
 const PROFESSIONALS_NAME = 'LeO AI — Professionals'
@@ -41,12 +41,15 @@ export default async function handler(req, res) {
   const userId = authData.user.id
   const email = authData.user.email
 
-  const { region: safeRegion } = billingRegion(req.headers)
+  const quote = resolveBillingQuote(req.headers, req.body || {})
+  if (quote.error) return res.status(409).json({ error: quote.error })
+  const { region: safeRegion } = quote
   const config = REGIONAL_PRICING[safeRegion]
   const currency = config.currency.toLowerCase()
-  // The client can flag a changed quote but cannot select the billing currency.
+  // The server sets currency and amount from the fixed price catalogue.
+  // Require the displayed quote to match, even when a VPN changes mid-flow.
   const displayed = req.body?.displayedCurrency
-  if (displayed !== undefined && displayed !== config.currency) {
+  if (displayed !== config.currency || (req.body?.displayedRegion !== undefined && req.body.displayedRegion !== safeRegion)) {
     return res.status(409).json({ error: 'Your billing currency has changed. Refresh checkout to review the local price before paying.' })
   }
   const listAmount = Math.round(config.plans.pro.oneTime.amount * 100)
@@ -58,6 +61,7 @@ export default async function handler(req, res) {
     mode: 'payment',
     currency,
     customer_creation: 'always',
+    billing_address_collection: 'required',
     invoice_creation: { enabled: true },
     customer_email: email,
     client_reference_id: userId,
@@ -161,6 +165,9 @@ export default async function handler(req, res) {
         userId,
         tierId,
         region: safeRegion,
+        billingChoice: quote.choice,
+        billingSource: quote.source,
+        detectedCountry: quote.country || 'unknown',
         name: name || '',
         purchaseType,
         interval: 'one_time',
