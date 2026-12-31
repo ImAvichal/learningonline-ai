@@ -23,6 +23,7 @@ const PAGES = [
   ['/ai-model-guide', 'weekly', '0.7'],
   ['/enterprise', 'weekly', '0.9'],
   ['/alignment', 'weekly', '0.9'],
+  ['/ai-design-principles', 'monthly', '0.8'],
   ['/simulation-lab', 'monthly', '0.8'],
   ['/ai-readiness', 'monthly', '0.8'],
   ['/use-cases', 'monthly', '0.8'],

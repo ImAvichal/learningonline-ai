@@ -342,3 +342,39 @@ test('offer primary buttons retain accessible contrast in light and dark; mobile
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
   }
 })
+
+
+test('public AI design principles present ten principles and copy-ready companion instructions', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'AI Design Principles →', exact: true }).click()
+  await expect(page).toHaveURL(/\/ai-design-principles$/)
+  await expect(page.getByRole('heading', { name: 'Our 10 AI Design Principles' })).toBeVisible()
+  await expect(page.getByTestId('design-principle')).toHaveCount(10)
+  const prompt = page.getByLabel('Complete AI companion prompt')
+  await expect(prompt).toBeVisible()
+  await expect(prompt).toHaveAttribute('readonly', '')
+  const text = await prompt.inputValue()
+  expect(text).toContain('Learning Online (www.learningonline.ai)')
+  for (const heading of await page.getByTestId('design-principle').locator('h4').allTextContents()) {
+    expect(text).toContain(heading)
+  }
+  // Verify actual copy payload using an isolated deterministic clipboard stub.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { window.__leoClipboard = value }
+    } })
+  })
+  await page.getByRole('button', { name: 'Copy all 10 principles' }).click()
+  await expect(page.getByRole('status')).toHaveText('Copied. Paste into your AI companion.')
+  expect(await page.evaluate(() => window.__leoClipboard)).toBe(text)
+  // Report selection instead of claiming copy success when clipboard permission fails.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async () => { throw new Error('Denied in test') }
+    } })
+  })
+  await page.getByRole('button', { name: 'Copy all 10 principles' }).click()
+  await expect(page.getByRole('status')).toHaveText('Prompt selected. Use your device’s Copy command.')
+  expect(await prompt.evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBe(true)
+})
