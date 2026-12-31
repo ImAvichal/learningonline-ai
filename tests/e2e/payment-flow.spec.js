@@ -151,24 +151,45 @@ async function payWithTestUPI(page) {
     }
     stage = 'simulate scan'
     const simulate = selectedQR ? await control(f=>f.getByRole('button',{name:/Simulate scan/i}),stage) : scan
-    await simulate.click({timeout:8000})
+    // The QR simulator can launch a separate browser tab. Attach the page
+    // listener before scanning, then inspect all Stripe-hosted frames/tabs.
+    const scanOnce = async () => {
+      const opened = page.context().waitForEvent('page',{timeout:5000}).catch(()=>null)
+      await simulate.click({timeout:8000})
+      const popup = await opened
+      if (popup) await popup.waitForLoadState('domcontentloaded',{timeout:12000}).catch(()=>{})
+    }
+    await scanOnce()
     stage = 'test authorisation'
     let confirm
-    await expect.poll(async () => {
+    const authorise = async () => {
       for (const tab of page.context().pages()) {
         for (const f of tab.frames().filter(f=>owned(f.url()))) {
           const button = f.getByRole('button',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})
-            .or(f.getByRole('link',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})).first()
+            .or(f.getByRole('link',{name:/^(?:authori[sz]e|succeed|approve|complete)(?: |$)/i})).filter({visible:true}).first()
           if (await button.isVisible()) { confirm = button; return true }
         }
       }
       return false
-    },{timeout:20000,message:'Missing Stripe UPI simulator approval'}).toBe(true)
+    }
+    // If the test-scan popup did not open (eg a browser popup delay), retry
+    // only the QR scan in the same test-mode session, never the charge.
+    try {
+      await expect.poll(authorise,{timeout:12000,message:'Missing Stripe UPI simulator approval'}).toBe(true)
+    } catch (error) {
+      if (await simulate.isVisible()) {
+        await scanOnce()
+        await expect.poll(authorise,{timeout:22000,message:'Missing Stripe UPI simulator approval after rescan'}).toBe(true)
+      } else {
+        throw error
+      }
+    }
     await confirm.click({timeout:10000})
     stage = 'return'
     await page.waitForURL(/^http:\/\/localhost:3000\/success(?:\?|$)/,{timeout:35000})
   } catch (error) {
-    console.log('UPI stage',stage,error.name, error.message.match(/Missing UPI [a-z0-9-]+/i)?.[0] || '')
+    console.log('UPI stage',stage,error.name, error.message.match(/Missing (?:Stripe UPI simulator approval|UPI [a-z0-9-]+)/i)?.[0] || '')
+    console.log('UPI simulator window origins',JSON.stringify(page.context().pages().flatMap(t=>t.frames()).map(f=>{try{return new URL(f.url()).origin}catch{return 'unknown'}}).filter((v,i,a)=>a.indexOf(v)===i)))
     for (const f of page.context().pages().flatMap(t=>t.frames()).filter(f=>owned(f.url()))) {
       const labels = await f.locator('body').evaluate(el=>el.innerText.match(/INR|USD|India|United States|card|expand|more|Google Pay|UPI|scan|QR code|pay now|pay with|approve|authori[sz]e|complete|test payment|succeed|expire|fail|invalid|enter|required|country|postal|declined|unavailable|verify|redirect|select|phone number|bank|processing|simulate|confirm|submit/ig),null,{timeout:1000}).catch(()=>null)
       const controls = await f.locator('a:visible, button:visible, input:visible, select:visible, [role=radio]:visible, [role=tab]:visible').evaluateAll(ns=>ns.map(n=>[
